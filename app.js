@@ -1,4 +1,4 @@
-import { inspectPosition, googleMapsURL } from "./geo.mjs";
+import { inspectPosition, smartLocationURL } from "./geo.mjs";
 
 const strings = {
   en: {
@@ -124,7 +124,7 @@ function locate() {
         return;
       }
       lastPosition = position;
-      mapURL = googleMapsURL(inspected.latitude, inspected.longitude);
+      mapURL = smartLocationURL(inspected.latitude, inspected.longitude);
       shareButton.disabled = false;
       copyButton.disabled = false;
       setStatus(t.precise, t.precision(inspected.accuracy), "ready");
