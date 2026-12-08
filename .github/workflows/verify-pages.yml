@@ -4,6 +4,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 jobs:
   verify:
     runs-on: ubuntu-24.04
@@ -19,6 +24,20 @@ jobs:
           node --check location.js
           node --check geo.mjs
           node --test test/*.test.mjs
+      - name: Check and enable GitHub Pages if permitted
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.html_url,.status'; then
+            echo "GitHub Pages is configured."
+          else
+            echo "GitHub Pages is not configured. Attempting to enable it."
+            if gh api -X POST "repos/$GITHUB_REPOSITORY/pages" -f "source[branch]=main" -f "source[path]=/"; then
+              echo "GitHub Pages created. The first publication may need extra time."
+            else
+              echo "::warning::Could not enable Pages using the workflow token. A repository admin must set Settings > Pages > Deploy from a branch: main / (root)."
+            fi
+          fi
       - name: Verify published map receiver over HTTPS
         run: |
           url="https://aisolutionscy-tech.github.io/taploc-web/location.html"
