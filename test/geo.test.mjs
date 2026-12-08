@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { googleMapsURL, inspectPosition } from '../geo.mjs';
+import { googleMapsURL, inspectPosition, smartLocationURL, parseSmartFragment, mapDestinations, preferredMap } from '../geo.mjs';
 
 const now = Date.now();
 const fix = (lat, lon, accuracy=12, timestamp=now) => ({
@@ -26,4 +26,29 @@ test('universal maps link is deterministic and encoded', () => {
 test('accuracy and age limits accept boundary values', () => {
   assert.equal(inspectPosition(fix(-90,-180,250,now-30000),now).ok, true);
   assert.equal(inspectPosition(fix(90,180,251,now),now).reason, 'inaccurate');
+});
+
+test('smart shared links keep valid coordinates only in the URL fragment', () => {
+  const url = smartLocationURL(35.185566, 33.382276);
+  assert.equal(url, 'https://aisolutionscy-tech.github.io/taploc-web/location.html#35.185566,33.382276');
+  const parsed = new URL(url);
+  assert.equal(parsed.search, '');
+  assert.equal(parsed.pathname, '/taploc-web/location.html');
+  assert.equal(parsed.hash, '#35.185566,33.382276');
+  assert.deepEqual(parseSmartFragment(parsed.hash), {latitude:35.185566,longitude:33.382276});
+});
+test('reject invalid, malformed and injected location fragments', () => {
+  for (const fragment of ['', '#', '#91,0', '#0,-181', '#NaN,1', '#1e3,1',
+    '#35.1,33.1<script>', '#35.1,33.1?x=y', '#35.1234567,33', '# 35,33']) {
+    assert.equal(parseSmartFragment(fragment), null, fragment);
+  }
+  assert.throws(() => smartLocationURL(Infinity, 1));
+  assert.throws(() => smartLocationURL(91, 1));
+});
+test('map destinations use the correct providers and encoded coordinates', () => {
+  const links = mapDestinations(35.185566,33.382276);
+  assert.equal(links.apple, 'https://maps.apple.com/?ll=35.185566%2C33.382276&q=Shared%20Location');
+  assert.equal(links.google, googleMapsURL(35.185566,33.382276));
+  assert.equal(preferredMap('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'), 'apple');
+  assert.equal(preferredMap('Mozilla/5.0 (Linux; Android 16; OnePlus)'), 'google');
 });
