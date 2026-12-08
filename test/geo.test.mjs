@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { googleMapsURL, inspectPosition, smartLocationURL, parseSmartFragment, mapDestinations, preferredMap } from '../geo.mjs';
+import { googleMapsURL, inspectPosition, smartLocationURL, parseSmartFragment, mapDestinations, preferredMap, shareMapMessage } from '../geo.mjs';
 
 const now = Date.now();
 const fix = (lat, lon, accuracy=12, timestamp=now) => ({
@@ -51,4 +51,18 @@ test('map destinations use the correct providers and encoded coordinates', () =>
   assert.equal(links.google, googleMapsURL(35.185566,33.382276));
   assert.equal(preferredMap('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'), 'apple');
   assert.equal(preferredMap('Mozilla/5.0 (Linux; Android 16; OnePlus)'), 'google');
+});
+
+test('three clickable links in one message with no GitHub dependency', () => {
+  const message = shareMapMessage(34.921574,33.592730);
+  assert.equal((message.match(/https:\/\//g)||[]).length,3);
+  assert.equal(message.includes('github'),false);
+  assert.equal(message, [
+    'Here is my current location:', '',
+    'Google Maps:', 'https://www.google.com/maps/search/?api=1&query=34.921574%2C33.592730', '',
+    'Apple Maps:', 'https://maps.apple.com/?ll=34.921574%2C33.592730&q=Shared%20Location', '',
+    'Waze:', 'https://waze.com/ul?ll=34.921574%2C33.592730&navigate=yes'
+  ].join('\n'));
+  assert.equal(shareMapMessage(34.921574,33.592730,'Εδώ είναι η τοποθεσία μου:').startsWith('Εδώ είναι η τοποθεσία μου:'),true);
+  assert.throws(() => shareMapMessage(100,0));
 });
