@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#087e71">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>TapLoc — Open shared location</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <style>
+    .receiver{justify-content:center;text-align:center;gap:14px}
+    .receiver h1{font-size:clamp(28px,8vw,40px);margin:8px 0 0}
+    .receiver .pin{width:96px;height:96px;border-radius:28px;font-size:58px;margin:6px auto 10px}
+    .receiver p{color:#58776c}
+    .receiver .actions{margin-top:8px}
+    .receiver a.primary,.receiver a.secondary{display:grid;place-items:center;min-height:62px;border-radius:17px;font-size:17px;font-weight:750;text-decoration:none}
+    .receiver a.primary{color:#fff;background:#087e71;box-shadow:0 10px 24px #087e712c}
+    .receiver a.secondary{color:#087365;background:#e0f1eb}
+    .receiver .details{margin:0;line-height:1.55}
+    [hidden]{display:none!important}
+  </style>
+  <script type="module" src="./location.js"></script>
+</head>
+<body>
+  <main class="app receiver">
+    <div class="brand"><div class="brand-icon" aria-hidden="true">⌖</div> TapLoc <span class="version">LOCATION</span></div>
+    <div class="pin" aria-hidden="true">⌖</div>
+    <h1 id="heading">Opening shared location</h1>
+    <p id="subtitle" role="status">Choosing the best map for your phone…</p>
+    <section class="actions" id="choices" hidden>
+      <a class="primary" id="preferred" rel="noreferrer noopener">Open map</a>
+      <a class="secondary" id="alternative" rel="noreferrer noopener">Use another map</a>
+    </section>
+    <section id="error" hidden>
+      <p class="details" id="error-message">Invalid location link.</p>
+      <a href="./" class="secondary">Go to TapLoc</a>
+    </section>
+    <p class="privacy" id="privacy">TapLoc does not store or track this location. Opening a map sends the coordinates to the selected map provider.</p>
+  </main>
+</body>
+</html>
