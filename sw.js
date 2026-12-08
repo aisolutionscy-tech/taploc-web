@@ -1,5 +1,5 @@
 // Static app shell only. Coordinates are never stored in the service worker.
-const CACHE = "taploc-shell-v2";
+const CACHE = "taploc-shell-v3";
 const ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./geo.mjs", "./icon.svg", "./manifest.webmanifest", "./location.html", "./location.js"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
