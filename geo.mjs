@@ -28,3 +28,43 @@ export function googleMapsURL(latitude, longitude) {
   }
   return `https://www.google.com/maps/search/?api=1&query=${latitude.toFixed(6)}%2C${longitude.toFixed(6)}`;
 }
+
+
+/**
+ * Public, static TapLoc receiver. Coordinates are in the fragment, not HTTP path
+ * or query parameters, so GitHub Pages never receives them in the page request.
+ * The person opening the link explicitly sends them to Apple/Google Maps.
+ */
+export const SMART_LOCATION_PAGE = "https://aisolutionscy-tech.github.io/taploc-web/location.html";
+
+export function validCoordinates(latitude, longitude) {
+  return Number.isFinite(latitude) && Math.abs(latitude) <= 90 &&
+         Number.isFinite(longitude) && Math.abs(longitude) <= 180;
+}
+
+export function smartLocationURL(latitude, longitude) {
+  if (!validCoordinates(latitude, longitude)) throw new RangeError("Invalid coordinates");
+  return `${SMART_LOCATION_PAGE}#${latitude.toFixed(6)},${longitude.toFixed(6)}`;
+}
+
+export function parseSmartFragment(fragment) {
+  if (typeof fragment !== "string" ||
+      !/^#-?\d{1,2}(?:\.\d{1,6})?,-?\d{1,3}(?:\.\d{1,6})?$/.test(fragment)) {
+    return null;
+  }
+  const [latitude, longitude] = fragment.slice(1).split(",").map(Number);
+  return validCoordinates(latitude, longitude) ? { latitude, longitude } : null;
+}
+
+export function mapDestinations(latitude, longitude) {
+  if (!validCoordinates(latitude, longitude)) throw new RangeError("Invalid coordinates");
+  const coord = `${latitude.toFixed(6)},${longitude.toFixed(6)}`;
+  return {
+    apple: `https://maps.apple.com/?ll=${encodeURIComponent(coord)}&q=Shared%20Location`,
+    google: googleMapsURL(latitude, longitude)
+  };
+}
+
+export function preferredMap(userAgent) {
+  return /iPhone|iPad|iPod/i.test(userAgent) || /Macintosh.*Mobile/i.test(userAgent) ? "apple" : "google";
+}
