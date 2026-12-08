@@ -1,0 +1,18 @@
+{
+  "name": "TapLoc — Share My Location",
+  "short_name": "TapLoc",
+  "description": "A private, simple way to share your current location.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5fbf8",
+  "theme_color": "#087e71",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
