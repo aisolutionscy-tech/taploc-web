@@ -1,0 +1,31 @@
+name: TapLoc public receiver smoke check
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate universal smart links
+        run: |
+          node --check app.js
+          node --check location.js
+          node --check geo.mjs
+          node --test test/*.test.mjs
+      - name: Verify published map receiver over HTTPS
+        run: |
+          url="https://aisolutionscy-tech.github.io/taploc-web/location.html"
+          echo "Checking receiver: $url"
+          curl --fail --location --silent --show-error \
+            --retry 10 --retry-delay 6 --retry-all-errors \
+            --max-time 10 "$url" -o receiver.html
+          grep -q 'id="preferred"' receiver.html
+          grep -q 'location.js' receiver.html
+          echo "Public map receiver is reachable over HTTPS."
