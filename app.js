@@ -1,4 +1,4 @@
-import { inspectPosition, smartLocationURL } from "./geo.mjs";
+import { inspectPosition, shareMapMessage } from "./geo.mjs";
 
 const strings = {
   en: {
@@ -7,7 +7,7 @@ const strings = {
     share: "Choose who to send to",
     locate: "Find my location",
     locating: "Finding your location…",
-    copy: "Copy map link",
+    copy: "Copy all three map links",
     privacy: "No account. No tracking. No TapLoc servers. Only you decide when to share.",
     installTitle: "Add TapLoc to your Home Screen",
     installText: "In Safari, tap Share → Add to Home Screen → Add. Then tap the TapLoc icon when you want to send your location.",
@@ -25,7 +25,7 @@ const strings = {
     timeout: "GPS did not respond. Try again.",
     shared: "Share menu closed. The selected messaging app controls delivery.",
     cancelled: "Sharing cancelled. Nothing was sent by TapLoc.",
-    copied: "Map link copied to clipboard.",
+    copied: "All three map links copied.",
     failedCopy: "Copy was unavailable. Use the share button.",
     expired: "Location has expired. Find a new location before sharing.",
     shareFailed: "Could not open sharing. Try again or copy the map link.",
@@ -37,7 +37,7 @@ const strings = {
     share: "Διάλεξε παραλήπτη",
     locate: "Βρες την τοποθεσία μου",
     locating: "Εντοπισμός τοποθεσίας…",
-    copy: "Αντιγραφή συνδέσμου",
+    copy: "Αντιγραφή και των 3 συνδέσμων",
     privacy: "Χωρίς λογαριασμό, παρακολούθηση ή διακομιστές TapLoc. Εσύ επιλέγεις πότε θα στείλεις την τοποθεσία.",
     installTitle: "Πρόσθεσε το TapLoc στην αρχική οθόνη",
     installText: "Στο Safari πάτησε Κοινοποίηση → Προσθήκη στην οθόνη Αφετηρίας → Προσθήκη. Μετά πάτησε το εικονίδιο TapLoc.",
@@ -55,7 +55,7 @@ const strings = {
     timeout: "Ο εντοπισμός άργησε πολύ. Δοκίμασε ξανά.",
     shared: "Το μενού κοινοποίησης έκλεισε. Η αποστολή εξαρτάται από την εφαρμογή μηνυμάτων.",
     cancelled: "Η κοινοποίηση ακυρώθηκε. Το TapLoc δεν έστειλε τίποτα.",
-    copied: "Ο σύνδεσμος αντιγράφηκε.",
+    copied: "Αντιγράφηκαν και οι 3 σύνδεσμοι.",
     failedCopy: "Η αντιγραφή απέτυχε. Δοκίμασε την κοινοποίηση.",
     expired: "Η τοποθεσία έληξε. Βρες νέα τοποθεσία πριν την κοινοποίηση.",
     shareFailed: "Δεν άνοιξε η κοινοποίηση. Δοκίμασε ξανά ή αντέγραψε τον σύνδεσμο.",
@@ -124,7 +124,7 @@ function locate() {
         return;
       }
       lastPosition = position;
-      mapURL = smartLocationURL(inspected.latitude, inspected.longitude);
+      mapURL = shareMapMessage(inspected.latitude, inspected.longitude, t.shareText);
       shareButton.disabled = false;
       copyButton.disabled = false;
       setStatus(t.precise, t.precision(inspected.accuracy), "ready");
@@ -154,7 +154,7 @@ shareButton.addEventListener("click", async () => {
   if (navigator.share) {
     try {
       // iOS requires a fresh user gesture; this call happens DIRECTLY inside a button press.
-      await navigator.share({text: t.shareText, url});
+      await navigator.share({text: url});
       setStatus(t.precise, t.shared, "ready");
     } catch (error) {
       if (error?.name === "AbortError") setStatus(t.precise, t.cancelled, "ready");
