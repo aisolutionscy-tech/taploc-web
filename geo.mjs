@@ -61,10 +61,17 @@ export function mapDestinations(latitude, longitude) {
   const coord = `${latitude.toFixed(6)},${longitude.toFixed(6)}`;
   return {
     apple: `https://maps.apple.com/?ll=${encodeURIComponent(coord)}&q=Shared%20Location`,
-    google: googleMapsURL(latitude, longitude)
+    google: googleMapsURL(latitude, longitude),
+    waze: `https://waze.com/ul?ll=${encodeURIComponent(coord)}&navigate=yes`
   };
 }
 
 export function preferredMap(userAgent) {
   return /iPhone|iPad|iPod/i.test(userAgent) || /Macintosh.*Mobile/i.test(userAgent) ? "apple" : "google";
+}
+
+/** One plain-text share payload with three independent links. No TapLoc URL. */
+export function shareMapMessage(latitude, longitude, heading = "Here is my current location:") {
+  const { google, apple, waze } = mapDestinations(latitude, longitude);
+  return `${heading.trim()}\n\nGoogle Maps:\n${google}\n\nApple Maps:\n${apple}\n\nWaze:\n${waze}`;
 }
