@@ -1,0 +1,38 @@
+name: Audit Cyprus official pharmacy names and coordinates
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/audit-cyprus-pharmacies.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Inspect public Ministry-derived pharmacy directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import csv,io,json,urllib.request,collections
+          url='https://onduty.cy/data/pharmacies.csv'
+          request=urllib.request.Request(url,headers={'User-Agent':'TapLoc-Pharmacy-Coverage-Audit/1.0'})
+          with urllib.request.urlopen(request,timeout=60) as response:
+              raw=response.read(5_000_000)
+          text=raw.decode('utf-8-sig')
+          reader=csv.DictReader(io.StringIO(text))
+          rows=list(reader)
+          print('HEADERS:',json.dumps(reader.fieldnames,ensure_ascii=False))
+          print('TOTAL:',len(rows))
+          for row in rows[:2]:
+              print('SAMPLE:',json.dumps(row,ensure_ascii=False))
+          print('DISTRICT_COUNTS:',dict(collections.Counter(
+              row.get('district_code') or row.get('district') or 'unknown'
+              for row in rows)))
+          for key in ('lat','lng','lon','location','approx','phone','name_el','address_el'):
+              if key in (reader.fieldnames or []):
+                  print('NONEMPTY',key,sum(bool(str(r.get(key) or '').strip()) for r in rows))
+          PY
