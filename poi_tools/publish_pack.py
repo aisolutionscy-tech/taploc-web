@@ -31,15 +31,27 @@ def publish(region,db_path,metadata_path,root):
             raise ValueError('SQLite integrity check failed')
         if db.execute('SELECT COUNT(*) FROM places').fetchone()[0]!=metadata['places']:
             raise ValueError('POI count mismatch')
-        geo=db.execute('SELECT COUNT(*) FROM geo').fetchone()[0]
-        if region=='cyprus' and metadata.get('additional_source'):
+        # Legacy OSM extracts have geo/RTree, modern Android portable
+        # extracts do not. Validate whichever verified schema we received.
+        has_geo=db.execute(
+            "SELECT 1 FROM sqlite_master WHERE name='geo' AND type='table'"
+        ).fetchone() is not None
+        if has_geo:
+            geo=db.execute('SELECT COUNT(*) FROM geo').fetchone()[0]
             if geo<=0 or geo>metadata['places']:
-                raise ValueError('Invalid OSM index in augmented Cyprus pack')
-            official=db.execute("SELECT COUNT(*) FROM places WHERE source='cyprus-official'").fetchone()[0]
-            if official<=0:
-                raise ValueError('Cyprus pharmacy registry was not imported')
-        elif geo!=metadata['places']:
-            raise ValueError('Geo index mismatch')
+                raise ValueError('Invalid OSM RTree count')
+            if not (region=='cyprus' and metadata.get('additional_source')):
+                if geo!=metadata['places']:
+                    raise ValueError('Geo index mismatch')
+        else:
+            indexes={item[1] for item in db.execute('PRAGMA index_list(places)')}
+            if 'idx_category_coords' not in indexes:
+                raise ValueError('Missing portable SQLite index')
+        if region=='cyprus' and metadata.get('additional_source'):
+            official=db.execute(
+                "SELECT COUNT(*) FROM places WHERE source='cyprus-official'"
+            ).fetchone()[0]
+            if official<=0:raise ValueError('Cyprus pharmacy registry was not imported')
     packs=root/'packs';packs.mkdir(exist_ok=True)
     # Convert OSM producer DB to a mobile-safe SQLite without geo/rtree.
     # No RTree module is needed when Android opens or checks this DB.
