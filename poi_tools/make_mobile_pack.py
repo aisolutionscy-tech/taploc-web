@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Convert a verified Geofabrik OSM pack into a portable Android SQLite database.
+
+The output has NO virtual tables or external SQLite extensions. It preserves all
+POI fields while adding ordinary B-tree indexes used by the Android query.
+"""
+import argparse, hashlib, json, sqlite3
+from pathlib import Path
+
+FIELDS="id, category, name, lat, lon, opening_hours, phone, website"
+
+def digest(path):
+    h=hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda:stream.read(1024*1024),b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def convert(source, destination, expected_count=None):
+    source, destination=Path(source),Path(destination)
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    partial=destination.with_suffix(".partial")
+    partial.unlink(missing_ok=True)
+    try:
+        # Attach the producer-verified DB, but never execute raw OSM tags.
+        output=sqlite3.connect(partial)
+        try:
+            output.executescript("""
+                CREATE TABLE places (
+                  id TEXT NOT NULL PRIMARY KEY, category TEXT NOT NULL,
+                  name TEXT, lat REAL NOT NULL, lon REAL NOT NULL,
+                  opening_hours TEXT, phone TEXT, website TEXT
+                );
+            """)
+            output.execute("ATTACH DATABASE ? AS source",(str(source.resolve()),))
+            output.execute("BEGIN")
+            output.execute("INSERT INTO main.places ("+FIELDS+") SELECT "+FIELDS+" FROM source.places")
+            output.execute("CREATE INDEX idx_category_coords ON places(category,lat,lon)")
+            output.execute("CREATE INDEX idx_coords ON places(lat,lon)")
+            output.commit()
+            n=output.execute("SELECT COUNT(*) FROM places").fetchone()[0]
+            if n<=0 or (expected_count is not None and n!=expected_count):
+                raise ValueError("POI count does not match verified source")
+            invalid=output.execute(
+                "SELECT COUNT(*) FROM places WHERE lat NOT BETWEEN -90 AND 90"
+                " OR lon NOT BETWEEN -180 AND 180"
+            ).fetchone()[0]
+            if invalid:raise ValueError("Invalid coordinates")
+            if output.execute("PRAGMA integrity_check").fetchone()[0]!="ok":
+                raise ValueError("Invalid portable SQLite")
+            virtual=output.execute(
+                "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND UPPER(sql) LIKE '%VIRTUAL%'"
+            ).fetchone()[0]
+            if virtual:raise ValueError("Portable pack unexpectedly contains virtual tables")
+            output.execute("DETACH DATABASE source")
+        finally:
+            output.close()
+        partial.replace(destination)
+        return {"places":n,"sha256":digest(destination),"schema":"mobile-portable-v1"}
+    except BaseException:
+        partial.unlink(missing_ok=True)
+        raise
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("--source",required=True)
+    p.add_argument("--out",required=True)
+    p.add_argument("--count",type=int)
+    args=p.parse_args()
+    print(json.dumps(convert(args.source,args.out,args.count),indent=2))
