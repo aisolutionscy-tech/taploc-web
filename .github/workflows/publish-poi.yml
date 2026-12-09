@@ -61,5 +61,19 @@ jobs:
             echo "No pack changes"
           else
             git commit -m "Publish verified compressed offline country packs [skip ci]"
-            git push
+            # The public repo can change while long PBF downloads are processing.
+            # Rebase our verified pack commit on the latest main, then push.
+            # Retry a bounded number of times instead of force-pushing.
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git -c rebase.autoStash=false rebase -X theirs origin/main
+              if git push origin HEAD:main; then
+                echo "Published verified packs on attempt $attempt"
+                exit 0
+              fi
+              echo "Concurrent main update, retrying ($attempt/5)"
+              sleep 3
+            done
+            echo "Unable to publish without overwriting concurrent changes" >&2
+            exit 1
           fi
