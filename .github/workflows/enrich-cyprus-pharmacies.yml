@@ -1,0 +1,105 @@
+name: Enrich Cyprus with official pharmacy names
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/enrich-cyprus-pharmacies.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-poi
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate existing public pack before enrichment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p built
+          python - <<'PY'
+          import gzip,hashlib,json,sqlite3
+          from pathlib import Path
+          catalog=json.loads(Path('data/countries.json').read_text(encoding='utf-8'))
+          cy=next(c for c in catalog['countries'] if c['id']=='cyprus')
+          archive=Path('data/packs/cyprus.sqlite.gz')
+          assert hashlib.sha256(archive.read_bytes()).hexdigest()==cy['archive_sha256']
+          with gzip.open(archive,'rb') as inp,Path('built/cyprus.sqlite').open('wb') as out:
+              for chunk in iter(lambda:inp.read(1024*1024),b''):
+                  out.write(chunk)
+          p=Path('built/cyprus.sqlite')
+          assert hashlib.sha256(p.read_bytes()).hexdigest()==cy['sha256']
+          with sqlite3.connect(p) as db:
+              assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+              assert db.execute('SELECT COUNT(*) FROM places').fetchone()[0]==cy['places']
+          print('VERIFIED existing Cyprus pack:',cy['places'])
+          PY
+      - name: Add registered Cyprus pharmacy names with geography warnings
+        shell: bash
+        run: |
+          set -euo pipefail
+          python poi_tools/enrich_cyprus_pharmacies.py --db built/cyprus.sqlite
+          python - <<'PY'
+          import hashlib,json,sqlite3
+          from pathlib import Path
+          p=Path('built/cyprus.sqlite')
+          with sqlite3.connect(p) as db:
+              assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+              places=db.execute('SELECT COUNT(*) FROM places').fetchone()[0]
+              official=db.execute("SELECT COUNT(*) FROM places WHERE source='cyprus-official'").fetchone()[0]
+              assert official>100 and places>13000
+              counts=dict(db.execute('SELECT category,COUNT(*) FROM places GROUP BY category'))
+          meta={'region':'cyprus','places':places,'categories':counts,
+                'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),
+                'additional_source':'Pharmaceutical Services, Ministry of Health, Cyprus (CC BY 4.0), via onduty.cy'}
+          Path('built/cyprus.json').write_text(json.dumps(meta,indent=2),encoding='utf-8')
+          print('VERIFIED merged Cyprus pack:',places,'official extra POIs:',official)
+          PY
+      - name: Publish new portable mobile pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          python poi_tools/publish_pack.py --region cyprus \
+            --database built/cyprus.sqlite --metadata built/cyprus.json --out-dir data
+          python - <<'PY'
+          import gzip,hashlib,json,sqlite3
+          from pathlib import Path
+          cy=next(x for x in json.loads(Path('data/countries.json').read_text())['countries'] if x['id']=='cyprus')
+          with gzip.open('data/packs/cyprus.sqlite.gz','rb') as src,Path('built/final.sqlite').open('wb') as out:
+              for chunk in iter(lambda:src.read(1024*1024),b''):out.write(chunk)
+          assert hashlib.sha256(Path('built/final.sqlite').read_bytes()).hexdigest()==cy['sha256']
+          with sqlite3.connect('built/final.sqlite') as db:
+              assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+              assert db.execute('SELECT COUNT(*) FROM places').fetchone()[0]==cy['places']
+              assert db.execute("SELECT COUNT(*) FROM places WHERE source='cyprus-official'").fetchone()[0]>100
+              assert not db.execute("SELECT 1 FROM sqlite_master WHERE name='geo'").fetchone()
+          print('PASS: Official Cyprus pharmacy names in Android portable pack')
+          PY
+      - name: Commit verified pharmacy-enriched country pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/packs/cyprus.sqlite.gz data/countries.json
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Publish registered Cyprus pharmacy names (CC BY 4.0) [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git -c rebase.autoStash=false rebase -X theirs origin/main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
