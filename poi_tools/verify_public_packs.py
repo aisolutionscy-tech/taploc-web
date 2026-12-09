@@ -67,6 +67,20 @@ def verify_all():
                 pois=db.execute("SELECT COUNT(*) FROM places").fetchone()[0]
                 if pois<=0 or pois!=country["places"]:
                     raise ValueError(identifier+": POI count mismatch")
+                if identifier=="cyprus" and country.get("additional_source"):
+                    official=db.execute(
+                        "SELECT COUNT(*) FROM places WHERE source='cyprus-official' "
+                        "AND TRIM(COALESCE(name,'')) != ''"
+                    ).fetchone()[0]
+                    if official<600:
+                        raise ValueError("Cyprus pharmacy registry not present in public mobile pack")
+                    unknown=db.execute(
+                        "SELECT COUNT(*) FROM places WHERE source='cyprus-official' "
+                        "AND location_quality NOT IN ('exact','approximate')"
+                    ).fetchone()[0]
+                    if unknown:
+                        raise ValueError("Cyprus imported pharmacy without position quality")
+                    print("Verified named official Cyprus pharmacy entries:",official)
                 if country.get("schema") in ("mobile-portable-v1", "mobile-portable-v2"):
                     tables=[row[0] or "" for row in db.execute("SELECT sql FROM sqlite_master")]
                     if any("VIRTUAL TABLE" in sql.upper() for sql in tables):
