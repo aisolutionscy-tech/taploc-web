@@ -5,6 +5,7 @@ from pathlib import Path
 CATEGORIES={
 ('shop','supermarket'):'supermarket',('shop','convenience'):'convenience',
 ('shop','grocery'):'grocery',('shop','bakery'):'bakery',
+('shop','chemist'):'chemist',
 ('shop','greengrocer'):'greengrocer',('shop','butcher'):'butcher',
 ('amenity','pharmacy'):'pharmacy',('healthcare','pharmacy'):'pharmacy',
 ('amenity','hospital'):'hospital',('amenity','clinic'):'clinic',
@@ -16,6 +17,13 @@ CATEGORIES={
 ('shop','laundry'):'laundry'
 }
 def category(tags):
+    # Multiple OSM tag conventions can refer to an actual pharmacy.
+    # A chemist is *not automatically* a licensed pharmacy: only promote
+    # one when explicit healthcare=pharmacy / dispensing=yes is present.
+    if tags.get('healthcare') == 'pharmacy' or tags.get('amenity') == 'pharmacy':
+        return 'pharmacy'
+    if tags.get('shop') == 'chemist' and tags.get('dispensing') == 'yes':
+        return 'pharmacy'
     for k in ('amenity','healthcare','shop'):
         v=tags.get(k)
         if (k,v) in CATEGORIES: return CATEGORIES[k,v]
@@ -39,7 +47,8 @@ def build(pbf,out,region):
     db=sqlite3.connect(tmp)
     db.executescript("""
       CREATE TABLE places (id TEXT PRIMARY KEY, category TEXT NOT NULL, name TEXT,
-        lat REAL NOT NULL, lon REAL NOT NULL, opening_hours TEXT, phone TEXT, website TEXT);
+        lat REAL NOT NULL, lon REAL NOT NULL, opening_hours TEXT, phone TEXT, website TEXT,
+        brand TEXT, operator TEXT, network TEXT, address TEXT);
       CREATE INDEX idx_cat ON places(category);
       CREATE VIRTUAL TABLE geo USING rtree(place_rowid,min_lat,max_lat,min_lon,max_lon);
     """)
@@ -47,10 +56,17 @@ def build(pbf,out,region):
         def save(self,identity,tags,lat,lon):
             cat=category(tags)
             if not cat or not (-90<=lat<=90 and -180<=lon<=180): return
-            db.execute('INSERT OR REPLACE INTO places VALUES(?,?,?,?,?,?,?,?)',
-               (identity,cat,tags.get('name') or tags.get('name:en'),lat,lon,
+            address=', '.join(p for p in (
+                ' '.join(x for x in (tags.get('addr:street'),tags.get('addr:housenumber')) if x),
+                tags.get('addr:city') or tags.get('addr:suburb') or tags.get('addr:village'),
+            ) if p) or None
+            db.execute('INSERT OR REPLACE INTO places VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+               (identity,cat,tags.get('name') or tags.get('name:en') or tags.get('name:el'),lat,lon,
                 tags.get('opening_hours'),tags.get('contact:phone') or tags.get('phone'),
-                tags.get('contact:website') or tags.get('website')))
+                tags.get('contact:website') or tags.get('website'),
+                tags.get('brand') or tags.get('brand:en'),
+                tags.get('operator') or tags.get('operator:en'),
+                tags.get('network'),address))
         def node(self,n):
             if n.location.valid() and category(n.tags):
                 self.save('node/'+str(n.id),n.tags,n.location.lat,n.location.lon)
