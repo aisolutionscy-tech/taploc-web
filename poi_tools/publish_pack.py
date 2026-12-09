@@ -6,7 +6,9 @@ from pathlib import Path
 NAMES={
  'cyprus':'Cyprus','malta':'Malta','andorra':'Andorra','monaco':'Monaco',
  'liechtenstein':'Liechtenstein','luxembourg':'Luxembourg',
- 'albania':'Albania','kosovo':'Kosovo','moldova':'Moldova','montenegro':'Montenegro'
+ 'albania':'Albania','kosovo':'Kosovo','moldova':'Moldova','montenegro':'Montenegro',
+ 'estonia':'Estonia','faroe-islands':'Faroe Islands','croatia':'Croatia',
+ 'bulgaria':'Bulgaria','georgia':'Georgia'
 }
 def stream_sha(path):
     digest=hashlib.sha256()
