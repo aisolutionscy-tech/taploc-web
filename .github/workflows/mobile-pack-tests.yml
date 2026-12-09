@@ -1,0 +1,23 @@
+name: Offline mobile pack compatibility tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - "poi_tools/make_mobile_pack.py"
+      - "poi_tools/test_make_mobile_pack.py"
+      - "poi_tools/publish_pack.py"
+      - ".github/workflows/mobile-pack-tests.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m unittest discover -s poi_tools -p 'test_*.py' -v
+      - run: python -m compileall -q poi_tools
