@@ -26,13 +26,16 @@ class PortablePackTests(unittest.TestCase):
     def test_strips_rtree_and_preserves_rows(self):
         metadata=convert(self.source,self.output,2)
         self.assertEqual(metadata["places"],2)
-        self.assertEqual(metadata["schema"],"mobile-portable-v1")
+        self.assertEqual(metadata["schema"],"mobile-portable-v2")
         with sqlite3.connect(self.output) as db:
             self.assertEqual(db.execute("PRAGMA integrity_check").fetchone()[0],"ok")
             self.assertEqual(db.execute("SELECT COUNT(*) FROM places").fetchone()[0],2)
             self.assertFalse(any("VIRTUAL TABLE" in (x[0] or "").upper()
                 for x in db.execute("SELECT sql FROM sqlite_master")))
             self.assertIn("idx_category_coords",[x[1] for x in db.execute("PRAGMA index_list(places)")])
+            cols={x[1] for x in db.execute("PRAGMA table_info(places)")}
+            self.assertTrue({"brand","operator","network","address"}.issubset(cols))
+            self.assertIsNone(db.execute("SELECT brand FROM places LIMIT 1").fetchone()[0])
     def test_mismatching_count_never_publishes(self):
         with self.assertRaises(ValueError):convert(self.source,self.output,3)
         self.assertFalse(self.output.exists())
