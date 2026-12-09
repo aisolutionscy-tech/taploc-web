@@ -53,13 +53,14 @@
       "id": "cyprus",
       "name": "Cyprus",
       "path": "data/packs/cyprus.sqlite.gz",
-      "sha256": "cbad986a12de63b156af959a2c2abe8625ad8e050c9ba64af9ac6b9de8104996",
-      "archive_sha256": "4e82cbb855f150c35231093fad970a0898a0b11eb336bf4a01cc5a649e2e1b06",
-      "places": 13290,
-      "compressed_bytes": 853217,
+      "sha256": "b5d1bc22de2a3101d14ec448e9c6528e5007a00958e56511b5d31e355db967d2",
+      "archive_sha256": "4fb8a7a7ea2ea97a3e6581afaa98381af9e8a92798d5670b7ec088c69b84047a",
+      "schema": "mobile-portable-v2",
+      "places": 13304,
+      "compressed_bytes": 986680,
       "license": "ODbL 1.0",
       "source": "OpenStreetMap contributors via Geofabrik",
-      "verified_at": "2026-12-09T19:26:35.999819+00:00"
+      "verified_at": "2026-12-09T21:13:30.612238+00:00"
     },
     {
       "id": "czech-republic",
@@ -185,5 +186,5 @@
       "verified_at": "2026-12-09T20:48:08.910076+00:00"
     }
   ],
-  "updated_at": "2026-12-09T21:12:32.019995+00:00"
+  "updated_at": "2026-12-09T21:13:30.612278+00:00"
 }
