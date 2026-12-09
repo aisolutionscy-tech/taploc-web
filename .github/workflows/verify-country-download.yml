@@ -1,0 +1,41 @@
+name: Verify public country download
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/verify-country-download.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Fetch publicly available country catalog
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 8 --retry-delay 8 --retry-all-errors \
+            -o /tmp/countries.json \
+            https://aisolutionscy-tech.github.io/taploc-web/data/countries.json
+      - name: Download Cyprus as an ordinary unauthenticated user
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 8 --retry-delay 8 --retry-all-errors \
+            -o /tmp/cyprus.sqlite.gz \
+            https://aisolutionscy-tech.github.io/taploc-web/data/packs/cyprus.sqlite.gz
+          python - <<'PY'
+          import gzip,hashlib,json,sqlite3
+          catalog=json.load(open('/tmp/countries.json'))
+          assert catalog['schema_version']==1
+          cyprus=next(x for x in catalog['countries'] if x['id']=='cyprus')
+          with gzip.open('/tmp/cyprus.sqlite.gz','rb') as src,open('/tmp/cyprus.sqlite','wb') as out:
+              for data in iter(lambda:src.read(1024*1024),b''):
+                  out.write(data)
+          sha=hashlib.file_digest(open('/tmp/cyprus.sqlite','rb'),'sha256').hexdigest()
+          assert sha==cyprus['sha256']
+          with sqlite3.connect('/tmp/cyprus.sqlite') as db:
+              assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+              assert db.execute('SELECT COUNT(*) FROM places').fetchone()[0]==cyprus['places']
+          print('Public country download passed. Cyprus places:',cyprus['places'])
+          PY
