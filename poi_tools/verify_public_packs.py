@@ -67,11 +67,15 @@ def verify_all():
                 pois=db.execute("SELECT COUNT(*) FROM places").fetchone()[0]
                 if pois<=0 or pois!=country["places"]:
                     raise ValueError(identifier+": POI count mismatch")
-                if country.get("schema")=="mobile-portable-v1":
+                if country.get("schema") in ("mobile-portable-v1", "mobile-portable-v2"):
                     tables=[row[0] or "" for row in db.execute("SELECT sql FROM sqlite_master")]
                     if any("VIRTUAL TABLE" in sql.upper() for sql in tables):
                         raise ValueError(identifier+": portable DB contains virtual tables")
                     indexes={row[1] for row in db.execute("PRAGMA index_list(places)")}
+                    if country.get("schema")=="mobile-portable-v2":
+                        cols={c[1] for c in db.execute("PRAGMA table_info(places)")}
+                        if not {"brand","operator","network","address"}.issubset(cols):
+                            raise ValueError(identifier+": missing enriched columns")
                     if "idx_category_coords" not in indexes:
                         raise ValueError(identifier+": missing mobile search index")
                 else:
