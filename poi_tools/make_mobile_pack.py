@@ -7,7 +7,7 @@ POI fields while adding ordinary B-tree indexes used by the Android query.
 import argparse, hashlib, json, sqlite3
 from pathlib import Path
 
-FIELDS="id, category, name, lat, lon, opening_hours, phone, website"
+FIELDS="id, category, name, lat, lon, opening_hours, phone, website, brand, operator, network, address"
 
 def digest(path):
     h=hashlib.sha256()
@@ -29,12 +29,18 @@ def convert(source, destination, expected_count=None):
                 CREATE TABLE places (
                   id TEXT NOT NULL PRIMARY KEY, category TEXT NOT NULL,
                   name TEXT, lat REAL NOT NULL, lon REAL NOT NULL,
-                  opening_hours TEXT, phone TEXT, website TEXT
+                  opening_hours TEXT, phone TEXT, website TEXT,
+                  brand TEXT, operator TEXT, network TEXT, address TEXT
                 );
             """)
             output.execute("ATTACH DATABASE ? AS source",(str(source.resolve()),))
             output.execute("BEGIN")
-            output.execute("INSERT INTO main.places ("+FIELDS+") SELECT "+FIELDS+" FROM source.places")
+            source_cols={row[1] for row in output.execute("PRAGMA source.table_info(places)")}
+            fields=FIELDS.split(", ")
+            # Backward compatibility: previously built, fully verified SQLite
+            # packs have no enrichment fields. Do not invent missing metadata.
+            projection=", ".join(col if col in source_cols else "NULL AS "+col for col in fields)
+            output.execute("INSERT INTO main.places ("+FIELDS+") SELECT "+projection+" FROM source.places")
             output.execute("CREATE INDEX idx_category_coords ON places(category,lat,lon)")
             output.execute("CREATE INDEX idx_coords ON places(lat,lon)")
             output.commit()
@@ -56,7 +62,7 @@ def convert(source, destination, expected_count=None):
         finally:
             output.close()
         partial.replace(destination)
-        return {"places":n,"sha256":digest(destination),"schema":"mobile-portable-v1"}
+        return {"places":n,"sha256":digest(destination),"schema":"mobile-portable-v2"}
     except BaseException:
         partial.unlink(missing_ok=True)
         raise
