@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Verify every publicly downloadable offline country pack as an anonymous client."""
+import gzip,hashlib,json,sqlite3,tempfile,urllib.request
+from pathlib import Path
+
+BASE="https://aisolutionscy-tech.github.io/taploc-web/"
+MAX_ARCHIVE=150_000_000
+MAX_SQLITE=300_000_000
+
+def digest_file(path):
+    d=hashlib.sha256()
+    with Path(path).open("rb") as f:
+        for chunk in iter(lambda:f.read(1024*1024),b""):d.update(chunk)
+    return d.hexdigest()
+
+def download(url,path,limit):
+    req=urllib.request.Request(url,headers={"User-Agent":"TapLoc-Pack-QA/1.0"})
+    total=0
+    with urllib.request.urlopen(req,timeout=120) as response,Path(path).open("wb") as target:
+        assert response.geturl().startswith(BASE),"Unexpected redirect"
+        while True:
+            chunk=response.read(1024*1024)
+            if not chunk:break
+            total+=len(chunk)
+            if total>limit:raise ValueError("Exceeded size cap")
+            target.write(chunk)
+    return total
+
+def verify_all():
+    with tempfile.TemporaryDirectory() as working:
+        folder=Path(working)
+        catalog_path=folder/"catalog.json"
+        download(BASE+"data/countries.json",catalog_path,1_000_000)
+        catalog=json.loads(catalog_path.read_text(encoding="utf-8"))
+        assert catalog["schema_version"]==1
+        countries=catalog["countries"]
+        if not countries:raise ValueError("Country catalog is empty")
+        ids=set()
+        records=0
+        for country in countries:
+            identifier=country["id"]
+            if not identifier.replace("-","").isalnum() or identifier in ids:
+                raise ValueError("Invalid/duplicate country identifier")
+            ids.add(identifier)
+            expected_path="data/packs/"+identifier+".sqlite.gz"
+            if country["path"]!=expected_path:raise ValueError("Unexpected country path")
+            if not 0<country["compressed_bytes"]<=MAX_ARCHIVE:
+                raise ValueError("Invalid compressed size")
+            archive=folder/"pack.sqlite.gz"
+            size=download(BASE+expected_path,archive,MAX_ARCHIVE)
+            if size!=country["compressed_bytes"]:
+                raise ValueError(identifier+": size mismatch")
+            if digest_file(archive)!=country["archive_sha256"]:
+                raise ValueError(identifier+": compressed SHA mismatch")
+            database=folder/"pack.sqlite"
+            total=0
+            with gzip.open(archive,"rb") as src,database.open("wb") as output:
+                for chunk in iter(lambda:src.read(1024*1024),b""):
+                    total+=len(chunk)
+                    if total>MAX_SQLITE:raise ValueError("Unpacked database too large")
+                    output.write(chunk)
+            if digest_file(database)!=country["sha256"]:
+                raise ValueError(identifier+": SQLite SHA mismatch")
+            with sqlite3.connect(database) as db:
+                if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok":
+                    raise ValueError(identifier+": SQLite integrity failed")
+                pois=db.execute("SELECT COUNT(*) FROM places").fetchone()[0]
+                indexed=db.execute("SELECT COUNT(*) FROM geo").fetchone()[0]
+                if pois<=0 or pois!=indexed or pois!=country["places"]:
+                    raise ValueError(identifier+": POI/geo mismatch")
+            records+=pois
+            print("PASS",identifier,pois,"places",flush=True)
+            archive.unlink()
+            database.unlink()
+        print("PASS ALL",len(countries),"countries;",records,"POI records")
+if __name__=="__main__":verify_all()
