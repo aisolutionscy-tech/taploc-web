@@ -5,7 +5,7 @@ on:
       countries:
         description: Space-separated supported country slugs
         required: true
-        default: "slovenia czech-republic denmark"
+        default: "cyprus"
         type: string
   push:
     branches: [main]
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      COUNTRIES: ${{ github.event.inputs.countries || 'slovenia czech-republic denmark' }}
+      COUNTRIES: ${{ github.event.inputs.countries || 'cyprus' }}
     steps:
       - uses: actions/checkout@v4
         with:
