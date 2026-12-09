@@ -2,6 +2,18 @@
   "schema_version": 1,
   "countries": [
     {
+      "id": "albania",
+      "name": "Albania",
+      "path": "data/packs/albania.sqlite.gz",
+      "sha256": "b669d572ed6847d9862c119c19bafb4d34f4e9db822923fdd69d6243fc3a34e0",
+      "archive_sha256": "20dab51d2406c0d80c6d39c4f8b391d3ccf8786d27502a2cc6beff870c757954",
+      "places": 10799,
+      "compressed_bytes": 694318,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap contributors via Geofabrik",
+      "verified_at": "2026-12-09T20:25:10.429933+00:00"
+    },
+    {
       "id": "andorra",
       "name": "Andorra",
       "path": "data/packs/andorra.sqlite.gz",
@@ -26,6 +38,42 @@
       "verified_at": "2026-12-09T19:26:35.999819+00:00"
     },
     {
+      "id": "kosovo",
+      "name": "Kosovo",
+      "path": "data/packs/kosovo.sqlite.gz",
+      "sha256": "e1b5a266f422bf51a47ffce7ccea530f7cb15c702ba239122d865ae7ea3c8a22",
+      "archive_sha256": "ced90a63dd49921a73a4adf904b8af314b57b5f41b64a7722cb2469879ca537d",
+      "places": 6408,
+      "compressed_bytes": 438637,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap contributors via Geofabrik",
+      "verified_at": "2026-12-09T20:25:40.855853+00:00"
+    },
+    {
+      "id": "liechtenstein",
+      "name": "Liechtenstein",
+      "path": "data/packs/liechtenstein.sqlite.gz",
+      "sha256": "498fd728c21c04be6201c63ab10ba67785b4dd07b4d5dabe4ece3455f3a7b6f7",
+      "archive_sha256": "7d2930fe5212cd908b6616892fdd09d0c74353c4e9e6ae70929d7b52c000138c",
+      "places": 1075,
+      "compressed_bytes": 66489,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap contributors via Geofabrik",
+      "verified_at": "2026-12-09T20:23:28.260030+00:00"
+    },
+    {
+      "id": "luxembourg",
+      "name": "Luxembourg",
+      "path": "data/packs/luxembourg.sqlite.gz",
+      "sha256": "ac2ea8a7e79d4b0e1f0ead0cdffc5059d25e57fb8c925961648007f7f72f6c02",
+      "archive_sha256": "5fb1880aca9cb22bb985d7d4ee55e21f01525296c606fa75a8f0fafa83c77ae9",
+      "places": 11185,
+      "compressed_bytes": 721704,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap contributors via Geofabrik",
+      "verified_at": "2026-12-09T20:24:14.916232+00:00"
+    },
+    {
       "id": "malta",
       "name": "Malta",
       "path": "data/packs/malta.sqlite.gz",
@@ -36,7 +84,43 @@
       "license": "ODbL 1.0",
       "source": "OpenStreetMap contributors via Geofabrik",
       "verified_at": "2026-12-09T19:26:44.648392+00:00"
+    },
+    {
+      "id": "moldova",
+      "name": "Moldova",
+      "path": "data/packs/moldova.sqlite.gz",
+      "sha256": "88dd7343ac6d810b8c6194d6a6b3021d5ae3962bd16df847bcf82748a674bc5d",
+      "archive_sha256": "06cec55836ca1ec53131ed27698f3d03d09240d3f780303d6302e1164ac41400",
+      "places": 16556,
+      "compressed_bytes": 1118393,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap contributors via Geofabrik",
+      "verified_at": "2026-12-09T20:27:12.725773+00:00"
+    },
+    {
+      "id": "monaco",
+      "name": "Monaco",
+      "path": "data/packs/monaco.sqlite.gz",
+      "sha256": "f2b4fcb1c92efea1de35d7b69e529e09e599186f2d7ab93ae1a16795f5c6161b",
+      "archive_sha256": "2f1d13a473702ff5420f53ab4724a71adc6df13948a89536441bc09dd2faaa63",
+      "places": 289,
+      "compressed_bytes": 21814,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap contributors via Geofabrik",
+      "verified_at": "2026-12-09T20:23:24.158848+00:00"
+    },
+    {
+      "id": "montenegro",
+      "name": "Montenegro",
+      "path": "data/packs/montenegro.sqlite.gz",
+      "sha256": "4dd357dfafe55275c62c82a083ccb59a9f51ba213c6d03c8539a41f7a98be357",
+      "archive_sha256": "526a203cbf4751a2c3d2ef7cc93ee84a27cf4fa2b39b79eb5536b45e70922041",
+      "places": 7751,
+      "compressed_bytes": 484516,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap contributors via Geofabrik",
+      "verified_at": "2026-12-09T20:27:46.519449+00:00"
     }
   ],
-  "updated_at": "2026-12-09T19:26:49.345582+00:00"
+  "updated_at": "2026-12-09T20:27:46.519494+00:00"
 }
