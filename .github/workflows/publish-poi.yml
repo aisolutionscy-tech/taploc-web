@@ -5,7 +5,7 @@ on:
       countries:
         description: Space-separated supported country slugs
         required: true
-        default: "estonia faroe-islands croatia bulgaria georgia"
+        default: "slovenia czech-republic denmark"
         type: string
   push:
     branches: [main]
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      COUNTRIES: ${{ github.event.inputs.countries || 'estonia faroe-islands croatia bulgaria georgia' }}
+      COUNTRIES: ${{ github.event.inputs.countries || 'slovenia czech-republic denmark' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +38,7 @@ jobs:
           mkdir -p raw built data/packs
           for REGION in $COUNTRIES; do
             case "$REGION" in
-              cyprus|malta|andorra|monaco|liechtenstein|luxembourg|albania|kosovo|moldova|montenegro|estonia|faroe-islands|croatia|bulgaria|georgia) ;;
+              cyprus|malta|andorra|monaco|liechtenstein|luxembourg|albania|kosovo|moldova|montenegro|estonia|faroe-islands|croatia|bulgaria|georgia|slovenia|czech-republic|denmark) ;;
               *) echo "Unsupported region: $REGION" >&2; exit 1 ;;
             esac
             curl --fail --location --retry 5 --retry-all-errors --retry-delay 4 --connect-timeout 20 --max-time 1200 \
