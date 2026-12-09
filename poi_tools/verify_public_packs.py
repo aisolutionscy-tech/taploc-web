@@ -65,9 +65,18 @@ def verify_all():
                 if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok":
                     raise ValueError(identifier+": SQLite integrity failed")
                 pois=db.execute("SELECT COUNT(*) FROM places").fetchone()[0]
-                indexed=db.execute("SELECT COUNT(*) FROM geo").fetchone()[0]
-                if pois<=0 or pois!=indexed or pois!=country["places"]:
-                    raise ValueError(identifier+": POI/geo mismatch")
+                if pois<=0 or pois!=country["places"]:
+                    raise ValueError(identifier+": POI count mismatch")
+                if country.get("schema")=="mobile-portable-v1":
+                    tables=[row[0] or "" for row in db.execute("SELECT sql FROM sqlite_master")]
+                    if any("VIRTUAL TABLE" in sql.upper() for sql in tables):
+                        raise ValueError(identifier+": portable DB contains virtual tables")
+                    indexes={row[1] for row in db.execute("PRAGMA index_list(places)")}
+                    if "idx_category_coords" not in indexes:
+                        raise ValueError(identifier+": missing mobile search index")
+                else:
+                    indexed=db.execute("SELECT COUNT(*) FROM geo").fetchone()[0]
+                    if pois!=indexed:raise ValueError(identifier+": POI/geo mismatch")
             records+=pois
             print("PASS",identifier,pois,"places",flush=True)
             archive.unlink()
