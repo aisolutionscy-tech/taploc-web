@@ -6,10 +6,14 @@ on:
       - ".github/workflows/verify-country-download.yml"
       - "poi_tools/verify_public_packs.py"
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Publish offline country packs']
+    types: [completed]
 permissions:
   contents: read
 jobs:
   verify:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
