@@ -2,6 +2,7 @@
 """Publish verified SQLite packs as small compressed public downloads."""
 import argparse, datetime as dt, gzip, hashlib, json
 from pathlib import Path
+from make_mobile_pack import convert
 
 NAMES={
  'cyprus':'Cyprus','malta':'Malta','andorra':'Andorra','monaco':'Monaco',
@@ -32,25 +33,31 @@ def publish(region,db_path,metadata_path,root):
         if db.execute('SELECT COUNT(*) FROM geo').fetchone()[0]!=metadata['places']:
             raise ValueError('Geo index mismatch')
     packs=root/'packs';packs.mkdir(exist_ok=True)
-    packed=packs/(region+'.sqlite.gz')
-    tmp=packed.with_suffix('.partial')
+    # Convert OSM producer DB to a mobile-safe SQLite without geo/rtree.
+    # No RTree module is needed when Android opens or checks this DB.
+    portable_file=packs/(region+'.portable.sqlite')
     try:
-        with Path(db_path).open('rb') as inp,tmp.open('wb') as out:
-            with gzip.GzipFile(filename='',mode='wb',fileobj=out,compresslevel=8,mtime=0) as zipped:
-                while True:
-                    chunk=inp.read(1024*1024)
-                    if not chunk:break
-                    zipped.write(chunk)
-        tmp.replace(packed)
+        mobile=convert(db_path,portable_file,metadata['places'])
+        packed=packs/(region+'.sqlite.gz')
+        tmp=packed.with_suffix('.partial')
+        try:
+            with portable_file.open('rb') as inp,tmp.open('wb') as out:
+                with gzip.GzipFile(filename='',mode='wb',fileobj=out,compresslevel=8,mtime=0) as zipped:
+                    for chunk in iter(lambda:inp.read(1024*1024),b''):
+                        zipped.write(chunk)
+            tmp.replace(packed)
+        finally:
+            tmp.unlink(missing_ok=True)
     finally:
-        tmp.unlink(missing_ok=True)
+        portable_file.unlink(missing_ok=True)
     catalog_file=root/'countries.json'
     if catalog_file.exists():
         catalog=json.loads(catalog_file.read_text(encoding='utf-8'))
     else:
         catalog={'schema_version':1,'countries':[]}
     item={'id':region,'name':NAMES[region],'path':'data/packs/'+region+'.sqlite.gz',
-          'sha256':metadata['sha256'],'archive_sha256':stream_sha(packed),
+          'sha256':mobile['sha256'],'archive_sha256':stream_sha(packed),
+          'schema':mobile['schema'],
           'places':metadata['places'],'compressed_bytes':packed.stat().st_size,
           'license':'ODbL 1.0','source':'OpenStreetMap contributors via Geofabrik',
           'verified_at':dt.datetime.now(dt.timezone.utc).isoformat()}
