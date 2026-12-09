@@ -1,0 +1,65 @@
+name: Publish offline country packs
+on:
+  workflow_dispatch:
+    inputs:
+      countries:
+        description: Space-separated supported country slugs
+        required: true
+        default: "cyprus malta andorra"
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-poi.yml"
+permissions:
+  contents: write
+concurrency:
+  group: publish-poi
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      COUNTRIES: ${{ github.event.inputs.countries || 'cyprus malta andorra' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install OSM extraction
+        run: python -m pip install --disable-pip-version-check osmium
+      - name: Download and verify data for selected countries
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p raw built data/packs
+          for REGION in $COUNTRIES; do
+            case "$REGION" in
+              cyprus|malta|andorra|monaco|liechtenstein|luxembourg|albania|kosovo|moldova|montenegro) ;;
+              *) echo "Unsupported region: $REGION" >&2; exit 1 ;;
+            esac
+            curl --fail --location --retry 5 --retry-all-errors --retry-delay 4 --connect-timeout 20 --max-time 1200 \
+              --max-filesize 1200000000 -o "raw/$REGION.osm.pbf" \
+              "https://download.geofabrik.de/europe/$REGION-latest.osm.pbf"
+            python poi_tools/build_pack.py --pbf "raw/$REGION.osm.pbf" \
+              --out "built/$REGION.sqlite" --region "$REGION"
+            python poi_tools/publish_pack.py --region "$REGION" \
+              --database "built/$REGION.sqlite" --metadata "built/$REGION.json" --out-dir data
+            rm "raw/$REGION.osm.pbf" "built/$REGION.sqlite" "built/$REGION.json"
+          done
+      - name: Commit verified country data to public repo
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/countries.json data/packs/
+          if git diff --cached --quiet; then
+            echo "No pack changes"
+          else
+            git commit -m "Publish verified compressed offline country packs [skip ci]"
+            git push
+          fi
