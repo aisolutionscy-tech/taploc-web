@@ -9,7 +9,8 @@ NAMES={
  'liechtenstein':'Liechtenstein','luxembourg':'Luxembourg',
  'albania':'Albania','kosovo':'Kosovo','moldova':'Moldova','montenegro':'Montenegro',
  'estonia':'Estonia','faroe-islands':'Faroe Islands','croatia':'Croatia',
- 'bulgaria':'Bulgaria','georgia':'Georgia'
+ 'bulgaria':'Bulgaria','georgia':'Georgia',
+ 'slovenia':'Slovenia','czech-republic':'Czech Republic','denmark':'Denmark'
 }
 def stream_sha(path):
     digest=hashlib.sha256()
