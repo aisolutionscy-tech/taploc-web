@@ -7,7 +7,7 @@ POI fields while adding ordinary B-tree indexes used by the Android query.
 import argparse, hashlib, json, sqlite3
 from pathlib import Path
 
-FIELDS="id, category, name, lat, lon, opening_hours, phone, website, brand, operator, network, address"
+FIELDS="id, category, name, lat, lon, opening_hours, phone, website, brand, operator, network, address, source, location_quality"
 
 def digest(path):
     h=hashlib.sha256()
@@ -30,7 +30,8 @@ def convert(source, destination, expected_count=None):
                   id TEXT NOT NULL PRIMARY KEY, category TEXT NOT NULL,
                   name TEXT, lat REAL NOT NULL, lon REAL NOT NULL,
                   opening_hours TEXT, phone TEXT, website TEXT,
-                  brand TEXT, operator TEXT, network TEXT, address TEXT
+                  brand TEXT, operator TEXT, network TEXT, address TEXT,
+                  source TEXT, location_quality TEXT
                 );
             """)
             output.execute("ATTACH DATABASE ? AS source",(str(source.resolve()),))
