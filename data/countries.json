@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "countries": [
+    {
+      "id": "andorra",
+      "name": "Andorra",
+      "path": "data/packs/andorra.sqlite.gz",
+      "sha256": "3c7ba4e37d78ee1bd13ac01c9ef39295f25cfe0f160f1749edf803e712728fc7",
+      "archive_sha256": "7d71b9bb4d9526d12d3e01b9e6235015add1da3c41b7a34dc752b3785ecd6038",
+      "places": 792,
+      "compressed_bytes": 52823,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap contributors via Geofabrik",
+      "verified_at": "2026-12-09T19:26:49.345565+00:00"
+    },
+    {
+      "id": "cyprus",
+      "name": "Cyprus",
+      "path": "data/packs/cyprus.sqlite.gz",
+      "sha256": "cbad986a12de63b156af959a2c2abe8625ad8e050c9ba64af9ac6b9de8104996",
+      "archive_sha256": "4e82cbb855f150c35231093fad970a0898a0b11eb336bf4a01cc5a649e2e1b06",
+      "places": 13290,
+      "compressed_bytes": 853217,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap contributors via Geofabrik",
+      "verified_at": "2026-12-09T19:26:35.999819+00:00"
+    },
+    {
+      "id": "malta",
+      "name": "Malta",
+      "path": "data/packs/malta.sqlite.gz",
+      "sha256": "594d7eba36dc9bb6667e5a514399401f2b32e299f9d8c62425f18f26fb2c8f3e",
+      "archive_sha256": "8aab8f5ef26704522f242bd2631e50653bd6da071949138b40d81da16121f377",
+      "places": 2725,
+      "compressed_bytes": 186823,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap contributors via Geofabrik",
+      "verified_at": "2026-12-09T19:26:44.648392+00:00"
+    }
+  ],
+  "updated_at": "2026-12-09T19:26:49.345582+00:00"
+}
