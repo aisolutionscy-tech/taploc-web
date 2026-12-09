@@ -1,4 +1,5 @@
 name: Enrich Cyprus with official pharmacy names
+# Both legacy and portable verified SQLite archives are accepted.
 on:
   push:
     branches: [main]
