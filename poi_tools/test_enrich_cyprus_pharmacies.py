@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Offline tests of the Cyprus official register importer: no network or private locations."""
+import sqlite3,tempfile,unittest
+from pathlib import Path
+from enrich_cyprus_pharmacies import enrich
+
+class RegistryTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory()
+        self.db=Path(self.temp.name)/"cyprus.sqlite"
+        with sqlite3.connect(self.db) as c:
+            c.executescript("""
+            CREATE TABLE places(
+              id TEXT PRIMARY KEY, category TEXT, name TEXT, lat REAL, lon REAL,
+              opening_hours TEXT, phone TEXT, website TEXT,
+              brand TEXT, operator TEXT, network TEXT, address TEXT
+            );
+            INSERT INTO places(id,category,lat,lon,phone)
+                VALUES('node/1','pharmacy',34.912,33.625,'+35724678900');
+            INSERT INTO places(id,category,name,lat,lon)
+                VALUES('node/2','pharmacy','Known Pharmacy',34.900,33.610);
+            CREATE VIRTUAL TABLE geo USING rtree(place_rowid,min_lat,max_lat,min_lon,max_lon);
+            INSERT INTO geo SELECT rowid,lat,lat,lon,lon FROM places;
+            """)
+    def tearDown(self):
+        self.temp.cleanup()
+    def row(self,reg,name,lat,lng,quality="exact",phone=""):
+        return dict(reg=reg,name_el=name,lat=str(lat),lng=str(lng),
+            location=quality,phone=phone,address_el="Test Road 1")
+    def test_exact_phone_match_fills_missing_name(self):
+        stats=enrich(self.db,[self.row("900","Ελένη Δοκιμή",34.912,33.625,phone="+35724678900")])
+        self.assertEqual(stats["matched_existing"],1)
+        with sqlite3.connect(self.db) as c:
+            self.assertEqual(c.execute("SELECT name FROM places WHERE id='node/1'")
+                             .fetchone()[0],"Φαρμακείο Ελένη Δοκιμή")
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM places").fetchone()[0],2)
+    def test_new_approximate_pharmacy_keeps_warning(self):
+        stats=enrich(self.db,[self.row("901","Άννα Δοκιμή",34.922,33.635,"approximate")])
+        self.assertEqual(stats["added_approximate"],1)
+        with sqlite3.connect(self.db) as c:
+            row=c.execute("SELECT name,location_quality,source FROM places WHERE id='cypharm/901'").fetchone()
+            self.assertEqual(row,("Φαρμακείο Άννα Δοκιμή","approximate","cyprus-official"))
+    def test_identical_coordinates_without_phone_must_not_rename_osm(self):
+        enrich(self.db,[self.row("902","Λάθος Όνομα",34.912,33.625)])
+        with sqlite3.connect(self.db) as c:
+            self.assertIsNone(c.execute("SELECT name FROM places WHERE id='node/1'").fetchone()[0])
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM places").fetchone()[0],3)
+    def test_invalid_coords_never_published(self):
+        stats=enrich(self.db,[self.row("903","Αλλο",55.0,33.0)])
+        self.assertEqual(stats["invalid_coordinates"],1)
+        with sqlite3.connect(self.db) as c:
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM places").fetchone()[0],2)
+if __name__=="__main__":unittest.main()
