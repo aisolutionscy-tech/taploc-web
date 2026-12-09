@@ -5,7 +5,7 @@ on:
       countries:
         description: Space-separated supported country slugs
         required: true
-        default: "cyprus malta andorra"
+        default: "monaco liechtenstein luxembourg albania kosovo moldova montenegro"
         type: string
   push:
     branches: [main]
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      COUNTRIES: ${{ github.event.inputs.countries || 'cyprus malta andorra' }}
+      COUNTRIES: ${{ github.event.inputs.countries || 'monaco liechtenstein luxembourg albania kosovo moldova montenegro' }}
     steps:
       - uses: actions/checkout@v4
         with:
