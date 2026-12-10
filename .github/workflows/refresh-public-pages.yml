@@ -20,6 +20,7 @@ on:
       - "Publish Asia Central America Oceania POI country packs"
       - "Publish Sri Lanka Rwanda Panama Ecuador offline packs"
       - "Publish Ghana Armenia Paraguay Guatemala offline packs"
+      - "Publish Kenya Bangladesh Bolivia El Salvador offline packs"
     types: [completed]
 permissions:
   contents: read
