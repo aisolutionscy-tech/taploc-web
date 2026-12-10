@@ -10,6 +10,8 @@ on:
       - "Publish offline country packs"
       - "Publish independent European country pack"
       - "Publish Baltic and Central Europe offline country packs"
+      - "Publish next Central and Southern Europe country packs"
+      - "Publish Nordic and Alpine offline country packs"
     types: [completed]
 permissions:
   contents: read
