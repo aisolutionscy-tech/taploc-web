@@ -26,6 +26,20 @@
       "verified_at": "2026-12-09T19:26:49.345565+00:00"
     },
     {
+      "id": "armenia",
+      "name": "Armenia",
+      "path": "data/packs/armenia.sqlite.gz",
+      "sha256": "848fed7a28ee878795473b77a0758e428aba6277433a63f70f87a30c11ccd41f",
+      "archive_sha256": "203e289a272765f0e1fbe6c7880acd80766b69eaa8b3e92cdc8308333c405d34",
+      "schema": "mobile-portable-v2",
+      "places": 13285,
+      "compressed_bytes": 1024708,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T18:37:11.325045+00:00"
+    },
+    {
       "id": "austria",
       "name": "Austria",
       "path": "data/packs/austria.sqlite.gz",
@@ -551,5 +565,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T18:36:54.893619+00:00"
+  "updated_at": "2026-12-10T18:37:11.325088+00:00"
 }
