@@ -4,14 +4,16 @@ on:
     inputs:
       countries:
         description: Space-separated supported country slugs
-        required: true
-        default: "cyprus"
+        required: false
+        default: ""
         type: string
+  schedule:
+    # Resume missing country packs every six hours.
+    - cron: '17 */6 * * *'
   push:
     branches: [main]
     paths:
       - ".github/workflows/publish-poi.yml"
-      - "poi_tools/merge_country_catalog.py"
 permissions:
   contents: write
 concurrency:
@@ -21,10 +23,6 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 110
-    env:
-      # Third batch after initial expansion; preserve concurrently published countries.
-      # Manual dispatch can target any supported country independently.
-      COUNTRIES: ${{ github.event.inputs.countries || 'portugal switzerland' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,9 +30,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Select next unpublished country
+        shell: bash
+        env:
+          MANUAL_COUNTRIES: ${{ github.event.inputs.countries }}
+        run: |
+          set -euo pipefail
+          # Refresh remote catalog before choosing: local checkout can be stale.
+          git fetch origin main
+          git show origin/main:data/countries.json > /tmp/taploc-current-countries.json
+          if [ -n "$MANUAL_COUNTRIES" ]; then
+            echo "COUNTRIES=$MANUAL_COUNTRIES" >> "$GITHUB_ENV"
+          else
+            python poi_tools/next_missing_country.py \\
+              --catalog /tmp/taploc-current-countries.json --github-env "$GITHUB_ENV"
+          fi
       - name: Install OSM extraction
+        if: env.COUNTRIES != ''
         run: python -m pip install --disable-pip-version-check osmium
       - name: Download and verify data for selected countries
+        if: env.COUNTRIES != ''
         shell: bash
         run: |
           set -euo pipefail
@@ -77,6 +92,7 @@ jobs:
             rm "raw/$REGION.osm.pbf" "built/$REGION.sqlite" "built/$REGION.json"
           done
       - name: Commit verified country data to public repo
+        if: env.COUNTRIES != ''
         shell: bash
         run: |
           set -euo pipefail
@@ -86,6 +102,9 @@ jobs:
           if git diff --cached --quiet; then
             echo "No pack changes"
           else
+            # Save the selected country data before a rebase could resolve
+            # catalog conflicts in favor of a different concurrent build.
+            cp data/countries.json /tmp/taploc-selected-countries.json
             git commit -m "Publish verified compressed offline country packs [skip ci]"
             # The public repo can change while long PBF downloads are processing.
             # Rebase our verified pack commit on the latest main, then push.
@@ -98,7 +117,8 @@ jobs:
               git show origin/main:data/countries.json > /tmp/taploc-remote-countries.json
               python poi_tools/merge_country_catalog.py \
                 --remote /tmp/taploc-remote-countries.json \
-                --local data/countries.json --updated $COUNTRIES
+                --local /tmp/taploc-selected-countries.json --updated $COUNTRIES
+              cp /tmp/taploc-selected-countries.json data/countries.json
               git add data/countries.json
               if ! git diff --cached --quiet; then
                 git commit --amend --no-edit
