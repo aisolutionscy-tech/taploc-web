@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Download a full official Geofabrik PBF, using a Geofabrik-hosted mirror
-# only when the primary endpoint is unreachable. Never use partial extracts
-# as country packs or change the advertised source/license.
+# Download a complete OSM country PBF: Geofabrik primary/official mirror,
+# then a published BBBike country extract when Geofabrik is unreachable.
+# Record the actual source for metadata provenance. Never use city extracts
+# or silently publish a regional shard as a full country.
 set -euo pipefail
 if [ "$#" -ne 2 ]; then
   echo "Usage: download_geofabrik.sh <region-slug> <output.pbf>" >&2
@@ -14,6 +15,8 @@ if ! [[ "$region" =~ ^[a-z][a-z0-9-]*$ ]]; then
   exit 2
 fi
 mkdir -p "$(dirname "$output")"
+rm -f "$output.source"
+
 for host in download.geofabrik.de download-ext2.geofabrik.de; do
   rm -f "$output"
   url="https://$host/europe/$region-latest.osm.pbf"
@@ -22,12 +25,28 @@ for host in download.geofabrik.de download-ext2.geofabrik.de; do
       --retry-delay 4 --connect-timeout 20 --max-time 1800 \
       --max-filesize 1200000000 --output "$output" "$url"; then
     if [ "$(wc -c < "$output")" -gt 1000 ]; then
+      printf '%s\n' 'OpenStreetMap via Geofabrik' > "$output.source"
       echo "Downloaded full country source from $host"
       exit 0
     fi
     echo "Rejecting implausibly small extract from $host" >&2
   fi
 done
+# BBBike publishes independently updated full-country polygon extracts.
+# The path template is valid for supported published BBBike regions;
+# nonexistent regions fail closed (curl --fail).
 rm -f "$output"
-echo "All official Geofabrik endpoints failed for $region" >&2
+url="https://data.bbbike.org/osm/pbf/region/europe/$region.osm.pbf"
+echo "Trying published BBBike country extract for $region"
+if curl --ipv4 --fail --location --retry 2 --retry-all-errors \
+    --retry-delay 4 --connect-timeout 20 --max-time 1800 \
+    --max-filesize 1200000000 --output "$output" "$url"; then
+  if [ "$(wc -c < "$output")" -gt 1000 ]; then
+    printf '%s\n' 'OpenStreetMap via BBBike' > "$output.source"
+    echo "Downloaded BBBike full-country source for $region"
+    exit 0
+  fi
+fi
+rm -f "$output" "$output.source"
+echo "All OSM country-extract providers failed for $region" >&2
 exit 1
