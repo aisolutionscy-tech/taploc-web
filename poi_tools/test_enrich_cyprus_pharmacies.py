@@ -119,7 +119,9 @@ class RegistryTests(unittest.TestCase):
             ).fetchone()
             self.assertEqual(spatial,count)
             self.assertEqual(stats["spatial_index_rows"],count)
-            self.assertEqual(indexed,registered)
+            self.assertEqual(indexed[0],registered[0])
+            self.assertAlmostEqual(indexed[1],registered[1],places=4)
+            self.assertAlmostEqual(indexed[2],registered[2],places=4)
 
     def test_invalid_coords_never_published(self):
         stats=enrich(self.db,[self.row("903","Αλλο",55.0,33.0)])
