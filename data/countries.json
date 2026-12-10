@@ -775,6 +775,20 @@
       "verified_at": "2026-12-09T20:48:08.910076+00:00"
     },
     {
+      "id": "south-korea",
+      "name": "South Korea",
+      "path": "data/packs/south-korea.sqlite.gz",
+      "sha256": "39016fd14cd07a1005232af015784b3f296ce116cc0a99bd54472ad89dc2cd43",
+      "archive_sha256": "f8f75a11008a7a8b49dc10e1594d63f0037626ea51a2f5f285a966b27d259bfe",
+      "schema": "mobile-portable-v2",
+      "places": 134207,
+      "compressed_bytes": 9970224,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T19:56:24.869731+00:00"
+    },
+    {
       "id": "sri-lanka",
       "name": "Sri Lanka",
       "path": "data/packs/sri-lanka.sqlite.gz",
@@ -873,5 +887,5 @@
       "verified_at": "2026-12-10T19:49:03.003481+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:55:30.970289+00:00"
+  "updated_at": "2026-12-10T19:56:24.869792+00:00"
 }
