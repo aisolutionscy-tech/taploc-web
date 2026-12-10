@@ -96,10 +96,22 @@ jobs:
             echo "No changes"
             exit 0
           fi
+          # Keep this workflow's verified Cyprus entry while preserving all
+          # other countries committed by concurrently running POI batches.
+          cp data/countries.json /tmp/taploc-cyprus-catalog.json
           git commit -m "Publish registered Cyprus pharmacy names (CC BY 4.0) [skip ci]"
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git -c rebase.autoStash=false rebase -X theirs origin/main
+            git show origin/main:data/countries.json > /tmp/taploc-remote-catalog.json
+            python poi_tools/merge_country_catalog.py \
+              --remote /tmp/taploc-remote-catalog.json \
+              --local /tmp/taploc-cyprus-catalog.json --updated cyprus
+            cp /tmp/taploc-cyprus-catalog.json data/countries.json
+            git add data/countries.json
+            if ! git diff --cached --quiet; then
+              git commit --amend --no-edit
+            fi
             if git push origin HEAD:main; then exit 0; fi
             sleep 3
           done
