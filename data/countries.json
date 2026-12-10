@@ -664,6 +664,20 @@
       "verified_at": "2026-12-10T18:40:00.764542+00:00"
     },
     {
+      "id": "peru",
+      "name": "Peru",
+      "path": "data/packs/peru.sqlite.gz",
+      "sha256": "a0ea23c1a7d037d2d4e2325276e26cb097036c5b77e5f823c15454bd47ab1b5d",
+      "archive_sha256": "a57f4345252e9b780b2a551ecfab802a22302b3ed64c1cf369b671431d50cb45",
+      "schema": "mobile-portable-v2",
+      "places": 41022,
+      "compressed_bytes": 3357305,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T19:53:53.800369+00:00"
+    },
+    {
       "id": "portugal",
       "name": "Portugal",
       "path": "data/packs/portugal.sqlite.gz",
@@ -845,5 +859,5 @@
       "verified_at": "2026-12-10T19:49:03.003481+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:53:50.808761+00:00"
+  "updated_at": "2026-12-10T19:53:53.800410+00:00"
 }
