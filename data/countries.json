@@ -258,6 +258,20 @@
       "verified_at": "2026-12-09T20:27:46.519449+00:00"
     },
     {
+      "id": "portugal",
+      "name": "Portugal",
+      "path": "data/packs/portugal.sqlite.gz",
+      "sha256": "55073f227ff56fc6868f57b0bf3dfedf092a4d14783cfbbd85052d39814ddb6e",
+      "archive_sha256": "fdf483fd9e33b4dad61c166bfe1d3442f300f752999015f82a34f2e2a0d40353",
+      "schema": "mobile-portable-v2",
+      "places": 114784,
+      "compressed_bytes": 9012078,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap contributors via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:32:06.927339+00:00"
+    },
+    {
       "id": "slovenia",
       "name": "Slovenia",
       "path": "data/packs/slovenia.sqlite.gz",
@@ -271,5 +285,5 @@
       "verified_at": "2026-12-09T20:48:08.910076+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:30:48.781218+00:00"
+  "updated_at": "2026-12-10T13:32:06.927377+00:00"
 }
