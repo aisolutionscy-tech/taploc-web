@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "path": "data/duty/cyprus-duty.sqlite.gz",
+  "sha256": "59865ce5d6551cf83610a8d5923f0eb04e7ffd58ac82d5affc5e5d7aa1010b5e",
+  "archive_sha256": "1c99bba50386e44aec5a6cb8de9593ea38f1542a9db2d0fa328f136f8c04c976",
+  "compressed_bytes": 40099,
+  "entries": 566,
+  "min_date": "2026-12-10",
+  "max_date": "2027-01-09",
+  "updated_at": "2026-12-10T09:58:33.870908+00:00",
+  "timezone": "Asia/Nicosia",
+  "source": "Pharmaceutical Services, Ministry of Health, Cyprus (CC BY 4.0), via onduty.cy",
+  "license": "CC BY 4.0",
+  "schedule_precision": "date_only",
+  "warning": "Scheduled duty is not proof of current opening hours. Call first."
+}
