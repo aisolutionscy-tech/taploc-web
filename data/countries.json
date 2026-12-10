@@ -108,6 +108,20 @@
       "verified_at": "2026-12-09T20:42:17.563113+00:00"
     },
     {
+      "id": "cambodia",
+      "name": "Cambodia",
+      "path": "data/packs/cambodia.sqlite.gz",
+      "sha256": "d112674e09d14eae1376c9037a96320d538d61ba6f8a81f214ec1dce60452fe9",
+      "archive_sha256": "e74a3adf89ec6b0832222c3cf042a2b17d2acdc88869666fa5cc900b20603ef9",
+      "schema": "mobile-portable-v2",
+      "places": 6421,
+      "compressed_bytes": 504352,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T19:24:34.670430+00:00"
+    },
+    {
       "id": "costa-rica",
       "name": "Costa Rica",
       "path": "data/packs/costa-rica.sqlite.gz",
@@ -691,5 +705,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:01:49.871444+00:00"
+  "updated_at": "2026-12-10T19:24:34.670477+00:00"
 }
