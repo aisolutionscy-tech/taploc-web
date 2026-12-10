@@ -328,6 +328,20 @@
       "verified_at": "2026-12-10T13:42:07.937519+00:00"
     },
     {
+      "id": "kenya",
+      "name": "Kenya",
+      "path": "data/packs/kenya.sqlite.gz",
+      "sha256": "ac18dbaeb947274c01fabb0e9a45ba5485d650aaa51c5175c2b793ab799436ce",
+      "archive_sha256": "9fb5586ffa7bc922e8d555671e6a9458faa14dfffc4f535bbd14a6ec493fdfe9",
+      "schema": "mobile-portable-v2",
+      "places": 33601,
+      "compressed_bytes": 2313894,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T18:44:20.861345+00:00"
+    },
+    {
       "id": "kosovo",
       "name": "Kosovo",
       "path": "data/packs/kosovo.sqlite.gz",
@@ -663,5 +677,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T18:43:51.650462+00:00"
+  "updated_at": "2026-12-10T18:44:20.861392+00:00"
 }
