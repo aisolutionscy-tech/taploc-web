@@ -356,6 +356,20 @@
       "verified_at": "2026-12-10T13:39:17.551248+00:00"
     },
     {
+      "id": "iceland",
+      "name": "Iceland",
+      "path": "data/packs/iceland.sqlite.gz",
+      "sha256": "ff3fd13580bb34cfd7b7d4eeb0d842bbeda0b7784948cc463051a964caa5f061",
+      "archive_sha256": "8dc8fabf028c380d12c0f1831a0d892f10195a2ee66bf24aca68acd66f507baa",
+      "schema": "mobile-portable-v2",
+      "places": 9569,
+      "compressed_bytes": 670386,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T19:38:29.163332+00:00"
+    },
+    {
       "id": "ireland-and-northern-ireland",
       "name": "Ireland and Northern Ireland",
       "path": "data/packs/ireland-and-northern-ireland.sqlite.gz",
@@ -747,5 +761,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:34:18.078541+00:00"
+  "updated_at": "2026-12-10T19:38:29.163371+00:00"
 }
