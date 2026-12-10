@@ -300,6 +300,20 @@
       "verified_at": "2026-12-09T20:27:46.519449+00:00"
     },
     {
+      "id": "morocco",
+      "name": "Morocco",
+      "path": "data/packs/morocco.sqlite.gz",
+      "sha256": "44a1b5359927f018c90ef81a7ec2f1b802a598eac811a3b9158fd9330f536b9a",
+      "archive_sha256": "11556474c87d97ea4f0db238daf6d09a8348c654a6885c6e875fc2e18bc70b56",
+      "schema": "mobile-portable-v2",
+      "places": 25805,
+      "compressed_bytes": 2120350,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via BBBike",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:42:13.408754+00:00"
+    },
+    {
       "id": "portugal",
       "name": "Portugal",
       "path": "data/packs/portugal.sqlite.gz",
@@ -397,5 +411,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:42:07.937575+00:00"
+  "updated_at": "2026-12-10T13:42:13.408795+00:00"
 }
