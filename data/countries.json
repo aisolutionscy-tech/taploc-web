@@ -146,6 +146,20 @@
       "verified_at": "2026-12-10T13:19:18.379345+00:00"
     },
     {
+      "id": "fiji",
+      "name": "Fiji",
+      "path": "data/packs/fiji.sqlite.gz",
+      "sha256": "4f8d285ce41c85f8a77c972f2f4bf21cee0cbc762d64caa062994dc29277ccd8",
+      "archive_sha256": "a479059540da2852d6f68f6106bdb6f708b7aae7b3fbdaf4c35c6e21b3bc3e5d",
+      "schema": "mobile-portable-v2",
+      "places": 1029,
+      "compressed_bytes": 77414,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:43:15.528801+00:00"
+    },
+    {
       "id": "georgia",
       "name": "Georgia",
       "path": "data/packs/georgia.sqlite.gz",
@@ -425,5 +439,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:42:44.817442+00:00"
+  "updated_at": "2026-12-10T13:43:15.528820+00:00"
 }
