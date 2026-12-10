@@ -170,6 +170,20 @@
       "verified_at": "2026-12-09T20:23:28.260030+00:00"
     },
     {
+      "id": "lithuania",
+      "name": "Lithuania",
+      "path": "data/packs/lithuania.sqlite.gz",
+      "sha256": "c92627f0e771e20aecb4bc9b3c324d31600f06209c9cb579f312496600783749",
+      "archive_sha256": "e525e9efaf9317ef6588ca670fb8e7e7cac5eb875ece7118c30a3e7fb8a76b92",
+      "schema": "mobile-portable-v2",
+      "places": 21728,
+      "compressed_bytes": 1676700,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:30:36.394089+00:00"
+    },
+    {
       "id": "luxembourg",
       "name": "Luxembourg",
       "path": "data/packs/luxembourg.sqlite.gz",
@@ -243,5 +257,5 @@
       "verified_at": "2026-12-09T20:48:08.910076+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:26:58.115547+00:00"
+  "updated_at": "2026-12-10T13:30:36.394126+00:00"
 }
