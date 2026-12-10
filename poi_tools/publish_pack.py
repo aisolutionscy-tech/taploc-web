@@ -19,6 +19,7 @@ NAMES={
  'morocco':'Morocco','tunisia':'Tunisia','uruguay':'Uruguay',
  'nepal':'Nepal','thailand':'Thailand','costa-rica':'Costa Rica','fiji':'Fiji',
  'sri-lanka':'Sri Lanka','rwanda':'Rwanda','panama':'Panama','ecuador':'Ecuador',
+ 'ghana':'Ghana','armenia':'Armenia','paraguay':'Paraguay','guatemala':'Guatemala',
  'portugal':'Portugal','ireland-and-northern-ireland':'Ireland and Northern Ireland',
  'switzerland':'Switzerland','austria':'Austria','finland':'Finland'
 }
