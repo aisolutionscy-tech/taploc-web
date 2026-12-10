@@ -230,6 +230,20 @@
       "verified_at": "2026-12-10T13:21:32.850631+00:00"
     },
     {
+      "id": "ghana",
+      "name": "Ghana",
+      "path": "data/packs/ghana.sqlite.gz",
+      "sha256": "bd208cbde88e9d9bed6404ea5a8f14e4b0945fb95e0f5c537385af95c8785384",
+      "archive_sha256": "8a9644bef6860d3ae75c41fa58140e2ba3d407275a2470cb01468f78968cc97f",
+      "schema": "mobile-portable-v2",
+      "places": 12715,
+      "compressed_bytes": 1025432,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T18:38:42.263680+00:00"
+    },
+    {
       "id": "greece",
       "name": "Greece",
       "path": "data/packs/greece.sqlite.gz",
@@ -593,5 +607,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T18:38:00.033910+00:00"
+  "updated_at": "2026-12-10T18:38:42.263718+00:00"
 }
