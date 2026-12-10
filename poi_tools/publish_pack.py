@@ -25,6 +25,7 @@ NAMES={
  'iceland':'Iceland','namibia':'Namibia','laos':'Laos','honduras':'Honduras',
  'colombia':'Colombia','vietnam':'Vietnam','nigeria':'Nigeria','peru':'Peru',
  'argentina':'Argentina','philippines':'Philippines',
+ 'mexico':'Mexico','egypt':'Egypt','south-korea':'South Korea',
  'portugal':'Portugal','ireland-and-northern-ireland':'Ireland and Northern Ireland',
  'switzerland':'Switzerland','austria':'Austria','finland':'Finland'
 }
