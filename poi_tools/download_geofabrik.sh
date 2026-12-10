@@ -46,7 +46,9 @@ case "$region" in
   laos) continent=asia ;;
   honduras) continent=central-america ;;
   colombia|peru|argentina) continent=south-america ;;
-  philippines) continent=asia ;;
+  philippines|south-korea) continent=asia ;;
+  mexico) continent=north-america ;;
+  egypt) continent=africa ;;
   vietnam) continent=asia ;;
   nigeria) continent=africa ;;
 esac
