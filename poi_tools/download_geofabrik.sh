@@ -33,7 +33,10 @@ case "$region" in
   ecuador|paraguay) continent=south-america ;;
   guatemala) continent=central-america ;;
   armenia) continent=asia ;;
-  ghana) continent=africa ;;
+  ghana|kenya) continent=africa ;;
+  bangladesh) continent=asia ;;
+  bolivia) continent=south-america ;;
+  el-salvador) continent=central-america ;;
 esac
 
 for host in download.geofabrik.de download-ext2.geofabrik.de; do
