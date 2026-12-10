@@ -9,6 +9,8 @@ on:
       - "poi_tools/test_make_mobile_pack.py"
       - "poi_tools/publish_pack.py"
       - "poi_tools/test_publish_guards.py"
+      - "poi_tools/merge_country_catalog.py"
+      - "poi_tools/test_merge_country_catalog.py"
       - ".github/workflows/mobile-pack-tests.yml"
   workflow_dispatch:
 permissions:
