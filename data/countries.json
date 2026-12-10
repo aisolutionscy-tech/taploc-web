@@ -267,9 +267,9 @@
       "places": 114784,
       "compressed_bytes": 9012078,
       "license": "ODbL 1.0",
-      "source": "OpenStreetMap contributors via Geofabrik",
+      "source": "OpenStreetMap via Geofabrik",
       "additional_source": null,
-      "verified_at": "2026-12-10T13:32:06.927339+00:00"
+      "verified_at": "2026-12-10T13:37:45.972712+00:00"
     },
     {
       "id": "serbia",
@@ -313,5 +313,5 @@
       "verified_at": "2026-12-09T20:48:08.910076+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:34:37.699029+00:00"
+  "updated_at": "2026-12-10T13:37:45.972760+00:00"
 }
