@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/publish-independent-country.yml"
+      - "poi_tools/download_geofabrik.sh"
+      - "poi_tools/build_pack.py"
   workflow_dispatch:
     inputs:
       country:
