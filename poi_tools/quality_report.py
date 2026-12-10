@@ -3,6 +3,8 @@
 import sqlite3
 
 IDENTITY_FIELDS = ("name", "brand", "operator", "network")
+# Placeholder strings are not verified real business identities.
+UNKNOWN_LABELS = ("unnamed place", "unknown", "n/a", "not known", "no name")
 
 
 def analyze(db):
@@ -11,8 +13,12 @@ def analyze(db):
     def available(name):
         return name in columns
     def present(field):
-        return ("NULLIF(trim(" + field + "), '') IS NOT NULL") if available(field) else "0"
-    identity = " OR ".join(present(x) for x in IDENTITY_FIELDS)
+        if not available(field):
+            return "0"
+        quoted = ", ".join("'" + value + "'" for value in UNKNOWN_LABELS)
+        return ("NULLIF(trim(" + field + "), '') IS NOT NULL "
+                "AND lower(trim(" + field + ")) NOT IN (" + quoted + ")")
+    identity = " OR ".join("(" + present(x) + ")" for x in IDENTITY_FIELDS)
     categories = {}
     for category, count in db.execute(
         "SELECT category, COUNT(*) FROM places GROUP BY category ORDER BY category"
