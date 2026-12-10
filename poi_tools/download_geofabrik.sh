@@ -19,13 +19,16 @@ rm -f "$output.source"
 # Norway's full country PBF is about 1.3 GB. Preserve a strict limit,
 # but do not mistake a complete national extract for a failed download.
 max_bytes=1200000000
+continent=europe
 case "$region" in
   norway) max_bytes=1900000000 ;;
+  morocco|tunisia) continent=africa ;;
+  uruguay) continent=south-america ;;
 esac
 
 for host in download.geofabrik.de download-ext2.geofabrik.de; do
   rm -f "$output"
-  url="https://$host/europe/$region-latest.osm.pbf"
+  url="https://$host/$continent/$region-latest.osm.pbf"
   echo "Trying Geofabrik source $host for $region"
   if curl --ipv4 --fail --location --retry 2 --retry-all-errors \
       --retry-delay 4 --connect-timeout 20 --max-time 1800 \
@@ -42,7 +45,7 @@ done
 # The path template is valid for supported published BBBike regions;
 # nonexistent regions fail closed (curl --fail).
 rm -f "$output"
-url="https://data.bbbike.org/osm/pbf/region/europe/$region.osm.pbf"
+url="https://data.bbbike.org/osm/pbf/region/$continent/$region.osm.pbf"
 echo "Trying published BBBike country extract for $region"
 if curl --ipv4 --fail --location --retry 2 --retry-all-errors \
     --retry-delay 4 --connect-timeout 20 --max-time 1800 \
