@@ -35,9 +35,9 @@
       "places": 150286,
       "compressed_bytes": 12290891,
       "license": "ODbL 1.0",
-      "source": "OpenStreetMap contributors via Geofabrik",
+      "source": "OpenStreetMap via Geofabrik",
       "additional_source": null,
-      "verified_at": "2026-12-10T13:40:06.609368+00:00"
+      "verified_at": "2026-12-10T13:49:57.022723+00:00"
     },
     {
       "id": "bulgaria",
@@ -495,5 +495,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:47:43.657245+00:00"
+  "updated_at": "2026-12-10T13:49:57.022769+00:00"
 }
