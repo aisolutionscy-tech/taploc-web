@@ -440,6 +440,20 @@
       "verified_at": "2026-12-10T13:47:35.324013+00:00"
     },
     {
+      "id": "rwanda",
+      "name": "Rwanda",
+      "path": "data/packs/rwanda.sqlite.gz",
+      "sha256": "c824d7e53da62743e60749a747eae737f83cd79ef9e5379559540410d11c7d48",
+      "archive_sha256": "3764f5cdc511bee4be921c2c268cb7029fd4c6b18c43c872d6202ef48a22d3aa",
+      "schema": "mobile-portable-v2",
+      "places": 2440,
+      "compressed_bytes": 194753,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T18:36:54.893597+00:00"
+    },
+    {
       "id": "serbia",
       "name": "Serbia",
       "path": "data/packs/serbia.sqlite.gz",
@@ -537,5 +551,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T18:36:03.438368+00:00"
+  "updated_at": "2026-12-10T18:36:54.893619+00:00"
 }
