@@ -20,6 +20,8 @@ on:
       - "poi_tools/build_and_stage_country.sh"
       - "poi_tools/download_geofabrik.sh"
       - "poi_tools/test_source_provenance.py"
+      - "poi_tools/enrich_cyprus_pharmacies.py"
+      - "poi_tools/test_enrich_cyprus_pharmacies.py"
       - ".github/workflows/mobile-pack-tests.yml"
   workflow_dispatch:
 permissions:
