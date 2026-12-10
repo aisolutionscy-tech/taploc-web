@@ -14,6 +14,12 @@ class RolloutTests(unittest.TestCase):
         self.assertEqual(next_missing(c), "estonia")
         self.assertEqual(next_missing(c), "estonia")
 
+    def test_rotation_skips_temporarily_failed_country(self):
+        c = {"schema_version": 1, "countries": [{"id": "cyprus"}]}
+        self.assertEqual(next_missing(c, rotation=0), "estonia")
+        self.assertEqual(next_missing(c, rotation=1), "faroe-islands")
+        self.assertEqual(next_missing(c, rotation=2), "georgia")
+
     def test_all_done(self):
         c = {"schema_version": 1, "countries": [
             {"id": "estonia"}, {"id": "greece"}
