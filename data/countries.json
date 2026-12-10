@@ -341,6 +341,20 @@
       "verified_at": "2026-12-09T20:48:08.910076+00:00"
     },
     {
+      "id": "switzerland",
+      "name": "Switzerland",
+      "path": "data/packs/switzerland.sqlite.gz",
+      "sha256": "ed3606acbf1fcb1e2337b01b1670bee949c697276214efd6bf6fe54ea1e9f9fb",
+      "archive_sha256": "25251f03959605ed702541c8257d48f7aeec9230aaec9c7d19602e49c368d662",
+      "schema": "mobile-portable-v2",
+      "places": 159371,
+      "compressed_bytes": 12303148,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:41:25.136241+00:00"
+    },
+    {
       "id": "uruguay",
       "name": "Uruguay",
       "path": "data/packs/uruguay.sqlite.gz",
@@ -355,5 +369,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:40:36.825295+00:00"
+  "updated_at": "2026-12-10T13:41:25.136277+00:00"
 }
