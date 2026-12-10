@@ -120,6 +120,21 @@ def enrich(db_path,rows):
                 """,("cypharm/"+reg,"pharmacy",label,lat,lon,None,phone,None,
                      None,None,None,address,"cyprus-official",quality))
                 stats["added_exact" if quality=="exact" else "added_approximate"]+=1
+        # Legacy producer packs contain a spatial RTree. Rebuild it after
+        # registry inserts or coordinate corrections; otherwise added POIs
+        # exist in places but cannot be found by spatial-index consumers.
+        has_geo=con.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='geo'"
+        ).fetchone()
+        if has_geo:
+            con.execute("DELETE FROM geo")
+            con.execute("""
+                INSERT INTO geo(place_rowid,min_lat,max_lat,min_lon,max_lon)
+                SELECT rowid,lat,lat,lon,lon FROM places
+            """)
+            stats["spatial_index_rows"]=con.execute(
+                "SELECT COUNT(*) FROM geo"
+            ).fetchone()[0]
         con.commit()
         check=con.execute("PRAGMA integrity_check").fetchone()[0]
         if check!="ok":raise ValueError("SQLite integrity check failed after merge")
