@@ -160,6 +160,20 @@
       "verified_at": "2026-12-10T13:43:15.528801+00:00"
     },
     {
+      "id": "finland",
+      "name": "Finland",
+      "path": "data/packs/finland.sqlite.gz",
+      "sha256": "7077487780514a465cd6051ffc91f4fe79f2d50cf37baeb0fa2f70e2f8de7779",
+      "archive_sha256": "e6c3e386cf66d80bc729388efd4ab7bed43ad9a96b26ea524b3e5600d3e932d9",
+      "schema": "mobile-portable-v2",
+      "places": 86143,
+      "compressed_bytes": 6587566,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:46:00.961155+00:00"
+    },
+    {
       "id": "georgia",
       "name": "Georgia",
       "path": "data/packs/georgia.sqlite.gz",
@@ -439,5 +453,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:43:15.528820+00:00"
+  "updated_at": "2026-12-10T13:46:00.961195+00:00"
 }
