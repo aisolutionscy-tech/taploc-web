@@ -11,6 +11,7 @@ on:
   workflow_run:
     workflows:
       - "Publish offline country packs"
+      - "Enrich Cyprus with official pharmacy names"
       - "Publish independent European country pack"
       - "Publish Baltic and Central Europe offline country packs"
       - "Publish next Central and Southern Europe country packs"
