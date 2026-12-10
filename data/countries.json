@@ -453,6 +453,20 @@
       "verified_at": "2026-12-10T13:41:25.136241+00:00"
     },
     {
+      "id": "thailand",
+      "name": "Thailand",
+      "path": "data/packs/thailand.sqlite.gz",
+      "sha256": "7287336830875baa9255edf4581826ab83e2806569e54d27e8b6f31ae0b19a2e",
+      "archive_sha256": "7a01914faa8a98be6d5cb34c7e5944847c829e8337fde438f66a50c135cc75d0",
+      "schema": "mobile-portable-v2",
+      "places": 56446,
+      "compressed_bytes": 4560911,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:47:43.657189+00:00"
+    },
+    {
       "id": "tunisia",
       "name": "Tunisia",
       "path": "data/packs/tunisia.sqlite.gz",
@@ -481,5 +495,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:47:35.324062+00:00"
+  "updated_at": "2026-12-10T13:47:43.657245+00:00"
 }
