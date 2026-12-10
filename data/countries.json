@@ -122,6 +122,20 @@
       "verified_at": "2026-12-10T19:24:34.670430+00:00"
     },
     {
+      "id": "chile",
+      "name": "Chile",
+      "path": "data/packs/chile.sqlite.gz",
+      "sha256": "0973ac352720ab79a744268aafdc783c5ede86f4670da3b5dc866ee964729b11",
+      "archive_sha256": "dbb69e9a2c55ddb685dacf47ccc0a604abd6ece1e943af616ca4bb18c0f34317",
+      "schema": "mobile-portable-v2",
+      "places": 40490,
+      "compressed_bytes": 3413976,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T19:29:57.656936+00:00"
+    },
+    {
       "id": "costa-rica",
       "name": "Costa Rica",
       "path": "data/packs/costa-rica.sqlite.gz",
@@ -719,5 +733,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:28:06.717193+00:00"
+  "updated_at": "2026-12-10T19:29:57.656992+00:00"
 }
