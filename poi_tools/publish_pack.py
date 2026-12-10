@@ -95,7 +95,7 @@ def publish(region,db_path,metadata_path,root):
           'schema':mobile['schema'],
           'places':metadata['places'],'compressed_bytes':packed.stat().st_size,
           'license':'ODbL 1.0 + CC BY 4.0' if metadata.get('additional_source') else 'ODbL 1.0',
-          'source':'OpenStreetMap contributors via Geofabrik',
+          'source':metadata.get('source','OpenStreetMap via Geofabrik'),
           'additional_source':metadata.get('additional_source'),
           'verified_at':dt.datetime.now(dt.timezone.utc).isoformat()}
     items={c['id']:c for c in catalog['countries']}
