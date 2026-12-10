@@ -54,12 +54,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/contents/data/countries.json?ref=main" \
-            -H "Accept: application/vnd.github.raw+json" > /tmp/expected-countries.json
-          expected=$(python -c 'import json;print(len(json.load(open("/tmp/expected-countries.json"))["countries"]))')
           url="https://aisolutionscy-tech.github.io/taploc-web/data/countries.json"
-          echo "Waiting for Pages catalog checksums and $expected countries to match main"
+          echo "Waiting for Pages country IDs and checksums to match the latest main"
           for attempt in $(seq 1 24); do
+            # Refresh expected content on every attempt: independent country
+            # builders may commit additional packs while this check runs.
+            gh api "repos/$GITHUB_REPOSITORY/contents/data/countries.json?ref=main" \
+              -H "Accept: application/vnd.github.raw+json" > /tmp/expected-countries.json
+            expected=$(python -c 'import json;print(len(json.load(open("/tmp/expected-countries.json"))["countries"]))')
             if curl --fail --silent --show-error --location \
               --max-time 12 -H 'Cache-Control: no-cache' "$url?check=$GITHUB_RUN_ID-$attempt" \
               -o /tmp/live-countries.json; then
