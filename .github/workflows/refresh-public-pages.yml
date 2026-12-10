@@ -27,6 +27,7 @@ on:
       - "Publish Colombia Vietnam Nigeria Peru offline packs"
       - "Publish Argentina Philippines offline packs"
       - "Publish Mexico Egypt South Korea offline packs"
+      - "Publish Pakistan Algeria offline packs"
     types: [completed]
 permissions:
   contents: read
