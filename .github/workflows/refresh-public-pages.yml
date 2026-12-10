@@ -13,6 +13,7 @@ on:
       - "Publish next Central and Southern Europe country packs"
       - "Publish Nordic and Alpine offline country packs"
       - "Publish Belgium Romania Norway country POI packs"
+      - "Publish first Africa and South America POI country packs"
     types: [completed]
 permissions:
   contents: read
