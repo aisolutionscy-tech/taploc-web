@@ -26,6 +26,20 @@
       "verified_at": "2026-12-09T19:26:49.345565+00:00"
     },
     {
+      "id": "austria",
+      "name": "Austria",
+      "path": "data/packs/austria.sqlite.gz",
+      "sha256": "616af99a5039475265c70dc96e8cbe152ba89022ef0a4deb1dfe113b8ad028ad",
+      "archive_sha256": "af9c9b1cb5314ac3fe1210a45d331a81fcea401c5449dce2fa4c00fb001daab1",
+      "schema": "mobile-portable-v2",
+      "places": 150286,
+      "compressed_bytes": 12290891,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap contributors via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:40:06.609368+00:00"
+    },
+    {
       "id": "bulgaria",
       "name": "Bulgaria",
       "path": "data/packs/bulgaria.sqlite.gz",
@@ -327,5 +341,5 @@
       "verified_at": "2026-12-09T20:48:08.910076+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:39:17.551293+00:00"
+  "updated_at": "2026-12-10T13:40:06.609412+00:00"
 }
