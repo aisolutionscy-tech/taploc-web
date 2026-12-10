@@ -524,6 +524,20 @@
       "verified_at": "2026-12-10T13:46:30.004175+00:00"
     },
     {
+      "id": "new-zealand",
+      "name": "New Zealand",
+      "path": "data/packs/new-zealand.sqlite.gz",
+      "sha256": "90663ba022616375aa8ca86c7e7f66f901e4c65260eb4983ec491bca07735b58",
+      "archive_sha256": "2b18a4ee598b03eff94e475a0e85766dbf572c26c1d01a2a0bbe6b7af734328d",
+      "schema": "mobile-portable-v2",
+      "places": 47291,
+      "compressed_bytes": 3594809,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T19:32:13.878206+00:00"
+    },
+    {
       "id": "norway",
       "name": "Norway",
       "path": "data/packs/norway.sqlite.gz",
@@ -733,5 +747,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:29:57.656992+00:00"
+  "updated_at": "2026-12-10T19:32:13.878261+00:00"
 }
