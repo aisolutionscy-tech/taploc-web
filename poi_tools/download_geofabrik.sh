@@ -27,6 +27,10 @@ case "$region" in
   nepal|thailand) continent=asia ;;
   costa-rica) continent=central-america ;;
   fiji) continent=australia-oceania ;;
+  sri-lanka) continent=asia ;;
+  rwanda) continent=africa ;;
+  panama) continent=central-america ;;
+  ecuador) continent=south-america ;;
 esac
 
 for host in download.geofabrik.de download-ext2.geofabrik.de; do
