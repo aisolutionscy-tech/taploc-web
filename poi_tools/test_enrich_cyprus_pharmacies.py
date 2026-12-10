@@ -105,6 +105,22 @@ class RegistryTests(unittest.TestCase):
                 "SELECT COUNT(*) FROM places WHERE id='node/1'"
             ).fetchone()[0],1)
 
+    def test_legacy_spatial_index_includes_new_official_pharmacy(self):
+        stats=enrich(self.db,[self.row("910","Προσθήκη",34.922,33.635)])
+        with sqlite3.connect(self.db) as c:
+            count=c.execute("SELECT COUNT(*) FROM places").fetchone()[0]
+            spatial=c.execute("SELECT COUNT(*) FROM geo").fetchone()[0]
+            registered=c.execute(
+                "SELECT rowid,lat,lon FROM places WHERE id='cypharm/910'"
+            ).fetchone()
+            indexed=c.execute(
+                "SELECT place_rowid,min_lat,min_lon FROM geo "
+                "WHERE place_rowid=?",(registered[0],)
+            ).fetchone()
+            self.assertEqual(spatial,count)
+            self.assertEqual(stats["spatial_index_rows"],count)
+            self.assertEqual(indexed,registered)
+
     def test_invalid_coords_never_published(self):
         stats=enrich(self.db,[self.row("903","Αλλο",55.0,33.0)])
         self.assertEqual(stats["invalid_coordinates"],1)
