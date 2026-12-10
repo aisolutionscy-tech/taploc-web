@@ -99,6 +99,16 @@ def publish(region,db_path,metadata_path,root):
           'additional_source':metadata.get('additional_source'),
           'verified_at':dt.datetime.now(dt.timezone.utc).isoformat()}
     items={c['id']:c for c in catalog['countries']}
+    previous=items.get(region)
+    if previous:
+        previous_count=previous.get('places',0)
+        # An updated extract may legitimately fluctuate, but a severe loss
+        # of previously published coverage requires investigation.
+        if isinstance(previous_count,int) and previous_count>0:
+            if metadata['places'] * 100 < previous_count * 80:
+                raise ValueError(
+                    'Refusing major POI coverage regression for '+region+
+                    ': '+str(previous_count)+' -> '+str(metadata['places']))
     items[region]=item
     catalog['countries']=sorted(items.values(),key=lambda x:x['name'])
     catalog['updated_at']=dt.datetime.now(dt.timezone.utc).isoformat()
