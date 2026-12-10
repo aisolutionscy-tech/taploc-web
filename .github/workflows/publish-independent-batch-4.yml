@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/publish-independent-batch-4.yml"
       - "poi_tools/publish_pack.py"
+      - "poi_tools/download_geofabrik.sh"
   workflow_dispatch:
 permissions:
   contents: write
