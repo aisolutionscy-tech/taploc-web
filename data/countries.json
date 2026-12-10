@@ -355,6 +355,20 @@
       "verified_at": "2026-12-10T13:41:25.136241+00:00"
     },
     {
+      "id": "tunisia",
+      "name": "Tunisia",
+      "path": "data/packs/tunisia.sqlite.gz",
+      "sha256": "29b27938580b2b31b78bf6bcd005232192923ec0c1f8b5751452dbd6cc08e770",
+      "archive_sha256": "f0e18f93ed7a193b7153efabc9b65fe248f1c47f9c62365c58c1245f372584bf",
+      "schema": "mobile-portable-v2",
+      "places": 9791,
+      "compressed_bytes": 778036,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:41:45.361090+00:00"
+    },
+    {
       "id": "uruguay",
       "name": "Uruguay",
       "path": "data/packs/uruguay.sqlite.gz",
@@ -369,5 +383,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:41:25.136277+00:00"
+  "updated_at": "2026-12-10T13:41:45.361123+00:00"
 }
