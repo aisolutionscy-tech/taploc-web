@@ -21,9 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 110
     env:
-      # Auto-expand countries on workflow changes without rebuilding Cyprus.
+      # Second automatic expansion batch; the first batch was started by the previous workflow revision.
       # Manual dispatch can target any supported country independently.
-      COUNTRIES: ${{ github.event.inputs.countries || 'estonia faroe-islands georgia greece' }}
+      COUNTRIES: ${{ github.event.inputs.countries || 'latvia lithuania slovakia serbia hungary ireland-and-northern-ireland' }}
     steps:
       - uses: actions/checkout@v4
         with:
