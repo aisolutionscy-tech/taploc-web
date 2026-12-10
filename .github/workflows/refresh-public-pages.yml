@@ -1,0 +1,63 @@
+name: Refresh public Pages after country pack publication
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/refresh-public-pages.yml"
+  workflow_dispatch:
+  workflow_run:
+    workflows:
+      - "Publish offline country packs"
+      - "Publish independent European country pack"
+      - "Publish Baltic and Central Europe offline country packs"
+    types: [completed]
+permissions:
+  contents: read
+  pages: write
+jobs:
+  refresh:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Request Pages rebuild for the latest country catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Checking the configured Pages publishing source..."
+          source=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.source.branch // "none"')
+          if [ "$source" != "main" ]; then
+            echo "::error::Pages must deploy from branch main; current source: $source"
+            exit 1
+          fi
+          echo "Requesting explicit Pages rebuild (GITHUB_TOKEN commits do not trigger one)."
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          echo "Pages build requested."
+      - name: Verify the public catalog catches up with the repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=$(gh api "repos/$GITHUB_REPOSITORY/contents/data/countries.json?ref=main" \
+            -H "Accept: application/vnd.github.raw+json" | python -c \
+            'import json,sys; print(len(json.load(sys.stdin)["countries"]))')
+          url="https://aisolutionscy-tech.github.io/taploc-web/data/countries.json"
+          echo "Waiting for Pages catalog to publish at least $expected countries"
+          for attempt in $(seq 1 24); do
+            if curl --fail --silent --show-error --location \
+              --max-time 12 -H 'Cache-Control: no-cache' "$url?check=$GITHUB_RUN_ID-$attempt" \
+              -o /tmp/live-countries.json; then
+              live=$(python -c 'import json;print(len(json.load(open("/tmp/live-countries.json"))["countries"]))' 2>/dev/null || echo 0)
+              echo "Published catalog: $live countries (repository: $expected)"
+              if [ "$live" -ge "$expected" ]; then
+                echo "Public country catalog is synchronized."
+                exit 0
+              fi
+            fi
+            sleep 10
+          done
+          echo "::error::GitHub Pages is still serving an older country catalog."
+          exit 1
