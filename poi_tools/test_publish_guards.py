@@ -48,6 +48,19 @@ class PublishGuardTests(unittest.TestCase):
             publish("cyprus", self.database, self.meta, self.root / "output")
         self.assertFalse((self.root / "output" / "countries.json").exists())
 
+    def test_refuses_large_loss_of_existing_country_pois(self):
+        self.metadata("malta")
+        destination = self.root / "output"
+        destination.mkdir()
+        original = {"schema_version": 1, "countries": [
+            {"id": "malta", "name": "Malta", "places": 100}
+        ]}
+        path = destination / "countries.json"
+        path.write_text(json.dumps(original), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "major POI coverage regression"):
+            publish("malta", self.database, self.meta, destination)
+        self.assertEqual(json.loads(path.read_text()), original)
+
     def test_osm_only_country_has_osm_only_license(self):
         self.metadata("malta")
         publish("malta", self.database, self.meta, self.root / "output")
