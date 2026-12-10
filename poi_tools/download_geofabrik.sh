@@ -24,6 +24,9 @@ case "$region" in
   norway) max_bytes=1900000000 ;;
   morocco|tunisia) continent=africa ;;
   uruguay) continent=south-america ;;
+  nepal|thailand) continent=asia ;;
+  costa-rica) continent=central-america ;;
+  fiji) continent=australia-oceania ;;
 esac
 
 for host in download.geofabrik.de download-ext2.geofabrik.de; do
