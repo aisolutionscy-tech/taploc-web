@@ -549,7 +549,7 @@
       "license": "ODbL 1.0",
       "source": "OpenStreetMap via Geofabrik",
       "additional_source": null,
-      "verified_at": "2026-12-10T19:00:52.532670+00:00"
+      "verified_at": "2026-12-10T19:34:18.078490+00:00"
     },
     {
       "id": "panama",
@@ -747,5 +747,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:33:00.626936+00:00"
+  "updated_at": "2026-12-10T19:34:18.078541+00:00"
 }
