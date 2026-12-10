@@ -40,6 +40,20 @@
       "verified_at": "2026-12-10T13:56:03.988291+00:00"
     },
     {
+      "id": "belgium",
+      "name": "Belgium",
+      "path": "data/packs/belgium.sqlite.gz",
+      "sha256": "ba9fbc780457edf3e382058e73764dce7e901ceeea264a7fe5cd0ab8ff10f5e7",
+      "archive_sha256": "47a9e73c68ed50bd9551ed272bdb631fb2d87a6a61bd3d92cc566492fedb7af7",
+      "schema": "mobile-portable-v2",
+      "places": 113029,
+      "compressed_bytes": 9140482,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:59:07.219351+00:00"
+    },
+    {
       "id": "bulgaria",
       "name": "Bulgaria",
       "path": "data/packs/bulgaria.sqlite.gz",
@@ -509,5 +523,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:56:46.968266+00:00"
+  "updated_at": "2026-12-10T13:59:07.219389+00:00"
 }
