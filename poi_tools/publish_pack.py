@@ -14,6 +14,9 @@ NAMES={
  'greece':'Greece','estonia':'Estonia','georgia':'Georgia',
  'faroe-islands':'Faroe Islands','latvia':'Latvia','lithuania':'Lithuania',
  'hungary':'Hungary','slovakia':'Slovakia','serbia':'Serbia',
+ 'belgium':'Belgium','romania':'Romania','norway':'Norway',
+ 'sweden':'Sweden','netherlands':'Netherlands','spain':'Spain',
+ 'ukraine':'Ukraine','turkey':'Turkey','poland':'Poland',
  'portugal':'Portugal','ireland-and-northern-ireland':'Ireland and Northern Ireland',
  'switzerland':'Switzerland','austria':'Austria','finland':'Finland'
 }
