@@ -12,7 +12,8 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 
 class IndependentRegionManifestTests(unittest.TestCase):
     def test_all_independent_batch_countries_can_publish(self):
-        names = sorted(WORKFLOWS.glob("publish-independent-batch*.yml"))
+        names = sorted(set(WORKFLOWS.glob("publish-independent-batch*.yml")) |
+                       set(WORKFLOWS.glob("publish-global-batch*.yml")))
         self.assertGreaterEqual(len(names), 4)
         for file in names:
             content = file.read_text(encoding="utf-8")
