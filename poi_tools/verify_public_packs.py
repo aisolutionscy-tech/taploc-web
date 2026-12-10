@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Verify every publicly downloadable offline country pack as an anonymous client."""
 import gzip,hashlib,json,sqlite3,tempfile,urllib.request
+from quality_report import analyze
 from pathlib import Path
 
 BASE="https://aisolutionscy-tech.github.io/taploc-web/"
@@ -37,6 +38,7 @@ def verify_all():
         if not countries:raise ValueError("Country catalog is empty")
         ids=set()
         records=0
+        quality={}
         for country in countries:
             identifier=country["id"]
             if not identifier.replace("-","").isalnum() or identifier in ids:
@@ -65,6 +67,7 @@ def verify_all():
                 if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok":
                     raise ValueError(identifier+": SQLite integrity failed")
                 pois=db.execute("SELECT COUNT(*) FROM places").fetchone()[0]
+                quality[identifier]=analyze(db)
                 if pois<=0 or pois!=country["places"]:
                     raise ValueError(identifier+": POI count mismatch")
                 if identifier=="cyprus" and country.get("additional_source"):
@@ -100,4 +103,13 @@ def verify_all():
             archive.unlink()
             database.unlink()
         print("PASS ALL",len(countries),"countries;",records,"POI records")
+        output=Path("reports/public-pack-quality.json")
+        output.parent.mkdir(parents=True,exist_ok=True)
+        output.write_text(json.dumps({
+            "countries": quality,
+            "verified_country_count":len(countries),
+            "observed_poi_records":records,
+            "note":"Records may be outdated, duplicated or geographically incomplete."
+        },indent=2,ensure_ascii=False),encoding="utf-8")
+        print("Wrote quality audit:",output)
 if __name__=="__main__":verify_all()
