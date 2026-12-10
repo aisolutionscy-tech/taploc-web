@@ -30,7 +30,10 @@ case "$region" in
   sri-lanka) continent=asia ;;
   rwanda) continent=africa ;;
   panama) continent=central-america ;;
-  ecuador) continent=south-america ;;
+  ecuador|paraguay) continent=south-america ;;
+  guatemala) continent=central-america ;;
+  armenia) continent=asia ;;
+  ghana) continent=africa ;;
 esac
 
 for host in download.geofabrik.de download-ext2.geofabrik.de; do
