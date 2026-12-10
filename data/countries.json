@@ -454,6 +454,20 @@
       "verified_at": "2026-12-10T18:36:03.438313+00:00"
     },
     {
+      "id": "paraguay",
+      "name": "Paraguay",
+      "path": "data/packs/paraguay.sqlite.gz",
+      "sha256": "514e7438e229e2451e7a7ed1875be118a7d8a8a18a6ac13e33bb32c4a8f3a4f2",
+      "archive_sha256": "bff47100373e58fc8141dcfca8e0daf2490f0c6fa0026dd507d227be870e685e",
+      "schema": "mobile-portable-v2",
+      "places": 13123,
+      "compressed_bytes": 1058866,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T18:40:00.764542+00:00"
+    },
+    {
       "id": "portugal",
       "name": "Portugal",
       "path": "data/packs/portugal.sqlite.gz",
@@ -607,5 +621,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T18:38:42.263718+00:00"
+  "updated_at": "2026-12-10T18:40:00.764579+00:00"
 }
