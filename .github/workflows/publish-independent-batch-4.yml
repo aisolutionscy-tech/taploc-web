@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/publish-independent-batch-4.yml"
+      - "poi_tools/publish_pack.py"
   workflow_dispatch:
 permissions:
   contents: write
