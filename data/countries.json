@@ -230,6 +230,20 @@
       "verified_at": "2026-12-10T18:37:43.048547+00:00"
     },
     {
+      "id": "egypt",
+      "name": "Egypt",
+      "path": "data/packs/egypt.sqlite.gz",
+      "sha256": "08c6528e48cf989501a818dab28c37583eaa27c8949b1b0ca088c9e9f49295ef",
+      "archive_sha256": "a1df834774e5bd7bc401e9352fd6ff2963ed6e52159c2306db5ed6a35eb79281",
+      "schema": "mobile-portable-v2",
+      "places": 10551,
+      "compressed_bytes": 828906,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T19:53:50.808715+00:00"
+    },
+    {
       "id": "el-salvador",
       "name": "El Salvador",
       "path": "data/packs/el-salvador.sqlite.gz",
@@ -831,5 +845,5 @@
       "verified_at": "2026-12-10T19:49:03.003481+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:52:27.743992+00:00"
+  "updated_at": "2026-12-10T19:53:50.808761+00:00"
 }
