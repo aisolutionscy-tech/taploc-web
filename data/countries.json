@@ -136,6 +136,20 @@
       "verified_at": "2026-12-10T19:29:57.656936+00:00"
     },
     {
+      "id": "colombia",
+      "name": "Colombia",
+      "path": "data/packs/colombia.sqlite.gz",
+      "sha256": "4e8884ca5481a5e39a41dd01ac9f040f6563e2ba8f483f239ead567c9ace9228",
+      "archive_sha256": "3a82b1f21fbb416c9a4fdb988c894453547cf60f0ad07dbd59f41013ae7979d8",
+      "schema": "mobile-portable-v2",
+      "places": 53323,
+      "compressed_bytes": 4422622,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T19:49:35.986970+00:00"
+    },
+    {
       "id": "costa-rica",
       "name": "Costa Rica",
       "path": "data/packs/costa-rica.sqlite.gz",
@@ -817,5 +831,5 @@
       "verified_at": "2026-12-10T19:49:03.003481+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:49:03.003525+00:00"
+  "updated_at": "2026-12-10T19:49:35.987016+00:00"
 }
