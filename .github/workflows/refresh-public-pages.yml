@@ -18,6 +18,7 @@ on:
       - "Publish Belgium Romania Norway country POI packs"
       - "Publish first Africa and South America POI country packs"
       - "Publish Asia Central America Oceania POI country packs"
+      - "Publish Sri Lanka Rwanda Panama Ecuador offline packs"
     types: [completed]
 permissions:
   contents: read
