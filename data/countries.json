@@ -622,6 +622,20 @@
       "verified_at": "2026-12-10T19:32:13.878206+00:00"
     },
     {
+      "id": "nigeria",
+      "name": "Nigeria",
+      "path": "data/packs/nigeria.sqlite.gz",
+      "sha256": "704911cf84b39fbfca8293c7d8382f7dfa81d3af109dac293fa52db9007f65d1",
+      "archive_sha256": "504870ff2777a87c10358fe7e14de146983b653dffb28ad77fd9c1cff2d3297e",
+      "schema": "mobile-portable-v2",
+      "places": 14349,
+      "compressed_bytes": 1085699,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T19:55:30.970249+00:00"
+    },
+    {
       "id": "norway",
       "name": "Norway",
       "path": "data/packs/norway.sqlite.gz",
@@ -859,5 +873,5 @@
       "verified_at": "2026-12-10T19:49:03.003481+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:53:53.800410+00:00"
+  "updated_at": "2026-12-10T19:55:30.970289+00:00"
 }
