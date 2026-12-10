@@ -801,7 +801,21 @@
       "source": "OpenStreetMap via Geofabrik",
       "additional_source": null,
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
+    },
+    {
+      "id": "vietnam",
+      "name": "Vietnam",
+      "path": "data/packs/vietnam.sqlite.gz",
+      "sha256": "46f63b34eb517a4a0b6aeba0740fd737209d5f1c1fea28caa40ce87ec5422107",
+      "archive_sha256": "10674fd0bd85c5d813b0e60ce7b426e9cc3f8149238d92248a28b8b307e03701",
+      "schema": "mobile-portable-v2",
+      "places": 33099,
+      "compressed_bytes": 2616999,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T19:49:03.003481+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:48:11.050960+00:00"
+  "updated_at": "2026-12-10T19:49:03.003525+00:00"
 }
