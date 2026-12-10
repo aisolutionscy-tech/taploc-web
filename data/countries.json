@@ -107,7 +107,7 @@
       "license": "ODbL 1.0",
       "source": "OpenStreetMap via Geofabrik",
       "additional_source": null,
-      "verified_at": "2026-12-10T19:57:19.769076+00:00"
+      "verified_at": "2026-12-10T20:07:55.745497+00:00"
     },
     {
       "id": "bolivia",
@@ -957,5 +957,5 @@
       "verified_at": "2026-12-10T19:49:03.003481+00:00"
     }
   ],
-  "updated_at": "2026-12-10T20:06:27.131387+00:00"
+  "updated_at": "2026-12-10T20:07:55.745559+00:00"
 }
