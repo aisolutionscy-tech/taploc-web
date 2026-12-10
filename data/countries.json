@@ -678,6 +678,20 @@
       "verified_at": "2026-12-10T19:34:18.078490+00:00"
     },
     {
+      "id": "pakistan",
+      "name": "Pakistan",
+      "path": "data/packs/pakistan.sqlite.gz",
+      "sha256": "8acd61fc8ac5bfd6d6c446c63ef4d855db81b82cf316bf88e59108dad6827901",
+      "archive_sha256": "622ab3d0e8d3fbe39e21078f06fe7040f362ed19d455a3a58b4c2a1d47b60540",
+      "schema": "mobile-portable-v2",
+      "places": 20694,
+      "compressed_bytes": 1711644,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T20:00:40.170837+00:00"
+    },
+    {
       "id": "panama",
       "name": "Panama",
       "path": "data/packs/panama.sqlite.gz",
@@ -929,5 +943,5 @@
       "verified_at": "2026-12-10T19:49:03.003481+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:59:57.850046+00:00"
+  "updated_at": "2026-12-10T20:00:40.170888+00:00"
 }
