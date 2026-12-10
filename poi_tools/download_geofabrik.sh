@@ -16,6 +16,12 @@ if ! [[ "$region" =~ ^[a-z][a-z0-9-]*$ ]]; then
 fi
 mkdir -p "$(dirname "$output")"
 rm -f "$output.source"
+# Norway's full country PBF is about 1.3 GB. Preserve a strict limit,
+# but do not mistake a complete national extract for a failed download.
+max_bytes=1200000000
+case "$region" in
+  norway) max_bytes=1900000000 ;;
+esac
 
 for host in download.geofabrik.de download-ext2.geofabrik.de; do
   rm -f "$output"
@@ -23,7 +29,7 @@ for host in download.geofabrik.de download-ext2.geofabrik.de; do
   echo "Trying Geofabrik source $host for $region"
   if curl --ipv4 --fail --location --retry 2 --retry-all-errors \
       --retry-delay 4 --connect-timeout 20 --max-time 1800 \
-      --max-filesize 1200000000 --output "$output" "$url"; then
+      --max-filesize "$max_bytes" --output "$output" "$url"; then
     if [ "$(wc -c < "$output")" -gt 1000 ]; then
       printf '%s\n' 'OpenStreetMap via Geofabrik' > "$output.source"
       echo "Downloaded full country source from $host"
@@ -40,7 +46,7 @@ url="https://data.bbbike.org/osm/pbf/region/europe/$region.osm.pbf"
 echo "Trying published BBBike country extract for $region"
 if curl --ipv4 --fail --location --retry 2 --retry-all-errors \
     --retry-delay 4 --connect-timeout 20 --max-time 1800 \
-    --max-filesize 1200000000 --output "$output" "$url"; then
+    --max-filesize "$max_bytes" --output "$output" "$url"; then
   if [ "$(wc -c < "$output")" -gt 1000 ]; then
     printf '%s\n' 'OpenStreetMap via BBBike' > "$output.source"
     echo "Downloaded BBBike full-country source for $region"
