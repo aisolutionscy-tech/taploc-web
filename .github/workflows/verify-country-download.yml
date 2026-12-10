@@ -5,11 +5,13 @@ on:
     paths:
       - ".github/workflows/verify-country-download.yml"
       - "poi_tools/verify_public_packs.py"
+      - "poi_tools/test_public_catalog_sync.py"
       - "poi_tools/quality_report.py"
       - "poi_tools/test_quality_report.py"
   workflow_dispatch:
   workflow_run:
-    workflows: ['Publish offline country packs']
+    # Verify only after Pages rebuilds, not immediately after a bot commit.
+    workflows: ['Refresh public Pages after country pack publication']
     types: [completed]
 permissions:
   contents: read
