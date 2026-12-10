@@ -99,7 +99,12 @@ def verify_all():
                     indexed=db.execute("SELECT COUNT(*) FROM geo").fetchone()[0]
                     if pois!=indexed:raise ValueError(identifier+": POI/geo mismatch")
             records+=pois
-            print("PASS",identifier,pois,"places",flush=True)
+            pharmacies=quality[identifier]["pharmacies"]
+            print("PASS",identifier,pois,"places",
+                  "| pharmacies",pharmacies["total"],
+                  "| pharmacy identities mapped",pharmacies["identified"],
+                  "| pharmacies without identity",pharmacies["unidentified"],
+                  flush=True)
             archive.unlink()
             database.unlink()
         print("PASS ALL",len(countries),"countries;",records,"POI records")
