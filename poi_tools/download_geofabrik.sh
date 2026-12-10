@@ -45,6 +45,9 @@ case "$region" in
   namibia) continent=africa ;;
   laos) continent=asia ;;
   honduras) continent=central-america ;;
+  colombia|peru) continent=south-america ;;
+  vietnam) continent=asia ;;
+  nigeria) continent=africa ;;
 esac
 
 for host in download.geofabrik.de download-ext2.geofabrik.de; do
