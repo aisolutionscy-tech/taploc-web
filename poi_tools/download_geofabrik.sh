@@ -48,7 +48,8 @@ case "$region" in
   colombia|peru|argentina) continent=south-america ;;
   philippines|south-korea) continent=asia ;;
   mexico) continent=north-america ;;
-  egypt) continent=africa ;;
+  egypt|algeria) continent=africa ;;
+  pakistan) continent=asia ;;
   vietnam) continent=asia ;;
   nigeria) continent=africa ;;
 esac
