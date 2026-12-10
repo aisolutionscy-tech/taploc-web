@@ -17,6 +17,7 @@ on:
       - "Publish Nordic and Alpine offline country packs"
       - "Publish Belgium Romania Norway country POI packs"
       - "Publish first Africa and South America POI country packs"
+      - "Publish Asia Central America Oceania POI country packs"
     types: [completed]
 permissions:
   contents: read
