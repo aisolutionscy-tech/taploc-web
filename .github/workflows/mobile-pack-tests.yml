@@ -22,6 +22,8 @@ on:
       - "poi_tools/test_source_provenance.py"
       - "poi_tools/enrich_cyprus_pharmacies.py"
       - "poi_tools/test_enrich_cyprus_pharmacies.py"
+      - "poi_tools/enrich_cyprus_mas.py"
+      - "poi_tools/test_enrich_cyprus_mas.py"
       - ".github/workflows/mobile-pack-tests.yml"
   workflow_dispatch:
 permissions:
