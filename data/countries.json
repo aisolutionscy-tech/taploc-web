@@ -52,6 +52,20 @@
       "verified_at": "2026-12-09T20:42:17.563113+00:00"
     },
     {
+      "id": "costa-rica",
+      "name": "Costa Rica",
+      "path": "data/packs/costa-rica.sqlite.gz",
+      "sha256": "4036d228ba21794229d3568c2f9fc54cc39b1558386356c265694f6617462b31",
+      "archive_sha256": "df5ed42bf48ac990f0dce5fb3de7f4cf763abe2c0791741f7c39af4e6e5c92fe",
+      "schema": "mobile-portable-v2",
+      "places": 15826,
+      "compressed_bytes": 1271823,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:42:44.817409+00:00"
+    },
+    {
       "id": "croatia",
       "name": "Croatia",
       "path": "data/packs/croatia.sqlite.gz",
@@ -411,5 +425,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:42:13.408795+00:00"
+  "updated_at": "2026-12-10T13:42:44.817442+00:00"
 }
