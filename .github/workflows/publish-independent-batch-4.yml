@@ -1,0 +1,83 @@
+name: Publish Belgium Romania Norway country POI packs
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-independent-batch-4.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        region: [belgium, romania, norway]
+    concurrency:
+      group: independent-poi-${{ matrix.region }}
+      cancel-in-progress: false
+    env:
+      REGION: ${{ matrix.region }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Osmium
+        run: python -m pip install --disable-pip-version-check osmium
+      - name: Build and verify independent country pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p raw built data/packs
+          bash poi_tools/download_geofabrik.sh "$REGION" "raw/$REGION.osm.pbf"
+          python poi_tools/build_pack.py --pbf "raw/$REGION.osm.pbf" \
+            --out "built/$REGION.sqlite" --region "$REGION"
+          python poi_tools/publish_pack.py --region "$REGION" \
+            --database "built/$REGION.sqlite" --metadata "built/$REGION.json" --out-dir data
+          python - <<'PY'
+          import json,os
+          catalog=json.load(open("data/countries.json"))
+          region=os.environ["REGION"]
+          rows=[row for row in catalog["countries"] if row["id"]==region]
+          assert len(rows)==1 and rows[0]["places"]>0
+          print("Prepared",region,rows[0]["places"],"verified records")
+          PY
+      - name: Publish safely without losing concurrent countries
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp data/countries.json /tmp/independent-country-catalog.json
+          git add data/countries.json data/packs/
+          if git diff --cached --quiet; then
+            echo "No pack changes"
+            exit 0
+          fi
+          git commit -m "Publish independently verified $REGION pack [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git -c rebase.autoStash=false rebase -X theirs origin/main
+            git show origin/main:data/countries.json > /tmp/latest-catalog.json
+            python poi_tools/merge_country_catalog.py \
+              --remote /tmp/latest-catalog.json \
+              --local /tmp/independent-country-catalog.json --updated "$REGION"
+            cp /tmp/independent-country-catalog.json data/countries.json
+            git add data/countries.json
+            if ! git diff --cached --quiet; then
+              git commit --amend --no-edit
+            fi
+            if git push origin HEAD:main; then
+              echo "Published country $REGION"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Unable to safely publish country $REGION" >&2
+          exit 1
