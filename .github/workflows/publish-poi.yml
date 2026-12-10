@@ -42,7 +42,7 @@ jobs:
           if [ -n "$MANUAL_COUNTRIES" ]; then
             echo "COUNTRIES=$MANUAL_COUNTRIES" >> "$GITHUB_ENV"
           else
-            python poi_tools/next_missing_country.py \\
+            python poi_tools/next_missing_country.py \
               --catalog /tmp/taploc-current-countries.json --github-env "$GITHUB_ENV" \
               --rotation "$GITHUB_RUN_NUMBER"
           fi
