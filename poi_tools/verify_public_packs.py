@@ -55,6 +55,7 @@ def verify_all():
         local_path=Path(__file__).resolve().parents[1]/"data"/"countries.json"
         if local_path.is_file():
             require_matching_catalog(json.loads(local_path.read_text(encoding="utf-8")), catalog)
+            print("PUBLIC CATALOG SYNC PASS:",len(catalog["countries"]),"countries",flush=True)
         countries=catalog["countries"]
         if not countries:raise ValueError("Country catalog is empty")
         ids=set()
