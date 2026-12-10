@@ -24,6 +24,7 @@ on:
       - "Publish Chile Uganda Cambodia New Zealand offline packs"
       - "Publish Iceland Namibia Laos Honduras offline packs"
       - "Publish Colombia Vietnam Nigeria Peru offline packs"
+      - "Publish Argentina Philippines offline packs"
     types: [completed]
 permissions:
   contents: read
