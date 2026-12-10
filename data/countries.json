@@ -410,6 +410,20 @@
       "verified_at": "2026-12-09T20:25:40.855853+00:00"
     },
     {
+      "id": "laos",
+      "name": "Laos",
+      "path": "data/packs/laos.sqlite.gz",
+      "sha256": "3c1725f9db49cbcfa21ec0757ddac9a3d55eaaa95b10d0e7bb80ce4ed2a7c0c2",
+      "archive_sha256": "ec94777b039ed63fce3f4ce83c51eb0f4137cfaae4140d63c5134a651797fc2c",
+      "schema": "mobile-portable-v2",
+      "places": 6211,
+      "compressed_bytes": 478796,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T19:38:45.989395+00:00"
+    },
+    {
       "id": "latvia",
       "name": "Latvia",
       "path": "data/packs/latvia.sqlite.gz",
@@ -761,5 +775,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:38:29.163371+00:00"
+  "updated_at": "2026-12-10T19:38:45.989438+00:00"
 }
