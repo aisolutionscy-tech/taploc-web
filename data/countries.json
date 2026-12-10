@@ -258,6 +258,20 @@
       "verified_at": "2026-12-10T13:26:58.115505+00:00"
     },
     {
+      "id": "guatemala",
+      "name": "Guatemala",
+      "path": "data/packs/guatemala.sqlite.gz",
+      "sha256": "2b9ad3763a307c05580f0b18928ca9bf20a29576ad1193c120a06feb4d435de3",
+      "archive_sha256": "8164bec270720d0d6885dd468f1991e603e241ad4026d31dca70cece3262f65f",
+      "schema": "mobile-portable-v2",
+      "places": 11073,
+      "compressed_bytes": 863240,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T18:40:47.436900+00:00"
+    },
+    {
       "id": "hungary",
       "name": "Hungary",
       "path": "data/packs/hungary.sqlite.gz",
@@ -621,5 +635,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T18:40:00.764579+00:00"
+  "updated_at": "2026-12-10T18:40:47.436943+00:00"
 }
