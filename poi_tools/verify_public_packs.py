@@ -27,6 +27,24 @@ def download(url,path,limit):
             target.write(chunk)
     return total
 
+def require_matching_catalog(expected, public):
+    """Fail if GitHub Pages has not deployed the current committed packs."""
+    if expected.get("schema_version") != public.get("schema_version"):
+        raise ValueError("Public catalog schema differs from repository")
+    local = {item["id"]: item for item in expected["countries"]}
+    live = {item["id"]: item for item in public["countries"]}
+    if len(local) != len(expected["countries"]) or len(live) != len(public["countries"]):
+        raise ValueError("Duplicate countries in catalog")
+    if set(local) != set(live):
+        missing = sorted(set(local) - set(live))
+        extra = sorted(set(live) - set(local))
+        raise ValueError(f"Public Pages catalog stale: missing {missing}, unexpected {extra}")
+    for region in local:
+        for field in ("sha256", "places", "compressed_bytes"):
+            if local[region].get(field) != live[region].get(field):
+                raise ValueError(f"Published {region} {field} differs from repository")
+
+
 def verify_all():
     with tempfile.TemporaryDirectory() as working:
         folder=Path(working)
@@ -34,6 +52,9 @@ def verify_all():
         download(BASE+"data/countries.json",catalog_path,1_000_000)
         catalog=json.loads(catalog_path.read_text(encoding="utf-8"))
         assert catalog["schema_version"]==1
+        local_path=Path(__file__).resolve().parents[1]/"data"/"countries.json"
+        if local_path.is_file():
+            require_matching_catalog(json.loads(local_path.read_text(encoding="utf-8")), catalog)
         countries=catalog["countries"]
         if not countries:raise ValueError("Country catalog is empty")
         ids=set()
