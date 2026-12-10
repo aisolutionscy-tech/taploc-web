@@ -691,6 +691,20 @@
       "verified_at": "2026-12-10T13:41:45.361090+00:00"
     },
     {
+      "id": "uganda",
+      "name": "Uganda",
+      "path": "data/packs/uganda.sqlite.gz",
+      "sha256": "6e2da72f5a07b91909572c256e15557bfa6ef91616b42631acddfe3fa0854084",
+      "archive_sha256": "0bf82a02100160b2125a716e1034f362e82c2d370b45a2f2fb62779f12fb5638",
+      "schema": "mobile-portable-v2",
+      "places": 24661,
+      "compressed_bytes": 1875351,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via BBBike",
+      "additional_source": null,
+      "verified_at": "2026-12-10T19:28:06.717130+00:00"
+    },
+    {
       "id": "uruguay",
       "name": "Uruguay",
       "path": "data/packs/uruguay.sqlite.gz",
@@ -705,5 +719,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:24:34.670477+00:00"
+  "updated_at": "2026-12-10T19:28:06.717193+00:00"
 }
