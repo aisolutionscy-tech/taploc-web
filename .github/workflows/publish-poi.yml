@@ -57,22 +57,25 @@ jobs:
           mkdir -p raw built data/packs
           mkdir -p reports
           : > reports/failed-countries.txt
+          successful=""
           for REGION in $COUNTRIES; do
             if bash poi_tools/build_and_stage_country.sh "$REGION"; then
               echo "PASS: $REGION staged for publication"
+              successful="$successful $REGION"
             else
               echo "$REGION" >> reports/failed-countries.txt
               echo "::error::Failed to build $REGION (see previous logs)"
               rm -f "raw/$REGION.osm.pbf" "built/$REGION.sqlite" "built/$REGION.json"
             fi
           done
+          echo "SUCCESSFUL_COUNTRIES=${successful# }" >> "$GITHUB_ENV"
           if [ -s reports/failed-countries.txt ]; then
             echo "COUNTRY_PARTIAL_FAILURE=1" >> "$GITHUB_ENV"
             echo "Failed countries:"
             cat reports/failed-countries.txt
           fi
       - name: Commit verified country data to public repo
-        if: env.COUNTRIES != ''
+        if: env.SUCCESSFUL_COUNTRIES != ''
         shell: bash
         run: |
           set -euo pipefail
@@ -97,7 +100,7 @@ jobs:
               git show origin/main:data/countries.json > /tmp/taploc-remote-countries.json
               python poi_tools/merge_country_catalog.py \
                 --remote /tmp/taploc-remote-countries.json \
-                --local /tmp/taploc-selected-countries.json --updated $COUNTRIES
+                --local /tmp/taploc-selected-countries.json --updated $SUCCESSFUL_COUNTRIES
               cp /tmp/taploc-selected-countries.json data/countries.json
               git add data/countries.json
               if ! git diff --cached --quiet; then
