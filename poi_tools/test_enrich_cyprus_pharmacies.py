@@ -51,7 +51,7 @@ class RegistryTests(unittest.TestCase):
         first=enrich(self.db,registry)
         second=enrich(self.db,registry)
         self.assertEqual(first["added_approximate"],1)
-        self.assertEqual(second["already_imported"],1)
+        self.assertEqual(second["updated_official"],1)
         with sqlite3.connect(self.db) as c:
             rec=c.execute(
                 "SELECT source,location_quality FROM places WHERE id='cypharm/904'"
@@ -60,6 +60,20 @@ class RegistryTests(unittest.TestCase):
             self.assertEqual(c.execute(
                 "SELECT COUNT(*) FROM places WHERE id='cypharm/904'"
             ).fetchone()[0],1)
+
+    def test_repeat_import_refreshes_name_and_location_quality(self):
+        first=self.row("907","Παλαιό Όνομα",34.922,33.635,"approximate")
+        revised=self.row("907","Νέο Όνομα",34.923,33.634,"exact")
+        enrich(self.db,[first])
+        stats=enrich(self.db,[revised])
+        self.assertEqual(stats["updated_official"],1)
+        with sqlite3.connect(self.db) as c:
+            rec=c.execute(
+                "SELECT name,lat,lon,source,location_quality FROM places "
+                "WHERE id='cypharm/907'"
+            ).fetchone()
+            self.assertEqual(rec,("Φαρμακείο Νέο Όνομα",34.923,33.634,
+                                  "cyprus-official","exact"))
 
     def test_official_entry_never_matches_another_official_entry(self):
         first=self.row("905","Μαρία Α",34.922,33.635,
