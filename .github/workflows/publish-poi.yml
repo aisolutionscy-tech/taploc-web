@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/publish-poi.yml"
+      - "poi_tools/merge_country_catalog.py"
 permissions:
   contents: write
 concurrency:
@@ -21,9 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 110
     env:
-      # Second automatic expansion batch; the first batch was started by the previous workflow revision.
+      # Third batch after initial expansion; preserve concurrently published countries.
       # Manual dispatch can target any supported country independently.
-      COUNTRIES: ${{ github.event.inputs.countries || 'latvia lithuania slovakia serbia hungary ireland-and-northern-ireland' }}
+      COUNTRIES: ${{ github.event.inputs.countries || 'portugal switzerland' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -92,6 +93,16 @@ jobs:
             for attempt in 1 2 3 4 5; do
               git fetch origin main
               git -c rebase.autoStash=false rebase -X theirs origin/main
+              # Reconcile the newest remote catalog on every push attempt.
+              # Preserve new countries added by another concurrent batch.
+              git show origin/main:data/countries.json > /tmp/taploc-remote-countries.json
+              python poi_tools/merge_country_catalog.py \
+                --remote /tmp/taploc-remote-countries.json \
+                --local data/countries.json --updated $COUNTRIES
+              git add data/countries.json
+              if ! git diff --cached --quiet; then
+                git commit --amend --no-edit
+              fi
               if git push origin HEAD:main; then
                 echo "Published verified packs on attempt $attempt"
                 exit 0
