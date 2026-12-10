@@ -675,7 +675,7 @@
       "license": "ODbL 1.0",
       "source": "OpenStreetMap via Geofabrik",
       "additional_source": null,
-      "verified_at": "2026-12-10T19:45:49.055435+00:00"
+      "verified_at": "2026-12-10T19:52:27.743951+00:00"
     },
     {
       "id": "rwanda",
@@ -831,5 +831,5 @@
       "verified_at": "2026-12-10T19:49:03.003481+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:49:35.987016+00:00"
+  "updated_at": "2026-12-10T19:52:27.743992+00:00"
 }
