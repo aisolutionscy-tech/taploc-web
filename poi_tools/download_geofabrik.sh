@@ -37,6 +37,10 @@ case "$region" in
   bangladesh) continent=asia ;;
   bolivia) continent=south-america ;;
   el-salvador) continent=central-america ;;
+  chile) continent=south-america ;;
+  uganda) continent=africa ;;
+  cambodia) continent=asia ;;
+  new-zealand) continent=australia-oceania ;;
 esac
 
 for host in download.geofabrik.de download-ext2.geofabrik.de; do
