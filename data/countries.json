@@ -356,6 +356,20 @@
       "verified_at": "2026-12-10T13:42:13.408754+00:00"
     },
     {
+      "id": "nepal",
+      "name": "Nepal",
+      "path": "data/packs/nepal.sqlite.gz",
+      "sha256": "480e69a7b80d4a4b06cbaefb7d6b35a0b46e8c5d98aa24e8dc7410cdfd9ece86",
+      "archive_sha256": "fdbff71b8127fed3d6a7f46b962e30b2db39f4a71422a14315320b608657a20a",
+      "schema": "mobile-portable-v2",
+      "places": 27901,
+      "compressed_bytes": 2171525,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via BBBike",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:46:30.004175+00:00"
+    },
+    {
       "id": "portugal",
       "name": "Portugal",
       "path": "data/packs/portugal.sqlite.gz",
@@ -453,5 +467,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:46:00.961195+00:00"
+  "updated_at": "2026-12-10T13:46:30.004225+00:00"
 }
