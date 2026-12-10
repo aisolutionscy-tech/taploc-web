@@ -158,6 +158,20 @@
       "verified_at": "2026-12-09T20:25:40.855853+00:00"
     },
     {
+      "id": "latvia",
+      "name": "Latvia",
+      "path": "data/packs/latvia.sqlite.gz",
+      "sha256": "44f005787be07f06f1eea07c862a44fec96ce502f098274a2222c348d85ec6fd",
+      "archive_sha256": "e46675332b2e41c16df061035707ca10bf4ddc75784f0881b8bf4eed42ea4b98",
+      "schema": "mobile-portable-v2",
+      "places": 23025,
+      "compressed_bytes": 1721331,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:30:48.781166+00:00"
+    },
+    {
       "id": "liechtenstein",
       "name": "Liechtenstein",
       "path": "data/packs/liechtenstein.sqlite.gz",
@@ -257,5 +271,5 @@
       "verified_at": "2026-12-09T20:48:08.910076+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:30:36.394126+00:00"
+  "updated_at": "2026-12-10T13:30:48.781218+00:00"
 }
