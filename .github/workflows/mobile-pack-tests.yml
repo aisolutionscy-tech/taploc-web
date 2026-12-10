@@ -12,6 +12,7 @@ on:
       - "poi_tools/test_publisher_region_manifest.py"
       - ".github/workflows/publish-independent-batch*.yml"
       - ".github/workflows/publish-independent-country.yml"
+      - ".github/workflows/publish-global-batch*.yml"
       - "poi_tools/merge_country_catalog.py"
       - "poi_tools/test_merge_country_catalog.py"
       - "poi_tools/next_missing_country.py"
