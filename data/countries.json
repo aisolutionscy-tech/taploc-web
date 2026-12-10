@@ -538,6 +538,20 @@
       "verified_at": "2026-12-10T13:42:13.408754+00:00"
     },
     {
+      "id": "namibia",
+      "name": "Namibia",
+      "path": "data/packs/namibia.sqlite.gz",
+      "sha256": "6b0f00d107df9edec994fc60e39f5a0e36f1a08fb873e92370e20864ac9137e0",
+      "archive_sha256": "e11304d238a4f490b8da8aeb20aa14f1a71e7041b517ac1c2e1c47db8ea6f9d6",
+      "schema": "mobile-portable-v2",
+      "places": 3842,
+      "compressed_bytes": 308184,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T19:39:56.380741+00:00"
+    },
+    {
       "id": "nepal",
       "name": "Nepal",
       "path": "data/packs/nepal.sqlite.gz",
@@ -775,5 +789,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:39:40.089337+00:00"
+  "updated_at": "2026-12-10T19:39:56.380774+00:00"
 }
