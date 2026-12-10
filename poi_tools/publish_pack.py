@@ -49,9 +49,19 @@ def publish(region,db_path,metadata_path,root):
                 raise ValueError('Missing portable SQLite index')
         if region=='cyprus' and metadata.get('additional_source'):
             official=db.execute(
-                "SELECT COUNT(*) FROM places WHERE source='cyprus-official'"
+                "SELECT COUNT(*) FROM places WHERE source='cyprus-official' "
+                "AND category='pharmacy' AND TRIM(COALESCE(name,'')) != ''"
             ).fetchone()[0]
-            if official<=0:raise ValueError('Cyprus pharmacy registry was not imported')
+            # Do not silently regress the already-published official
+            # Cyprus pharmacy coverage to a handful of records.
+            if official<600:
+                raise ValueError('Incomplete Cyprus pharmacy registry; refusing to publish')
+            invalid_quality=db.execute(
+                "SELECT COUNT(*) FROM places WHERE source='cyprus-official' "
+                "AND COALESCE(location_quality,'') NOT IN ('exact','approximate')"
+            ).fetchone()[0]
+            if invalid_quality:
+                raise ValueError('Cyprus pharmacy coordinates lack quality labels')
     packs=root/'packs';packs.mkdir(exist_ok=True)
     # Convert OSM producer DB to a mobile-safe SQLite without geo/rtree.
     # No RTree module is needed when Android opens or checks this DB.
@@ -79,7 +89,8 @@ def publish(region,db_path,metadata_path,root):
           'sha256':mobile['sha256'],'archive_sha256':stream_sha(packed),
           'schema':mobile['schema'],
           'places':metadata['places'],'compressed_bytes':packed.stat().st_size,
-          'license':'ODbL 1.0 + CC BY 4.0','source':'OpenStreetMap contributors via Geofabrik',
+          'license':'ODbL 1.0 + CC BY 4.0' if metadata.get('additional_source') else 'ODbL 1.0',
+          'source':'OpenStreetMap contributors via Geofabrik',
           'additional_source':metadata.get('additional_source'),
           'verified_at':dt.datetime.now(dt.timezone.utc).isoformat()}
     items={c['id']:c for c in catalog['countries']}
