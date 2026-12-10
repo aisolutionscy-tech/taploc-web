@@ -21,6 +21,7 @@ on:
       - "Publish Sri Lanka Rwanda Panama Ecuador offline packs"
       - "Publish Ghana Armenia Paraguay Guatemala offline packs"
       - "Publish Kenya Bangladesh Bolivia El Salvador offline packs"
+      - "Publish Chile Uganda Cambodia New Zealand offline packs"
     types: [completed]
 permissions:
   contents: read
