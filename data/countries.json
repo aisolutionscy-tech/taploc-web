@@ -51,7 +51,7 @@
       "license": "ODbL 1.0",
       "source": "OpenStreetMap via Geofabrik",
       "additional_source": null,
-      "verified_at": "2026-12-10T19:39:40.089275+00:00"
+      "verified_at": "2026-12-10T19:48:11.050899+00:00"
     },
     {
       "id": "bangladesh",
@@ -803,5 +803,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:47:50.966913+00:00"
+  "updated_at": "2026-12-10T19:48:11.050960+00:00"
 }
