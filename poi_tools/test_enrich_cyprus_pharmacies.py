@@ -45,6 +45,34 @@ class RegistryTests(unittest.TestCase):
         with sqlite3.connect(self.db) as c:
             self.assertIsNone(c.execute("SELECT name FROM places WHERE id='node/1'").fetchone()[0])
             self.assertEqual(c.execute("SELECT COUNT(*) FROM places").fetchone()[0],3)
+    def test_reimport_does_not_change_official_provenance(self):
+        registry=[self.row("904","Άννα Δοκιμή",34.922,33.635,
+                           "approximate",phone="+35724677777")]
+        first=enrich(self.db,registry)
+        second=enrich(self.db,registry)
+        self.assertEqual(first["added_approximate"],1)
+        self.assertEqual(second["already_imported"],1)
+        with sqlite3.connect(self.db) as c:
+            rec=c.execute(
+                "SELECT source,location_quality FROM places WHERE id='cypharm/904'"
+            ).fetchone()
+            self.assertEqual(rec,("cyprus-official","approximate"))
+            self.assertEqual(c.execute(
+                "SELECT COUNT(*) FROM places WHERE id='cypharm/904'"
+            ).fetchone()[0],1)
+
+    def test_official_entry_never_matches_another_official_entry(self):
+        first=self.row("905","Μαρία Α",34.922,33.635,
+                       "exact",phone="+35724677777")
+        second=self.row("906","Μαρία Β",34.922,33.635,
+                        "exact",phone="+35724677777")
+        stats=enrich(self.db,[first,second])
+        self.assertEqual(stats["added_exact"],2)
+        with sqlite3.connect(self.db) as c:
+            self.assertEqual(c.execute(
+                "SELECT COUNT(*) FROM places WHERE source='cyprus-official'"
+            ).fetchone()[0],2)
+
     def test_invalid_coords_never_published(self):
         stats=enrich(self.db,[self.row("903","Αλλο",55.0,33.0)])
         self.assertEqual(stats["invalid_coordinates"],1)
