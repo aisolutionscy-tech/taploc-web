@@ -90,6 +90,62 @@
       "verified_at": "2026-12-09T21:12:32.019951+00:00"
     },
     {
+      "id": "estonia",
+      "name": "Estonia",
+      "path": "data/packs/estonia.sqlite.gz",
+      "sha256": "94f6093d3269222d33575335425e234b4ce8f0af8e1b0e08fc87544b9dfe567f",
+      "archive_sha256": "707284bb51749d7e72184b5b215025efa4c3e7c99fa8243fdac80b4eb345bfb2",
+      "schema": "mobile-portable-v2",
+      "places": 19791,
+      "compressed_bytes": 1421864,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap contributors via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:19:08.891203+00:00"
+    },
+    {
+      "id": "faroe-islands",
+      "name": "Faroe Islands",
+      "path": "data/packs/faroe-islands.sqlite.gz",
+      "sha256": "7cc3795c431827391c219fbc39d471955718fdb41709bfcc0c081e10d26ecdf5",
+      "archive_sha256": "8216cdde7da108daf611e8f8932ba4a65bc7de562fd2019cbf571145d7a1a813",
+      "schema": "mobile-portable-v2",
+      "places": 1820,
+      "compressed_bytes": 124941,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap contributors via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:19:18.379345+00:00"
+    },
+    {
+      "id": "georgia",
+      "name": "Georgia",
+      "path": "data/packs/georgia.sqlite.gz",
+      "sha256": "e3542e2f6af44a8e445fee71cbbd838f316c0ea6404beccc3b79926e805d50a2",
+      "archive_sha256": "979e96e05da85a9bc476d17b6f8f47b435f323db231266aa12ab8d5ef8ea2c20",
+      "schema": "mobile-portable-v2",
+      "places": 24968,
+      "compressed_bytes": 1846470,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap contributors via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:21:32.850631+00:00"
+    },
+    {
+      "id": "greece",
+      "name": "Greece",
+      "path": "data/packs/greece.sqlite.gz",
+      "sha256": "a482bb0277615e91ed004ab6f4f7be3d6e657059ca821dd5122d4fe673251e2c",
+      "archive_sha256": "2dbb56762376542f086bf28cab130db2041485425d8f6e7421b67d0eef1772b5",
+      "schema": "mobile-portable-v2",
+      "places": 60670,
+      "compressed_bytes": 5294128,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap contributors via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:26:58.115505+00:00"
+    },
+    {
       "id": "kosovo",
       "name": "Kosovo",
       "path": "data/packs/kosovo.sqlite.gz",
@@ -187,5 +243,5 @@
       "verified_at": "2026-12-09T20:48:08.910076+00:00"
     }
   ],
-  "updated_at": "2026-12-09T21:20:25.181014+00:00"
+  "updated_at": "2026-12-10T13:26:58.115547+00:00"
 }
