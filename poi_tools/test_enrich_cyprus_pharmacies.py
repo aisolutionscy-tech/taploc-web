@@ -87,6 +87,24 @@ class RegistryTests(unittest.TestCase):
                 "SELECT COUNT(*) FROM places WHERE source='cyprus-official'"
             ).fetchone()[0],2)
 
+    def test_one_osm_record_cannot_absorb_two_official_registrations(self):
+        rows=[
+            self.row("908","Μαρία Α",34.912,33.625,
+                     phone="+35724678900"),
+            self.row("909","Άννα Β",34.91201,33.62501,
+                     phone="+35724678900"),
+        ]
+        stats=enrich(self.db,rows)
+        self.assertEqual(stats["matched_existing"],1)
+        self.assertEqual(stats["added_exact"],1)
+        with sqlite3.connect(self.db) as c:
+            self.assertEqual(c.execute(
+                "SELECT COUNT(*) FROM places WHERE id='cypharm/909'"
+            ).fetchone()[0],1)
+            self.assertEqual(c.execute(
+                "SELECT COUNT(*) FROM places WHERE id='node/1'"
+            ).fetchone()[0],1)
+
     def test_invalid_coords_never_published(self):
         stats=enrich(self.db,[self.row("903","Αλλο",55.0,33.0)])
         self.assertEqual(stats["invalid_coordinates"],1)
