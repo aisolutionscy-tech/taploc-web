@@ -174,6 +174,20 @@
       "verified_at": "2026-12-10T18:37:43.048547+00:00"
     },
     {
+      "id": "el-salvador",
+      "name": "El Salvador",
+      "path": "data/packs/el-salvador.sqlite.gz",
+      "sha256": "9672a230ec045f261fb261eafde9d96eabdf3bf5174f9e51b6ff7b48ae9dbc09",
+      "archive_sha256": "56f82a082d278ed8f4dc67d6f78b11484c1024330ede1d557e8658fd171f4295",
+      "schema": "mobile-portable-v2",
+      "places": 5943,
+      "compressed_bytes": 483233,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T18:43:51.650437+00:00"
+    },
+    {
       "id": "estonia",
       "name": "Estonia",
       "path": "data/packs/estonia.sqlite.gz",
@@ -649,5 +663,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T18:43:49.784422+00:00"
+  "updated_at": "2026-12-10T18:43:51.650462+00:00"
 }
