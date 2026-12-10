@@ -10,7 +10,12 @@ NAMES={
  'albania':'Albania','kosovo':'Kosovo','moldova':'Moldova','montenegro':'Montenegro',
  'estonia':'Estonia','faroe-islands':'Faroe Islands','croatia':'Croatia',
  'bulgaria':'Bulgaria','georgia':'Georgia',
- 'slovenia':'Slovenia','czech-republic':'Czech Republic','denmark':'Denmark'
+ 'slovenia':'Slovenia','czech-republic':'Czech Republic','denmark':'Denmark',
+ 'greece':'Greece','estonia':'Estonia','georgia':'Georgia',
+ 'faroe-islands':'Faroe Islands','latvia':'Latvia','lithuania':'Lithuania',
+ 'hungary':'Hungary','slovakia':'Slovakia','serbia':'Serbia',
+ 'portugal':'Portugal','ireland-and-northern-ireland':'Ireland and Northern Ireland',
+ 'switzerland':'Switzerland','austria':'Austria','finland':'Finland'
 }
 def stream_sha(path):
     digest=hashlib.sha256()
