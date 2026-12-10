@@ -47,8 +47,17 @@ def enrich(db_path,rows):
             if col not in cols:con.execute("ALTER TABLE places ADD COLUMN "+col+" TEXT")
         con.execute("CREATE INDEX IF NOT EXISTS idx_pharmacy_coords ON places(category,lat,lon)")
         con.execute("BEGIN")
+        # Match only genuine OSM objects, never records imported from the
+        # official register on an earlier run. Re-imports must be idempotent.
         existing=list(con.execute(
-            "SELECT id,lat,lon,name,phone FROM places WHERE category='pharmacy'"))
+            "SELECT id,lat,lon,name,phone FROM places "
+            "WHERE category='pharmacy' AND "
+            "(id LIKE 'node/%' OR id LIKE 'way/%' OR id LIKE 'relation/%')"))
+        already_official={
+            item[0] for item in con.execute(
+                "SELECT id FROM places WHERE id LIKE 'cypharm/%'"
+            )
+        }
         # No duplicate registration numbers; avoid inventing geography.
         seen=set()
         for row in rows:
@@ -58,6 +67,11 @@ def enrich(db_path,rows):
                 stats["skipped_bad_identity"]+=1
                 continue
             seen.add(reg)
+            # Publishing an updated registry over an already enriched pack
+            # must not turn a cypharm record into osm+official or duplicate it.
+            if "cypharm/"+reg in already_official:
+                stats["already_imported"]+=1
+                continue
             try:
                 lat=float(row["lat"]);lon=float(row["lng"])
             except (ValueError,TypeError):
