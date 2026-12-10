@@ -12,13 +12,16 @@ on:
       - "Publish Baltic and Central Europe offline country packs"
       - "Publish next Central and Southern Europe country packs"
       - "Publish Nordic and Alpine offline country packs"
+      - "Publish Belgium Romania Norway country POI packs"
     types: [completed]
 permissions:
   contents: read
   pages: write
 jobs:
   refresh:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Partial batch failures can still publish several verified country packs.
+    # Refresh the public site even when an unrelated region fails.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
