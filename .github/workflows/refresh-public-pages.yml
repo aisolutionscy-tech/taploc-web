@@ -19,6 +19,7 @@ on:
       - "Publish first Africa and South America POI country packs"
       - "Publish Asia Central America Oceania POI country packs"
       - "Publish Sri Lanka Rwanda Panama Ecuador offline packs"
+      - "Publish Ghana Armenia Paraguay Guatemala offline packs"
     types: [completed]
 permissions:
   contents: read
