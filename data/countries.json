@@ -68,6 +68,20 @@
       "verified_at": "2026-12-10T13:59:07.219351+00:00"
     },
     {
+      "id": "bolivia",
+      "name": "Bolivia",
+      "path": "data/packs/bolivia.sqlite.gz",
+      "sha256": "3f1bc98496988b33589ccd525deed5b4113a14eb8904239b43bbdce5850f4920",
+      "archive_sha256": "53cdd306b282656c7f90c8a52ee6fcb4cd1f62816aed8075bbf286c35ac8d5c7",
+      "schema": "mobile-portable-v2",
+      "places": 16857,
+      "compressed_bytes": 1367355,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T18:42:43.526015+00:00"
+    },
+    {
       "id": "bulgaria",
       "name": "Bulgaria",
       "path": "data/packs/bulgaria.sqlite.gz",
@@ -635,5 +649,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T18:40:47.436943+00:00"
+  "updated_at": "2026-12-10T18:42:43.526062+00:00"
 }
