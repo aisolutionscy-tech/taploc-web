@@ -272,6 +272,20 @@
       "verified_at": "2026-12-10T13:32:06.927339+00:00"
     },
     {
+      "id": "slovakia",
+      "name": "Slovakia",
+      "path": "data/packs/slovakia.sqlite.gz",
+      "sha256": "463aa662a15fe72a2025dabc86f08a4a7c1d1d637651c0b63e51f86208a1772a",
+      "archive_sha256": "fab11dded5d08674f55a1e12e31c7c495300fe9a4f0f86e039279ee167d88d64",
+      "schema": "mobile-portable-v2",
+      "places": 62576,
+      "compressed_bytes": 4862833,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:33:48.903531+00:00"
+    },
+    {
       "id": "slovenia",
       "name": "Slovenia",
       "path": "data/packs/slovenia.sqlite.gz",
@@ -285,5 +299,5 @@
       "verified_at": "2026-12-09T20:48:08.910076+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:32:06.927377+00:00"
+  "updated_at": "2026-12-10T13:33:48.903563+00:00"
 }
