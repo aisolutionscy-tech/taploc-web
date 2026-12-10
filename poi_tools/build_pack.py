@@ -28,6 +28,16 @@ def category(tags):
         v=tags.get(k)
         if (k,v) in CATEGORIES: return CATEGORIES[k,v]
     return None
+def source_for_pbf(pbf):
+    """Report the actual downloader provenance, rejecting forged provider tags."""
+    marker = Path(str(pbf) + '.source')
+    if not marker.exists():
+        return 'OpenStreetMap via Geofabrik'
+    provider = marker.read_text(encoding='utf-8').strip()
+    if provider not in ('OpenStreetMap via Geofabrik', 'OpenStreetMap via BBBike'):
+        raise ValueError('Unrecognized OSM provider marker')
+    return provider
+
 def sha256_file(path, chunk_size=1024 * 1024):
     digest=hashlib.sha256()
     with Path(path).open('rb') as stream:
@@ -102,7 +112,7 @@ def build(pbf,out,region):
     meta={'region':region,'generated_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),
        'file':out.name,'places':count,'categories':counts,'size_bytes':out.stat().st_size,
        'sha256':sha256_file(out),'named_places':named,'with_opening_hours':hours,
-       'source':'OpenStreetMap via Geofabrik','license':'ODbL 1.0',
+       'source':source_for_pbf(pbf),'license':'ODbL 1.0',
        'note':'OSM opening hours are not verified real-time opening status.'}
     out.with_suffix('.json').write_text(json.dumps(meta,indent=2),encoding='utf-8')
     return meta
