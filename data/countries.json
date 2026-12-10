@@ -26,6 +26,20 @@
       "verified_at": "2026-12-09T19:26:49.345565+00:00"
     },
     {
+      "id": "argentina",
+      "name": "Argentina",
+      "path": "data/packs/argentina.sqlite.gz",
+      "sha256": "48a45a59081f50d7345973ce9620a6054470ba564095c39ab0d8a6518c43fc41",
+      "archive_sha256": "bc06f7474e56a119edb3d23013b2d54661ef0bd004637fcf704fd32c01bbaf7d",
+      "schema": "mobile-portable-v2",
+      "places": 86035,
+      "compressed_bytes": 7605564,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T19:58:05.812723+00:00"
+    },
+    {
       "id": "armenia",
       "name": "Armenia",
       "path": "data/packs/armenia.sqlite.gz",
@@ -901,5 +915,5 @@
       "verified_at": "2026-12-10T19:49:03.003481+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:57:19.769118+00:00"
+  "updated_at": "2026-12-10T19:58:05.812765+00:00"
 }
