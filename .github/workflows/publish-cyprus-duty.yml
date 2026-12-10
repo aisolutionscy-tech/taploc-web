@@ -1,0 +1,67 @@
+name: Publish Cyprus date-only pharmacy duty roster
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-cyprus-duty.yml"
+      - "poi_tools/build_public_cyprus_duty.py"
+  workflow_dispatch:
+  schedule:
+    - cron: "35 5 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: publish-cyprus-duty
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch openly licensed official roster
+        run: |
+          set -euo pipefail
+          mkdir -p raw
+          curl --fail --location --retry 4 --retry-delay 4 --connect-timeout 20 --max-time 120 \
+            -o raw/cyprus-duty.csv https://onduty.cy/data/rota.csv
+      - name: Verify and build portable offline pack
+        run: |
+          set -euo pipefail
+          python poi_tools/build_public_cyprus_duty.py \
+            --csv raw/cyprus-duty.csv --out-dir data/duty
+          python - <<'PY'
+          import hashlib,gzip,json,sqlite3
+          from pathlib import Path
+          p=Path('data/duty/cyprus-duty.json')
+          m=json.loads(p.read_text(encoding='utf-8'))
+          zipped=Path('data/duty/cyprus-duty.sqlite.gz')
+          assert hashlib.sha256(zipped.read_bytes()).hexdigest()==m['archive_sha256']
+          with gzip.open(zipped,'rb') as f,Path('raw/verified.sqlite').open('wb') as out:
+              for chunk in iter(lambda:f.read(1024*1024),b''):out.write(chunk)
+          assert hashlib.sha256(Path('raw/verified.sqlite').read_bytes()).hexdigest()==m['sha256']
+          with sqlite3.connect('raw/verified.sqlite') as db:
+              assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+              assert db.execute('SELECT COUNT(*) FROM duties').fetchone()[0]==m['entries']
+          print('VERIFIED',m['entries'],'scheduled duty entries',m['min_date'],m['max_date'])
+          PY
+      - name: Publish safely without force pushes
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/duty/cyprus-duty.sqlite.gz data/duty/cyprus-duty.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Refresh date-only Cyprus pharmacy duty roster [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git -c rebase.autoStash=false rebase -X theirs origin/main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
