@@ -15,6 +15,7 @@ on:
       - "poi_tools/test_next_missing_country.py"
       - "poi_tools/build_and_stage_country.sh"
       - "poi_tools/download_geofabrik.sh"
+      - "poi_tools/test_source_provenance.py"
       - ".github/workflows/mobile-pack-tests.yml"
   workflow_dispatch:
 permissions:
