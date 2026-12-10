@@ -8,6 +8,8 @@ on:
       - "poi_tools/test_public_catalog_sync.py"
       - "poi_tools/quality_report.py"
       - "poi_tools/test_quality_report.py"
+      - "poi_tools/quality_priorities.py"
+      - "poi_tools/test_quality_priorities.py"
   workflow_dispatch:
   workflow_run:
     # Verify only after Pages rebuilds, not immediately after a bot commit.
@@ -29,11 +31,17 @@ jobs:
         run: python -m unittest discover -s poi_tools -p 'test_quality_report.py' -v
       - name: Verify every anonymous HTTPS country download
         run: python poi_tools/verify_public_packs.py
+      - name: Rank countries with missing pharmacy identities
+        run: |
+          python -m unittest discover -s poi_tools -p 'test_quality_priorities.py' -v
+          python poi_tools/quality_priorities.py
       - name: Upload public data quality report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: taploc-public-poi-quality-${{ github.run_number }}
-          path: reports/public-pack-quality.json
+          path: |
+            reports/public-pack-quality.json
+            reports/pharmacy-identity-priorities.json
           retention-days: 30
           if-no-files-found: warn
