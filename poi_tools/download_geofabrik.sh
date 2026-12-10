@@ -41,6 +41,10 @@ case "$region" in
   uganda) continent=africa ;;
   cambodia) continent=asia ;;
   new-zealand) continent=australia-oceania ;;
+  iceland) continent=europe ;;
+  namibia) continent=africa ;;
+  laos) continent=asia ;;
+  honduras) continent=central-america ;;
 esac
 
 for host in download.geofabrik.de download-ext2.geofabrik.de; do
