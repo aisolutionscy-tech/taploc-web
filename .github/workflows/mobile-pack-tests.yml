@@ -13,6 +13,8 @@ on:
       - "poi_tools/test_merge_country_catalog.py"
       - "poi_tools/next_missing_country.py"
       - "poi_tools/test_next_missing_country.py"
+      - "poi_tools/build_and_stage_country.sh"
+      - "poi_tools/download_geofabrik.sh"
       - ".github/workflows/mobile-pack-tests.yml"
   workflow_dispatch:
 permissions:
@@ -28,3 +30,4 @@ jobs:
           python-version: "3.11"
       - run: python -m unittest discover -s poi_tools -p 'test_*.py' -v
       - run: python -m compileall -q poi_tools
+      - run: bash -n poi_tools/build_and_stage_country.sh poi_tools/download_geofabrik.sh
