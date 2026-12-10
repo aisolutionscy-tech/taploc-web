@@ -370,6 +370,20 @@
       "verified_at": "2026-12-10T13:46:30.004175+00:00"
     },
     {
+      "id": "norway",
+      "name": "Norway",
+      "path": "data/packs/norway.sqlite.gz",
+      "sha256": "a50350320f41e2a9e5cd09fef5351fe7ff32349f64df1dfdff1bab3c2cee74ed",
+      "archive_sha256": "594c31d7a890de7a5e84fc084b27e34e04d08bdda1c506269a08fe9e4bff8a98",
+      "schema": "mobile-portable-v2",
+      "places": 70798,
+      "compressed_bytes": 5516988,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:56:46.968218+00:00"
+    },
+    {
       "id": "portugal",
       "name": "Portugal",
       "path": "data/packs/portugal.sqlite.gz",
@@ -495,5 +509,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:56:03.988346+00:00"
+  "updated_at": "2026-12-10T13:56:46.968266+00:00"
 }
