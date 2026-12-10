@@ -14,6 +14,20 @@
       "verified_at": "2026-12-09T20:25:10.429933+00:00"
     },
     {
+      "id": "algeria",
+      "name": "Algeria",
+      "path": "data/packs/algeria.sqlite.gz",
+      "sha256": "3b8788807cdff68053c4bce585cbc595ee2d4e51af58cdc4892e7f129470bd2c",
+      "archive_sha256": "efa8eeedd15a9fba762d9c7c8d7e9d78962f3b59afc504186acd3e8d500f88ad",
+      "schema": "mobile-portable-v2",
+      "places": 39663,
+      "compressed_bytes": 3243989,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T19:59:57.850001+00:00"
+    },
+    {
       "id": "andorra",
       "name": "Andorra",
       "path": "data/packs/andorra.sqlite.gz",
@@ -915,5 +929,5 @@
       "verified_at": "2026-12-10T19:49:03.003481+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:59:31.385665+00:00"
+  "updated_at": "2026-12-10T19:59:57.850046+00:00"
 }
