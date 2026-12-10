@@ -19,9 +19,11 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 110
     env:
-      COUNTRIES: ${{ github.event.inputs.countries || 'cyprus' }}
+      # Auto-expand countries on workflow changes without rebuilding Cyprus.
+      # Manual dispatch can target any supported country independently.
+      COUNTRIES: ${{ github.event.inputs.countries || 'estonia faroe-islands georgia greece' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +40,7 @@ jobs:
           mkdir -p raw built data/packs
           for REGION in $COUNTRIES; do
             case "$REGION" in
-              cyprus|malta|andorra|monaco|liechtenstein|luxembourg|albania|kosovo|moldova|montenegro|estonia|faroe-islands|croatia|bulgaria|georgia|slovenia|czech-republic|denmark) ;;
+              cyprus|malta|andorra|monaco|liechtenstein|luxembourg|albania|kosovo|moldova|montenegro|estonia|faroe-islands|croatia|bulgaria|georgia|slovenia|czech-republic|denmark|greece|latvia|lithuania|hungary|slovakia|serbia|portugal|ireland-and-northern-ireland|switzerland|austria|finland) ;;
               *) echo "Unsupported region: $REGION" >&2; exit 1 ;;
             esac
             curl --fail --location --retry 5 --retry-all-errors --retry-delay 4 --connect-timeout 20 --max-time 1200 \
