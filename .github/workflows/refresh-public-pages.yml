@@ -30,6 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
+      - uses: actions/checkout@v4
       - name: Request Pages rebuild for the latest country catalog
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,19 +52,22 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          expected=$(gh api "repos/$GITHUB_REPOSITORY/contents/data/countries.json?ref=main" \
-            -H "Accept: application/vnd.github.raw+json" | python -c \
-            'import json,sys; print(len(json.load(sys.stdin)["countries"]))')
+          gh api "repos/$GITHUB_REPOSITORY/contents/data/countries.json?ref=main" \
+            -H "Accept: application/vnd.github.raw+json" > /tmp/expected-countries.json
+          expected=$(python -c 'import json;print(len(json.load(open("/tmp/expected-countries.json"))["countries"]))')
           url="https://aisolutionscy-tech.github.io/taploc-web/data/countries.json"
-          echo "Waiting for Pages catalog to publish at least $expected countries"
+          echo "Waiting for Pages catalog checksums and $expected countries to match main"
           for attempt in $(seq 1 24); do
             if curl --fail --silent --show-error --location \
               --max-time 12 -H 'Cache-Control: no-cache' "$url?check=$GITHUB_RUN_ID-$attempt" \
               -o /tmp/live-countries.json; then
               live=$(python -c 'import json;print(len(json.load(open("/tmp/live-countries.json"))["countries"]))' 2>/dev/null || echo 0)
               echo "Published catalog: $live countries (repository: $expected)"
-              if [ "$live" -ge "$expected" ]; then
-                echo "Public country catalog is synchronized."
+              # Compare country IDs and per-pack checksums/counts, not just
+              # country count: a stale release can have the same number.
+              if python -c 'import json,sys; sys.path.insert(0,"poi_tools"); from verify_public_packs import require_matching_catalog; require_matching_catalog(json.load(open(sys.argv[1])),json.load(open(sys.argv[2])))' \
+                  /tmp/expected-countries.json /tmp/live-countries.json 2>/dev/null; then
+                echo "Public country catalog is synchronized, including pack checksums."
                 exit 0
               fi
             fi
