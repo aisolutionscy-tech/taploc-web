@@ -60,6 +60,7 @@ def enrich(db_path,rows):
         }
         # No duplicate registration numbers; avoid inventing geography.
         seen=set()
+        claimed_osm=set()
         for row in rows:
             reg=(row.get("reg") or "").strip()
             name=(row.get("name_el") or row.get("name_en") or "").strip()
@@ -96,10 +97,11 @@ def enrich(db_path,rows):
             key=phone_digits(phone)
             if key:
                 for osm_id,x,y,osm_name,osm_phone in existing:
-                    if phone_digits(osm_phone)==key and haversine(lat,lon,x,y)<=180:
+                    if osm_id not in claimed_osm and phone_digits(osm_phone)==key and haversine(lat,lon,x,y)<=180:
                         matches.append((osm_id,osm_name))
             if len(matches)==1:
                 osm_id,old_name=matches[0]
+                claimed_osm.add(osm_id)
                 con.execute("""
                     UPDATE places SET name=?, phone=COALESCE(phone,?),
                       address=COALESCE(address,?),source=?,location_quality=?
