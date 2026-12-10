@@ -398,6 +398,20 @@
       "verified_at": "2026-12-10T14:18:34.208358+00:00"
     },
     {
+      "id": "panama",
+      "name": "Panama",
+      "path": "data/packs/panama.sqlite.gz",
+      "sha256": "ac75ede6293479371b961b28726bcb72d59721dcf47b198e4f7a94ec750150c6",
+      "archive_sha256": "ee6b89609eb2865e95615ba54357169f8a0c2f678aec7da9833aa698c6777d59",
+      "schema": "mobile-portable-v2",
+      "places": 9156,
+      "compressed_bytes": 705566,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T18:36:03.438313+00:00"
+    },
+    {
       "id": "portugal",
       "name": "Portugal",
       "path": "data/packs/portugal.sqlite.gz",
@@ -523,5 +537,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T14:18:34.208393+00:00"
+  "updated_at": "2026-12-10T18:36:03.438368+00:00"
 }
