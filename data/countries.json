@@ -339,7 +339,21 @@
       "license": "ODbL 1.0",
       "source": "OpenStreetMap contributors via Geofabrik",
       "verified_at": "2026-12-09T20:48:08.910076+00:00"
+    },
+    {
+      "id": "uruguay",
+      "name": "Uruguay",
+      "path": "data/packs/uruguay.sqlite.gz",
+      "sha256": "c6accff8cebf650509224e1111032189443f4f86954f9cfd78a0744f8d33394f",
+      "archive_sha256": "1e1eef467c28966d79cd038a00a38e7177c0dcf28b1efd16628a8c5e7078134b",
+      "schema": "mobile-portable-v2",
+      "places": 6563,
+      "compressed_bytes": 565195,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:40:06.609412+00:00"
+  "updated_at": "2026-12-10T13:40:36.825295+00:00"
 }
