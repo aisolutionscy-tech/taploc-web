@@ -558,6 +558,20 @@
       "verified_at": "2026-12-09T19:26:44.648392+00:00"
     },
     {
+      "id": "mexico",
+      "name": "Mexico",
+      "path": "data/packs/mexico.sqlite.gz",
+      "sha256": "9f8b66daab57daba58d7fd2727a904ee1bdc0b1c49812e4236244caf0e25aee8",
+      "archive_sha256": "40ccefdb4fe471f363b249ff9d08dd2bc9a7b156eea1fe0f09e21923050fe731",
+      "schema": "mobile-portable-v2",
+      "places": 112513,
+      "compressed_bytes": 9135301,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T20:06:27.131319+00:00"
+    },
+    {
       "id": "moldova",
       "name": "Moldova",
       "path": "data/packs/moldova.sqlite.gz",
@@ -943,5 +957,5 @@
       "verified_at": "2026-12-10T19:49:03.003481+00:00"
     }
   ],
-  "updated_at": "2026-12-10T20:06:13.625657+00:00"
+  "updated_at": "2026-12-10T20:06:27.131387+00:00"
 }
