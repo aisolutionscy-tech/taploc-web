@@ -513,15 +513,15 @@
       "id": "romania",
       "name": "Romania",
       "path": "data/packs/romania.sqlite.gz",
-      "sha256": "99e1ba8dd45ab6400c0e4697825b9eb6ad93dd033b29ac6e41cd52648b45fdd8",
-      "archive_sha256": "9c0f913a489fb2bef5a963b5a7ed264dc7f6e1c45753f8d31304b615bae459a7",
+      "sha256": "f5e7927b6f392ddc7d8c6612dca6adf37978afcc6741f01d4ccea952d5ae1d0a",
+      "archive_sha256": "3f45d8e35bcc4c31be22d80431859b345ff3fe86b2c258c672539064cc732c52",
       "schema": "mobile-portable-v2",
       "places": 66973,
-      "compressed_bytes": 5516352,
+      "compressed_bytes": 5516351,
       "license": "ODbL 1.0",
-      "source": "OpenStreetMap via BBBike",
+      "source": "OpenStreetMap via Geofabrik",
       "additional_source": null,
-      "verified_at": "2026-12-10T18:38:00.033861+00:00"
+      "verified_at": "2026-12-10T18:43:49.784378+00:00"
     },
     {
       "id": "rwanda",
@@ -649,5 +649,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T18:42:43.526062+00:00"
+  "updated_at": "2026-12-10T18:43:49.784422+00:00"
 }
