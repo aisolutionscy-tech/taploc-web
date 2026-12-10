@@ -21,6 +21,21 @@ class QualityReportTests(unittest.TestCase):
             self.assertEqual(result["pharmacies"]["unidentified"], 1)
             self.assertEqual(result["categories"]["atm"]["identified"], 2)
 
+    def test_placeholder_names_are_not_counted_as_real_business_identities(self):
+        with sqlite3.connect(":memory:") as db:
+            db.execute("CREATE TABLE places(category TEXT,name TEXT,brand TEXT,operator TEXT,network TEXT)")
+            db.executemany("INSERT INTO places VALUES(?,?,?,?,?)", [
+                ("pharmacy", "Unnamed Place", None, None, None),
+                ("pharmacy", "Unknown", None, None, None),
+                ("pharmacy", "N/A", None, None, None),
+                ("pharmacy", None, "Actual mapped brand", None, None),
+                ("pharmacy", "Real Pharmacy", None, None, None),
+            ])
+            result = analyze(db)
+            self.assertEqual(result["pharmacies"]["total"], 5)
+            self.assertEqual(result["pharmacies"]["identified"], 2)
+            self.assertEqual(result["pharmacies"]["unidentified"], 3)
+
     def test_legacy_schema_without_brand_does_not_fail(self):
         with sqlite3.connect(":memory:") as db:
             db.execute("CREATE TABLE places(category TEXT,name TEXT)")
