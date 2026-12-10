@@ -23,6 +23,7 @@ NAMES={
  'kenya':'Kenya','bangladesh':'Bangladesh','bolivia':'Bolivia','el-salvador':'El Salvador',
  'chile':'Chile','uganda':'Uganda','cambodia':'Cambodia','new-zealand':'New Zealand',
  'iceland':'Iceland','namibia':'Namibia','laos':'Laos','honduras':'Honduras',
+ 'colombia':'Colombia','vietnam':'Vietnam','nigeria':'Nigeria','peru':'Peru',
  'portugal':'Portugal','ireland-and-northern-ireland':'Ireland and Northern Ireland',
  'switzerland':'Switzerland','austria':'Austria','finland':'Finland'
 }
