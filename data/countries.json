@@ -509,6 +509,20 @@
       "verified_at": "2026-12-09T20:48:08.910076+00:00"
     },
     {
+      "id": "sri-lanka",
+      "name": "Sri Lanka",
+      "path": "data/packs/sri-lanka.sqlite.gz",
+      "sha256": "0ea3f8a7ea8b231b8e623fb3b0b868f20502abe8fe0584a54d1475a44deb2968",
+      "archive_sha256": "8bd1be17b9442c4cac921d08e0be516197fed010fa2bf39a77f4ae320df15f50",
+      "schema": "mobile-portable-v2",
+      "places": 11565,
+      "compressed_bytes": 931337,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T18:37:15.751773+00:00"
+    },
+    {
       "id": "switzerland",
       "name": "Switzerland",
       "path": "data/packs/switzerland.sqlite.gz",
@@ -565,5 +579,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T18:37:11.325088+00:00"
+  "updated_at": "2026-12-10T18:37:15.751821+00:00"
 }
