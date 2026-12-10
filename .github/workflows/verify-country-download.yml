@@ -5,6 +5,8 @@ on:
     paths:
       - ".github/workflows/verify-country-download.yml"
       - "poi_tools/verify_public_packs.py"
+      - "poi_tools/quality_report.py"
+      - "poi_tools/test_quality_report.py"
   workflow_dispatch:
   workflow_run:
     workflows: ['Publish offline country packs']
@@ -21,5 +23,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Test quality audit logic
+        run: python -m unittest discover -s poi_tools -p 'test_quality_report.py' -v
       - name: Verify every anonymous HTTPS country download
         run: python poi_tools/verify_public_packs.py
+      - name: Upload public data quality report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: taploc-public-poi-quality-${{ github.run_number }}
+          path: reports/public-pack-quality.json
+          retention-days: 30
+          if-no-files-found: warn
