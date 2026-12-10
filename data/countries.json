@@ -692,6 +692,20 @@
       "verified_at": "2026-12-10T19:53:53.800369+00:00"
     },
     {
+      "id": "philippines",
+      "name": "Philippines",
+      "path": "data/packs/philippines.sqlite.gz",
+      "sha256": "b30abae35dbaded164ff6ab1dd22b8c99f0768a7dc44658aea5a03bb493e405f",
+      "archive_sha256": "8094c43f441d00f0c63949d7ac7890f32adf53fe89f454225e765467f220aa7a",
+      "schema": "mobile-portable-v2",
+      "places": 102698,
+      "compressed_bytes": 8660107,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T19:57:09.437956+00:00"
+    },
+    {
       "id": "portugal",
       "name": "Portugal",
       "path": "data/packs/portugal.sqlite.gz",
@@ -887,5 +901,5 @@
       "verified_at": "2026-12-10T19:49:03.003481+00:00"
     }
   ],
-  "updated_at": "2026-12-10T19:56:24.869792+00:00"
+  "updated_at": "2026-12-10T19:57:09.438029+00:00"
 }
