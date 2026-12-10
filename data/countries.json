@@ -146,6 +146,20 @@
       "verified_at": "2026-12-10T13:26:58.115505+00:00"
     },
     {
+      "id": "hungary",
+      "name": "Hungary",
+      "path": "data/packs/hungary.sqlite.gz",
+      "sha256": "b31dd1d614bf56f84ec8c97882f593a60692d739319c9336fa7a8f856006897b",
+      "archive_sha256": "c5be8cc511371846160ee443d870c68d8e2d4aeac5d96ca873450a24cab16bd3",
+      "schema": "mobile-portable-v2",
+      "places": 80987,
+      "compressed_bytes": 6604951,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via Geofabrik",
+      "additional_source": null,
+      "verified_at": "2026-12-10T13:39:17.551248+00:00"
+    },
+    {
       "id": "kosovo",
       "name": "Kosovo",
       "path": "data/packs/kosovo.sqlite.gz",
@@ -313,5 +327,5 @@
       "verified_at": "2026-12-09T20:48:08.910076+00:00"
     }
   ],
-  "updated_at": "2026-12-10T13:37:45.972760+00:00"
+  "updated_at": "2026-12-10T13:39:17.551293+00:00"
 }
