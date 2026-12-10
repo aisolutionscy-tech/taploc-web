@@ -60,9 +60,7 @@ jobs:
               cyprus|malta|andorra|monaco|liechtenstein|luxembourg|albania|kosovo|moldova|montenegro|estonia|faroe-islands|croatia|bulgaria|georgia|slovenia|czech-republic|denmark|greece|latvia|lithuania|hungary|slovakia|serbia|portugal|ireland-and-northern-ireland|switzerland|austria|finland) ;;
               *) echo "Unsupported region: $REGION" >&2; exit 1 ;;
             esac
-            curl --fail --location --retry 5 --retry-all-errors --retry-delay 4 --connect-timeout 20 --max-time 1200 \
-              --max-filesize 1200000000 -o "raw/$REGION.osm.pbf" \
-              "https://download.geofabrik.de/europe/$REGION-latest.osm.pbf"
+            bash poi_tools/download_geofabrik.sh "$REGION" "raw/$REGION.osm.pbf"
             python poi_tools/build_pack.py --pbf "raw/$REGION.osm.pbf" \
               --out "built/$REGION.sqlite" --region "$REGION"
             if [ "$REGION" = "cyprus" ]; then
