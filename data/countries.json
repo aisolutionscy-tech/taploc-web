@@ -146,6 +146,20 @@
       "verified_at": "2026-12-09T21:12:32.019951+00:00"
     },
     {
+      "id": "ecuador",
+      "name": "Ecuador",
+      "path": "data/packs/ecuador.sqlite.gz",
+      "sha256": "9c8c56c92e0960392422509b9b7d778a2392ae7d17751f6b473ac41c15389c42",
+      "archive_sha256": "29487b3908acaa22dc4ef06fa1da16f502f2d9abe3db925d5d1164eddd016bae",
+      "schema": "mobile-portable-v2",
+      "places": 33029,
+      "compressed_bytes": 2750479,
+      "license": "ODbL 1.0",
+      "source": "OpenStreetMap via BBBike",
+      "additional_source": null,
+      "verified_at": "2026-12-10T18:37:43.048547+00:00"
+    },
+    {
       "id": "estonia",
       "name": "Estonia",
       "path": "data/packs/estonia.sqlite.gz",
@@ -579,5 +593,5 @@
       "verified_at": "2026-12-10T13:40:36.825251+00:00"
     }
   ],
-  "updated_at": "2026-12-10T18:37:15.751821+00:00"
+  "updated_at": "2026-12-10T18:37:43.048596+00:00"
 }
