@@ -67,11 +67,6 @@ def enrich(db_path,rows):
                 stats["skipped_bad_identity"]+=1
                 continue
             seen.add(reg)
-            # Publishing an updated registry over an already enriched pack
-            # must not turn a cypharm record into osm+official or duplicate it.
-            if "cypharm/"+reg in already_official:
-                stats["already_imported"]+=1
-                continue
             try:
                 lat=float(row["lat"]);lon=float(row["lng"])
             except (ValueError,TypeError):
@@ -85,6 +80,16 @@ def enrich(db_path,rows):
             phone=(row.get("phone") or "").strip() or None
             address=(row.get("address_el") or row.get("address_en") or "").strip() or None
             label="Φαρμακείο "+name
+            # An updated register may correct names, phones or positions.
+            # Refresh the same official ID in place and preserve its source.
+            if "cypharm/"+reg in already_official:
+                con.execute("""
+                    UPDATE places SET name=?,lat=?,lon=?,phone=?,address=?,
+                      source='cyprus-official',location_quality=?
+                    WHERE id=?
+                """,(label,lat,lon,phone,address,quality,"cypharm/"+reg))
+                stats["updated_official"]+=1
+                continue
             # Only attach official identity to OSM record with identical public
             # business phone AND nearby coordinates, avoiding cross-store swaps.
             matches=[]
