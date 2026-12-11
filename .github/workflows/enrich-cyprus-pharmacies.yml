@@ -64,7 +64,7 @@ jobs:
           meta={'region':'cyprus','places':places,'categories':counts,
                 'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),
                 'additional_source':'Pharmaceutical Services, Ministry of Health, Cyprus (CC BY 4.0), via onduty.cy',
-                'other_sources':'Removed unverified MAS location estimates; mapped OSM stores retained'}
+                'other_sources':'MAS branch listings with approximate map coordinates and user confirmation'}
           Path('built/cyprus.json').write_text(json.dumps(meta,indent=2),encoding='utf-8')
           print('VERIFIED merged Cyprus pack:',places,'official extra POIs:',official)
           PY
@@ -85,11 +85,11 @@ jobs:
               assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
               assert db.execute('SELECT COUNT(*) FROM places').fetchone()[0]==cy['places']
               assert db.execute("SELECT COUNT(*) FROM places WHERE source='cyprus-official'").fetchone()[0]>100
-              # Do not publish misleading estimated locations as real map pins.
+              # Preserve both user-confirmed MAS branches and reject disputed OSM convenience way.
               from sys import path as python_path
               python_path.insert(0,'poi_tools')
               from verify_public_packs import verify_cyprus_mas
-              assert verify_cyprus_mas(db)>=1
+              assert verify_cyprus_mas(db)==2
               assert not db.execute("SELECT 1 FROM sqlite_master WHERE name='geo'").fetchone()
           print('PASS: Official Cyprus pharmacy names in Android portable pack')
           PY
