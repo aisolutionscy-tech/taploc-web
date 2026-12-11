@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Cyprus MAS source-quality cleanup: do not insert unverified map coordinates.
+"""Conservative, manually verified Cyprus MAS store coverage.
 
 Branch identities/addresses: MAS supermarket branch listing and public listings,
 confirmed 2026-12-11. Map point coordinates are third-party geocoded positions:
-These estimates must not be used as navigable GPS pins.
+mark approximate, never as surveyed store entrances.
 - MAS Tremetousiotis Mystra: Mystra 67A / Karyatidon 34, Larnaca
   https://index.cy/places/mas-tremetousiotis/
 - MAS Tremetousiotis Vergina: Verginas 10, Larnaca
@@ -39,36 +39,48 @@ def is_mas_identity(*parts):
 
 
 def enrich(conn):
-    """Retire unverified third-party geocoded pins, preserving mapped OSM stores.
-
-    A business listing verifies an address, NOT a precise GPS coordinate.
-    A user reported the Vergina estimate routing to the wrong position.
-    Never recreate a MAS POI from approximate third-party geocoding alone.
-    """
     columns = {row[1] for row in conn.execute("PRAGMA table_info(places)")}
-    required = {"id", "category", "name", "lat", "lon", "source"}
+    required = {"id", "category", "name", "lat", "lon", "brand", "operator",
+                "source", "location_quality", "address"}
     if not required <= columns:
-        raise ValueError("Missing Cyprus enrichment columns")
-    stats = {"removed_unverified_mas_pins": 0, "mapped_mas_records": 0}
+        raise ValueError("Missing Cyprus portable enrichment fields")
+    stats = {"matched_existing_mas": 0, "added_verified_mas": 0,
+             "updated_curated_mas": 0}
     with conn:
-        old = conn.execute(
-            "SELECT COUNT(*) FROM places WHERE "
-            "id LIKE 'cyshop/mas-tremetousiotis-%' "
-            "AND source='verified-mas-branch'"
-        ).fetchone()[0]
-        conn.execute(
-            "DELETE FROM places WHERE id LIKE 'cyshop/mas-tremetousiotis-%' "
-            "AND source='verified-mas-branch'"
-        )
-        stats["removed_unverified_mas_pins"] = old
-        stats["mapped_mas_records"] = sum(
-            is_mas_identity(name, brand, operator)
-            for name, brand, operator in conn.execute(
-                "SELECT name,brand,operator FROM places "
-                "WHERE category IN ('supermarket','grocery','convenience')"
-            )
-        )
+        for branch, title, lat, lon, address in BRANCHES:
+            identifier = "cyshop/mas-tremetousiotis-" + branch
+            if conn.execute("SELECT 1 FROM places WHERE id=?", (identifier,)).fetchone():
+                conn.execute("""
+                    UPDATE places SET name=?,lat=?,lon=?,address=?,brand='MAS',
+                      operator='MAS Tremetousiotis',source='verified-mas-branch',
+                      location_quality='approximate' WHERE id=?
+                """, (title, lat, lon, address, identifier))
+                stats["updated_curated_mas"] += 1
+                continue
+            candidates = conn.execute("""
+                SELECT id,lat,lon,name,brand,operator FROM places
+                WHERE category IN ('supermarket','grocery','convenience')
+                  AND lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?
+            """, (lat - .0015, lat + .0015, lon - .0015, lon + .0015))
+            mapped = [
+                p for p in candidates
+                if is_mas_identity(p[3], p[4], p[5])
+                and meters(lat, lon, p[1], p[2]) <= 75
+            ]
+            if mapped:
+                # The existing mapped supermarket may have more precise OSM
+                # geometry, hours or contacts. Preserve those fields.
+                stats["matched_existing_mas"] += 1
+                continue
+            conn.execute("""
+                INSERT INTO places(id,category,name,lat,lon,address,brand,
+                    operator,source,location_quality)
+                VALUES(?,'supermarket',?,?,?,?, 'MAS','MAS Tremetousiotis',
+                    'verified-mas-branch','approximate')
+            """, (identifier, title, lat, lon, address))
+            stats["added_verified_mas"] += 1
     return stats
+
 
 def main():
     parser = argparse.ArgumentParser()
