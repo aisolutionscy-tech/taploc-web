@@ -10,8 +10,12 @@ CATEGORIES={
 ('amenity','pharmacy'):'pharmacy',('healthcare','pharmacy'):'pharmacy',
 ('amenity','hospital'):'hospital',('amenity','clinic'):'clinic',
 ('amenity','doctors'):'doctor',('amenity','dentist'):'dentist',
+('healthcare','hospital'):'hospital',('healthcare','clinic'):'clinic',
+('healthcare','doctor'):'doctor',('healthcare','dentist'):'dentist',
 ('amenity','fuel'):'fuel',('amenity','atm'):'atm',('amenity','bank'):'bank',
 ('amenity','police'):'police',('amenity','post_office'):'post_office',
+('amenity','fire_station'):'fire_station',('amenity','townhall'):'townhall',
+('amenity','courthouse'):'courthouse',
 ('amenity','toilets'):'toilets',('amenity','drinking_water'):'drinking_water',
 ('amenity','parking'):'parking',('amenity','charging_station'):'ev_charging',
 ('shop','laundry'):'laundry'
