@@ -215,7 +215,7 @@
       "license": "ODbL 1.0 + CC BY 4.0",
       "source": "OpenStreetMap via Geofabrik",
       "additional_source": "Pharmaceutical Services, Ministry of Health, Cyprus (CC BY 4.0), via onduty.cy",
-      "verified_at": "2026-12-11T23:07:08.277791+00:00"
+      "verified_at": "2026-12-11T23:09:24.065430+00:00"
     },
     {
       "id": "czech-republic",
@@ -957,5 +957,5 @@
       "verified_at": "2026-12-10T19:49:03.003481+00:00"
     }
   ],
-  "updated_at": "2026-12-11T23:07:08.277848+00:00"
+  "updated_at": "2026-12-11T23:09:24.065478+00:00"
 }
