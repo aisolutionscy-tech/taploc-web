@@ -19,6 +19,14 @@ def phone_digits(phone):
     digits=re.sub(r"\D","",phone or "")
     return digits[-8:] if len(digits)>=8 else ""
 
+def meaningful_pharmacy_name(name):
+    """A generic OSM tag is not a real pharmacist/business identity."""
+    text=(name or "").strip().casefold()
+    return text not in {
+        "", "pharmacy", "φαρμακείο", "φαρμακειο", "unknown",
+        "unnamed place", "name not mapped", "chemist"
+    }
+
 def haversine(a,b,c,d):
     dr=math.pi/180.
     u=(c-a)*dr
@@ -106,7 +114,7 @@ def enrich(db_path,rows):
                     UPDATE places SET name=?, phone=COALESCE(phone,?),
                       address=COALESCE(address,?),source=?,location_quality=?
                     WHERE id=?
-                """,(old_name if old_name and old_name.strip() else label,
+                """,(old_name if meaningful_pharmacy_name(old_name) else label,
                      phone,address,"osm+cyprus-official",quality,osm_id))
                 stats["matched_existing"]+=1
             else:
