@@ -64,7 +64,7 @@ jobs:
           meta={'region':'cyprus','places':places,'categories':counts,
                 'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),
                 'additional_source':'Pharmaceutical Services, Ministry of Health, Cyprus (CC BY 4.0), via onduty.cy',
-                'other_sources':'MAS Supermarkets (branch identity); INDEX.cy (geocoded store locations)'}
+                'other_sources':'Removed unverified MAS location estimates; mapped OSM stores retained'}
           Path('built/cyprus.json').write_text(json.dumps(meta,indent=2),encoding='utf-8')
           print('VERIFIED merged Cyprus pack:',places,'official extra POIs:',official)
           PY
@@ -85,17 +85,11 @@ jobs:
               assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
               assert db.execute('SELECT COUNT(*) FROM places').fetchone()[0]==cy['places']
               assert db.execute("SELECT COUNT(*) FROM places WHERE source='cyprus-official'").fetchone()[0]>100
-              # Both verified MAS branches must exist either as distinct OSM
-              # supermarkets or as curated offline points.
+              # Do not publish misleading estimated locations as real map pins.
               from sys import path as python_path
               python_path.insert(0,'poi_tools')
-              from enrich_cyprus_mas import BRANCHES, is_mas_identity, meters
-              all_stores=list(db.execute(
-                  "SELECT lat,lon,name,brand,operator FROM places "
-                  "WHERE category IN ('supermarket','grocery','convenience')"))
-              for branch, title, lat, lon, address in BRANCHES:
-                  assert any(is_mas_identity(row[2],row[3],row[4]) and
-                      meters(lat,lon,row[0],row[1])<=75 for row in all_stores),branch
+              from verify_public_packs import verify_cyprus_mas
+              assert verify_cyprus_mas(db)>=1
               assert not db.execute("SELECT 1 FROM sqlite_master WHERE name='geo'").fetchone()
           print('PASS: Official Cyprus pharmacy names in Android portable pack')
           PY
