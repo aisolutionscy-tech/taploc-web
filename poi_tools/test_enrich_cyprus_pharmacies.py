@@ -34,6 +34,27 @@ class RegistryTests(unittest.TestCase):
             self.assertEqual(c.execute("SELECT name FROM places WHERE id='node/1'")
                              .fetchone()[0],"Φαρμακείο Ελένη Δοκιμή")
             self.assertEqual(c.execute("SELECT COUNT(*) FROM places").fetchone()[0],2)
+    def test_official_name_overrides_generic_pharmacy_osm_label(self):
+        with sqlite3.connect(self.db) as c:
+            c.execute("UPDATE places SET name='Pharmacy' WHERE id='node/1'")
+        stats=enrich(self.db,[self.row("911","Ελένη Δοκιμή",34.912,33.625,
+                             phone="+35724678900")])
+        self.assertEqual(stats["matched_existing"],1)
+        with sqlite3.connect(self.db) as c:
+            self.assertEqual(c.execute(
+                "SELECT name FROM places WHERE id='node/1'").fetchone()[0],
+                "Φαρμακείο Ελένη Δοκιμή")
+
+    def test_real_osm_name_remains_when_official_phone_matches(self):
+        with sqlite3.connect(self.db) as c:
+            c.execute("UPDATE places SET name='Actual Pharmacy' WHERE id='node/1'")
+        enrich(self.db,[self.row("912","Ελένη Δοκιμή",34.912,33.625,
+                             phone="+35724678900")])
+        with sqlite3.connect(self.db) as c:
+            self.assertEqual(c.execute(
+                "SELECT name FROM places WHERE id='node/1'").fetchone()[0],
+                "Actual Pharmacy")
+
     def test_new_approximate_pharmacy_keeps_warning(self):
         stats=enrich(self.db,[self.row("901","Άννα Δοκιμή",34.922,33.635,"approximate")])
         self.assertEqual(stats["added_approximate"],1)
