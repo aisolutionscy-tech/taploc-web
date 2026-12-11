@@ -6,6 +6,8 @@ on:
     paths:
       - ".github/workflows/enrich-cyprus-pharmacies.yml"
       - "poi_tools/enrich_cyprus_mas.py"
+      - "poi_tools/enrich_cyprus_pharmacies.py"
+      - "poi_tools/test_enrich_cyprus_pharmacies.py"
   workflow_dispatch:
 permissions:
   contents: write
