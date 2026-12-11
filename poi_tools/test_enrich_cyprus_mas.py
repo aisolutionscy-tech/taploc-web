@@ -3,6 +3,7 @@
 import sqlite3
 import unittest
 from enrich_cyprus_mas import BRANCHES, enrich
+from verify_public_packs import verify_cyprus_mas
 
 
 def db():
@@ -29,6 +30,15 @@ class CyprusMasTests(unittest.TestCase):
                 x[0] for x in c.execute("SELECT id FROM places")
             }, {"cyshop/mas-tremetousiotis-mystra",
                 "cyshop/mas-tremetousiotis-vergina"})
+
+    def test_public_pack_requires_both_mas_branches(self):
+        with db() as c:
+            enrich(c)
+            self.assertEqual(verify_cyprus_mas(c), 2)
+            c.execute("DELETE FROM places WHERE id=?",
+                      ("cyshop/mas-tremetousiotis-vergina",))
+            with self.assertRaisesRegex(ValueError, "vergina"):
+                verify_cyprus_mas(c)
 
     def test_existing_osm_mas_is_not_duplicated(self):
         with db() as c:
