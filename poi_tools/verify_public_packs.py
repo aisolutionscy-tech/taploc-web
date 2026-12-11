@@ -2,6 +2,7 @@
 """Verify every publicly downloadable offline country pack as an anonymous client."""
 import gzip,hashlib,json,sqlite3,tempfile,urllib.request
 from quality_report import analyze
+from enrich_cyprus_mas import BRANCHES, is_mas_identity, meters
 from pathlib import Path
 
 BASE="https://aisolutionscy-tech.github.io/taploc-web/"
@@ -43,6 +44,30 @@ def require_matching_catalog(expected, public):
         for field in ("sha256", "places", "compressed_bytes"):
             if local[region].get(field) != live[region].get(field):
                 raise ValueError(f"Published {region} {field} differs from repository")
+
+
+def verify_cyprus_mas(db):
+    """Fail if either verified MAS branch is absent from the actual mobile pack."""
+    branches = list(db.execute(
+        "SELECT id,lat,lon,name,brand,operator FROM places "
+        "WHERE category IN ('supermarket','grocery','convenience') "
+        "AND lat BETWEEN 34.8 AND 35.1 AND lon BETWEEN 33.4 AND 33.8"
+    ))
+    matched_ids = set()
+    for branch, title, lat, lon, address in BRANCHES:
+        matches = [
+            record for record in branches
+            if is_mas_identity(record[3], record[4], record[5])
+            and meters(lat, lon, record[1], record[2]) <= 75
+        ]
+        if not matches:
+            raise ValueError(f"Cyprus: verified MAS {branch} branch missing from public pack")
+        # A single misplaced database point must not satisfy two branches.
+        found = next((record for record in matches if record[0] not in matched_ids), None)
+        if found is None:
+            raise ValueError(f"Cyprus: duplicate MAS branch identity for {branch}")
+        matched_ids.add(found[0])
+    return len(matched_ids)
 
 
 def verify_all():
@@ -106,6 +131,8 @@ def verify_all():
                     if unknown:
                         raise ValueError("Cyprus imported pharmacy without position quality")
                     print("Verified named official Cyprus pharmacy entries:",official)
+                    print("Verified distinct Cyprus MAS branches:",
+                          verify_cyprus_mas(db))
                 if country.get("schema") in ("mobile-portable-v1", "mobile-portable-v2"):
                     tables=[row[0] or "" for row in db.execute("SELECT sql FROM sqlite_master")]
                     if any("VIRTUAL TABLE" in sql.upper() for sql in tables):
