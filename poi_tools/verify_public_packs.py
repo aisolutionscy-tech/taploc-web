@@ -2,7 +2,7 @@
 """Verify every publicly downloadable offline country pack as an anonymous client."""
 import gzip,hashlib,json,sqlite3,tempfile,urllib.request
 from quality_report import analyze
-from enrich_cyprus_mas import BRANCHES, is_mas_identity, meters
+from enrich_cyprus_mas import is_mas_identity
 from pathlib import Path
 
 BASE="https://aisolutionscy-tech.github.io/taploc-web/"
@@ -47,28 +47,26 @@ def require_matching_catalog(expected, public):
 
 
 def verify_cyprus_mas(db):
-    """Fail if either verified MAS branch is absent from the actual mobile pack."""
-    branches = list(db.execute(
-        "SELECT id,lat,lon,name,brand,operator FROM places "
-        "WHERE category IN ('supermarket','grocery','convenience') "
-        "AND lat BETWEEN 34.8 AND 35.1 AND lon BETWEEN 33.4 AND 33.8"
-    ))
-    matched_ids = set()
-    for branch, title, lat, lon, address in BRANCHES:
-        matches = [
-            record for record in branches
-            if is_mas_identity(record[3], record[4], record[5])
-            and meters(lat, lon, record[1], record[2]) <= 75
-        ]
-        if not matches:
-            raise ValueError(f"Cyprus: verified MAS {branch} branch missing from public pack")
-        # A single misplaced database point must not satisfy two branches.
-        found = next((record for record in matches if record[0] not in matched_ids), None)
-        if found is None:
-            raise ValueError(f"Cyprus: duplicate MAS branch identity for {branch}")
-        matched_ids.add(found[0])
-    return len(matched_ids)
-
+    """Reject fabricated navigable positions, preserve real OSM MAS records."""
+    bad = db.execute(
+        "SELECT COUNT(*) FROM places WHERE "
+        "id LIKE 'cyshop/mas-tremetousiotis-%' "
+        "AND source='verified-mas-branch'"
+    ).fetchone()[0]
+    if bad:
+        raise ValueError(f"Cyprus: {bad} unverified MAS map pin(s) still published")
+    stores = db.execute(
+        "SELECT id,name,brand,operator FROM places "
+        "WHERE category IN ('supermarket','grocery','convenience')"
+    )
+    mapped = [
+        row for row in stores
+        if row[0].startswith(("node/","way/","relation/")) and
+        is_mas_identity(row[1],row[2],row[3])
+    ]
+    if not mapped:
+        raise ValueError("Cyprus: no independently mapped MAS supermarket")
+    return len(mapped)
 
 def verify_all():
     with tempfile.TemporaryDirectory() as working:
@@ -131,7 +129,7 @@ def verify_all():
                     if unknown:
                         raise ValueError("Cyprus imported pharmacy without position quality")
                     print("Verified named official Cyprus pharmacy entries:",official)
-                    print("Verified distinct Cyprus MAS branches:",
+                    print("Verified mapped Cyprus MAS locations (no guessed pins):",
                           verify_cyprus_mas(db))
                 if country.get("schema") in ("mobile-portable-v1", "mobile-portable-v2"):
                     tables=[row[0] or "" for row in db.execute("SELECT sql FROM sqlite_master")]
