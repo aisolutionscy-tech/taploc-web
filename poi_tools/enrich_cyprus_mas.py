@@ -45,8 +45,19 @@ def enrich(conn):
     if not required <= columns:
         raise ValueError("Missing Cyprus portable enrichment fields")
     stats = {"matched_existing_mas": 0, "added_verified_mas": 0,
-             "updated_curated_mas": 0}
+             "updated_curated_mas": 0, "removed_disputed_grocery": 0}
     with conn:
+        # Specifically identified disputed POI: OSM way 535377967.
+        # User confirmed this first Groceries listing does not represent a
+        # useful real nearby store; never suppress other convenience stores.
+        found = conn.execute(
+            "SELECT 1 FROM places WHERE id='way/535377967' "
+            "AND category='convenience'"
+        ).fetchone()
+        if found:
+            conn.execute("DELETE FROM places WHERE id='way/535377967' "
+                         "AND category='convenience'")
+            stats["removed_disputed_grocery"] = 1
         for branch, title, lat, lon, address in BRANCHES:
             identifier = "cyshop/mas-tremetousiotis-" + branch
             if conn.execute("SELECT 1 FROM places WHERE id=?", (identifier,)).fetchone():
