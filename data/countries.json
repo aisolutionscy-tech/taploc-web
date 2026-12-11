@@ -71,15 +71,15 @@
       "id": "austria",
       "name": "Austria",
       "path": "data/packs/austria.sqlite.gz",
-      "sha256": "616af99a5039475265c70dc96e8cbe152ba89022ef0a4deb1dfe113b8ad028ad",
-      "archive_sha256": "af9c9b1cb5314ac3fe1210a45d331a81fcea401c5449dce2fa4c00fb001daab1",
+      "sha256": "b360fe95bccd03523795cfb0763e943c3842d92cd43ab07b2f647622e6617655",
+      "archive_sha256": "4a6addf4c4cae17b6852867bee9f10464af04d731d80eb082ae46a897bd8db9f",
       "schema": "mobile-portable-v2",
-      "places": 150286,
-      "compressed_bytes": 12290891,
+      "places": 156714,
+      "compressed_bytes": 12989108,
       "license": "ODbL 1.0",
-      "source": "OpenStreetMap via Geofabrik",
+      "source": "OpenStreetMap via BBBike",
       "additional_source": null,
-      "verified_at": "2026-12-10T20:13:18.141864+00:00"
+      "verified_at": "2026-12-11T23:01:17.398764+00:00"
     },
     {
       "id": "bangladesh",
@@ -957,5 +957,5 @@
       "verified_at": "2026-12-10T19:49:03.003481+00:00"
     }
   ],
-  "updated_at": "2026-12-11T22:54:49.768900+00:00"
+  "updated_at": "2026-12-11T23:01:17.398823+00:00"
 }
