@@ -1,0 +1,40 @@
+name: Diagnose two missing pharmacies on live TapLoc map
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/diagnose-nearby-pharmacies.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import sqlite3,gzip,tempfile,os,csv,urllib.request,unicodedata,re,io,json
+          def norm(s):
+              s=unicodedata.normalize("NFD",(s or "").casefold())
+              return ''.join(ch for ch in s if unicodedata.category(ch)!='Mn' and ch.isalnum())
+          target_groups=(('αντρη','καλαϊτζη'),('ηλιανα','πυριλλου'))
+          keys=[[norm(v) for v in group] for group in target_groups]
+          with tempfile.NamedTemporaryFile(suffix='.sqlite',delete=False) as t:
+              path=t.name
+              with gzip.open('data/packs/cyprus.sqlite.gz','rb') as z:
+                  for chunk in iter(lambda:z.read(1048576),b''):t.write(chunk)
+          try:
+              with sqlite3.connect(path) as db:
+                  rows=db.execute("SELECT id,name,brand,operator,address,phone,lat,lon,source,location_quality FROM places WHERE category='pharmacy'").fetchall()
+              for key in keys:
+                  matches=[r for r in rows if any(all(k in norm(v) for k in key) for v in r[1:4])]
+                  print('LIVE_PACK_MATCH',key,json.dumps(matches,ensure_ascii=False))
+              req=urllib.request.Request('https://onduty.cy/data/pharmacies.csv',headers={'User-Agent':'TapLoc-Pharmacy-Diagnostics/1.0'})
+              with urllib.request.urlopen(req,timeout=60) as resp:
+                  official=list(csv.DictReader(io.StringIO(resp.read().decode('utf-8-sig'))))
+              for key in keys:
+                  matches=[r for r in official if all(k in norm(' '.join(str(v) for v in r.values())) for k in key)]
+                  print('OFFICIAL_REGISTRY_MATCH',key,json.dumps(matches,ensure_ascii=False))
+              print('TOTAL_PACK_PHARMACIES',len(rows))
+          finally:os.unlink(path)
+          PY
