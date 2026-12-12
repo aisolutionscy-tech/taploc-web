@@ -92,7 +92,8 @@ def scan_pbf(path,desired):
                     if not (tags.get("building") or tags.get("addr:unit")
                             or tags.get("addr:place")):
                         return
-                    vertices=[(n.lat,n.lon) for n in obj.nodes if n.location.valid()]
+                    vertices=[(n.location.lat,n.location.lon)
+                              for n in obj.nodes if n.location.valid()]
                     if len(vertices)<3 or len(vertices)!=len(obj.nodes):return
                     lat=sum(p[0] for p in vertices)/len(vertices)
                     lon=sum(p[1] for p in vertices)/len(vertices)
