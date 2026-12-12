@@ -132,15 +132,33 @@ def verify_all():
                     print("Verified named official Cyprus pharmacy entries:",official)
                     print("Verified distinct Cyprus MAS branches:",
                           verify_cyprus_mas(db))
-                if country.get("schema") in ("mobile-portable-v1", "mobile-portable-v2"):
+                if country.get("schema") in ("mobile-portable-v1", "mobile-portable-v2", "mobile-portable-v3"):
                     tables=[row[0] or "" for row in db.execute("SELECT sql FROM sqlite_master")]
                     if any("VIRTUAL TABLE" in sql.upper() for sql in tables):
                         raise ValueError(identifier+": portable DB contains virtual tables")
                     indexes={row[1] for row in db.execute("PRAGMA index_list(places)")}
-                    if country.get("schema")=="mobile-portable-v2":
+                    if country.get("schema") in ("mobile-portable-v2", "mobile-portable-v3"):
                         cols={c[1] for c in db.execute("PRAGMA table_info(places)")}
                         if not {"brand","operator","network","address"}.issubset(cols):
                             raise ValueError(identifier+": missing enriched columns")
+                    if identifier=="cyprus" and country.get("schema")=="mobile-portable-v3":
+                        has_registry=db.execute("""SELECT 1 FROM sqlite_master
+                            WHERE type='table' AND name='pharmacy_registry'""").fetchone()
+                        if not has_registry:
+                            raise ValueError("Cyprus: full licensed pharmacy registry table missing")
+                        registered=db.execute("SELECT COUNT(*) FROM pharmacy_registry").fetchone()[0]
+                        addressed=db.execute("""SELECT COUNT(*) FROM pharmacy_registry WHERE
+                            address IS NOT NULL AND trim(address)!=''""").fetchone()[0]
+                        missing_gps=db.execute("""SELECT COUNT(*) FROM pharmacy_registry WHERE
+                            location_quality='unlocated' AND lat IS NULL AND lon IS NULL""").fetchone()[0]
+                        if registered<650 or addressed<600:
+                            raise ValueError("Cyprus: licensed pharmacy directory incomplete")
+                        if db.execute("""SELECT COUNT(*) FROM pharmacy_registry WHERE
+                            location_quality='unlocated' AND
+                            (lat IS NOT NULL OR lon IS NOT NULL)""").fetchone()[0]:
+                            raise ValueError("Cyprus: invented coordinates in directory")
+                        print("Verified official Cyprus directory:",registered,
+                            "with addresses:",addressed,"without GPS:",missing_gps)
                     if "idx_category_coords" not in indexes:
                         raise ValueError(identifier+": missing mobile search index")
                 else:
