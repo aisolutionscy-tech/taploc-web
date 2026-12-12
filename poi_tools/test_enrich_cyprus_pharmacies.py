@@ -55,6 +55,35 @@ class RegistryTests(unittest.TestCase):
                 "SELECT name FROM places WHERE id='node/1'").fetchone()[0],
                 "Actual Pharmacy")
 
+    def test_matching_name_and_phone_merge_despite_wrong_official_coordinates(self):
+        with sqlite3.connect(self.db) as c:
+            c.execute("UPDATE places SET name='Anna Test',phone='24123456' WHERE id='node/1'")
+        # A stale shared registry pin must not create another copy of this pharmacy.
+        stats=enrich(self.db,[self.row("920","Anna Test",35.5,34.1,
+                             quality="approximate",phone="+35724123456")])
+        self.assertEqual(stats["matched_existing"],1)
+        with sqlite3.connect(self.db) as c:
+            self.assertEqual(c.execute(
+                "SELECT COUNT(*) FROM places WHERE category='pharmacy'"
+            ).fetchone()[0],2)
+            self.assertEqual(c.execute(
+                "SELECT location_quality FROM places WHERE id='node/1'"
+            ).fetchone()[0],"mapped")
+            self.assertEqual(c.execute(
+                "SELECT location_quality FROM pharmacy_registry WHERE registration='920'"
+            ).fetchone()[0],"approximate")
+
+    def test_same_phone_wrong_name_and_distant_location_cannot_merge(self):
+        with sqlite3.connect(self.db) as c:
+            c.execute("UPDATE places SET name='Maria Other',phone='24123456' WHERE id='node/1'")
+        stats=enrich(self.db,[self.row("921","Anna Test",35.5,34.1,
+                             quality="approximate",phone="+35724123456")])
+        self.assertEqual(stats["added_approximate"],1)
+        with sqlite3.connect(self.db) as c:
+            self.assertEqual(c.execute(
+                "SELECT COUNT(*) FROM places WHERE id='cypharm/921'"
+            ).fetchone()[0],1)
+
     def test_new_approximate_pharmacy_keeps_warning(self):
         stats=enrich(self.db,[self.row("901","Άννα Δοκιμή",34.922,33.635,"approximate")])
         self.assertEqual(stats["added_approximate"],1)
