@@ -144,6 +144,30 @@ class RegistryTests(unittest.TestCase):
             self.assertAlmostEqual(indexed[1],registered[1],places=4)
             self.assertAlmostEqual(indexed[2],registered[2],places=4)
 
+    def test_registered_pharmacy_without_coordinates_is_preserved_in_directory(self):
+        rows=[self.row("918","Χωρίς GPS","","",quality="unknown",phone="+35724000001")]
+        stats=enrich(self.db,rows)
+        self.assertEqual(stats["registry_total"],1)
+        self.assertEqual(stats["registry_unlocated"],1)
+        self.assertEqual(stats["registry_with_address"],1)
+        with sqlite3.connect(self.db) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM places").fetchone()[0],2)
+            result=db.execute("""SELECT registration,name,address,phone,lat,lon,location_quality
+                                 FROM pharmacy_registry WHERE registration='918'""").fetchone()
+            self.assertEqual(result,("918","Φαρμακείο Χωρίς GPS","Test Road 1",
+                "+35724000001",None,None,"unlocated"))
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM geo").fetchone()[0],2)
+
+    def test_reimport_updates_directory_and_does_not_duplicate_registration(self):
+        enrich(self.db,[self.row("918","Παλαιό","","",quality="unknown")])
+        stats=enrich(self.db,[self.row("918","Νέο",34.922,33.635,quality="exact")])
+        self.assertEqual(stats["registry_total"],1)
+        with sqlite3.connect(self.db) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM pharmacy_registry").fetchone()[0],1)
+            rec=db.execute("""SELECT name,lat,lon,location_quality FROM pharmacy_registry
+                              WHERE registration='918'""").fetchone()
+            self.assertEqual(rec,("Φαρμακείο Νέο",34.922,33.635,"exact"))
+
     def test_invalid_coords_never_published(self):
         stats=enrich(self.db,[self.row("903","Αλλο",55.0,33.0)])
         self.assertEqual(stats["invalid_coordinates"],1)
