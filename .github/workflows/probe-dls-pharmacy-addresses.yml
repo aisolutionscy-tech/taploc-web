@@ -1,0 +1,41 @@
+name: Investigate official cadastral address links for pharmacy geocoding
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/probe-dls-pharmacy-addresses.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import json,urllib.parse,urllib.request
+          root="https://eservices.dls.moi.gov.cy/inspire/rest/services/INSPIRE/AD_Addresses/MapServer"
+          def query(layer,where,count=8,fields="*"):
+              q=urllib.parse.urlencode(dict(where=where,outFields=fields,
+                  returnGeometry="true" if layer==0 else "false",
+                  resultRecordCount=count,outSR=4326,f="json"))
+              req=urllib.request.Request(f"{root}/{layer}/query?{q}",
+                  headers={"User-Agent":"TapLoc-DLS-Address-Research/1.0"})
+              with urllib.request.urlopen(req,timeout=35) as response:
+                  data=json.load(response)
+              print("QUERY",layer,where,"ERROR",data.get("error"),
+                  "ROWS",data.get("features",[])[:5])
+              return data.get("features",[])
+          try:
+              rows=query(3,"designator IS NOT NULL",5)
+              names=query(4,"UPPER(name) LIKE '%PENTADAKTYLOU%'",5)
+              for row in names[:3]:
+                  rid=row.get("attributes",{}).get("RID")
+                  if rid is not None:
+                      query(3,f"RID={rid}",5)
+                      query(0,f"RID={rid}",5)
+              query(4,"UPPER(name) LIKE '%POLITEION%'",5)
+          except Exception as e:
+              print("PROBE_FAILED",type(e).__name__,str(e))
+          PY
