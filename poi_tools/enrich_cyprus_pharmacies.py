@@ -155,9 +155,9 @@ def enrich(db_path,rows):
             if "cypharm/"+reg in already_official:
                 con.execute("""
                     UPDATE places SET name=?,lat=?,lon=?,phone=?,address=?,
-                      source='cyprus-official',location_quality=?
+                      source=?,location_quality=?
                     WHERE id=?
-                """,(label,lat,lon,phone,address,quality,"cypharm/"+reg))
+                """,(label,lat,lon,phone,address,position_source,quality,"cypharm/"+reg))
                 stats["updated_official"]+=1
                 continue
             # Only attach official identity to OSM record with identical public
