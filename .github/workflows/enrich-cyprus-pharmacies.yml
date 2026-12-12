@@ -108,15 +108,22 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p raw results
-          curl --fail --location --retry 4 --connect-timeout 30 \
-            --max-time 480 -o raw/cyprus.osm.pbf \
-            https://download.geofabrik.de/europe/cyprus-latest.osm.pbf
-          python -m pip install --quiet osmium
-          python poi_tools/geocode_pharmacy_addresses.py \
-            --db built/cyprus.sqlite --pbf raw/cyprus.osm.pbf \
-            --out results/pharmacy-address-matches.json
-          python poi_tools/apply_pharmacy_address_matches.py \
-            --db built/cyprus.sqlite --report results/pharmacy-address-matches.json
+          # The live OSM extract is optional enrichment, not a dependency
+          # for publishing a registry refresh. Existing verified address
+          # points are preserved by enrich_cyprus_pharmacies.py.
+          if curl --fail --location --retry 2 --connect-timeout 20 \
+              --max-time 240 -o raw/cyprus.osm.pbf \
+              https://download.geofabrik.de/europe/cyprus-latest.osm.pbf; then
+            python -m pip install --quiet osmium
+            python poi_tools/geocode_pharmacy_addresses.py \
+              --db built/cyprus.sqlite --pbf raw/cyprus.osm.pbf \
+              --out results/pharmacy-address-matches.json
+            python poi_tools/apply_pharmacy_address_matches.py \
+              --db built/cyprus.sqlite --report results/pharmacy-address-matches.json
+          else
+            rm -f raw/cyprus.osm.pbf
+            echo "::warning::Geofabrik unavailable; retaining previous verified address points."
+          fi
           # Explicitly verified public navigation points for user-reported
           # pharmacies. The script validates official registration, name,
           # street number and phone; the output stays approximate, not exact.
