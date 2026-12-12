@@ -22,6 +22,8 @@ on:
       - "poi_tools/test_source_provenance.py"
       - "poi_tools/enrich_cyprus_pharmacies.py"
       - "poi_tools/test_enrich_cyprus_pharmacies.py"
+      - "poi_tools/recover_osm_names.py"
+      - "poi_tools/test_recover_osm_names.py"
       - "poi_tools/enrich_cyprus_mas.py"
       - "poi_tools/test_enrich_cyprus_mas.py"
       - "poi_tools/test_health_services_mapping.py"
