@@ -89,13 +89,15 @@ def enrich(db_path,rows):
             try:
                 lat=float(row["lat"]);lon=float(row["lng"])
                 coords_valid=(34.0<=lat<=36.0 and 31.0<=lon<=35.0)
+                if not coords_valid:
+                    stats["invalid_coordinates"]+=1
             except (ValueError,TypeError):
                 lat=lon=None
                 coords_valid=False
+                stats["missing_coordinates"]+=1
             quality=(row.get("location") or "").strip().lower()
             if not coords_valid:
                 quality="unlocated"
-                stats["missing_coordinates"]+=1
                 lat=lon=None
             elif quality not in ("exact","approximate"):
                 quality="unlocated"
