@@ -1,0 +1,33 @@
+name: Probe Cyprus official address service joinability
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/probe-dls-addresses.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import json,urllib.parse,urllib.request
+          root="https://eservices.dls.moi.gov.cy/inspire/rest/services/INSPIRE/AD_Addresses/MapServer"
+          for layer in (0,2,3,4):
+              args=urllib.parse.urlencode({"where":"1=1","outFields":"*",
+                  "returnGeometry":"true" if layer==0 else "false",
+                  "resultRecordCount":2,"outSR":4326,"f":"json"})
+              url=f"{root}/{layer}/query?{args}"
+              try:
+                  req=urllib.request.Request(url,headers={"User-Agent":"TapLoc-official-address-validation/1.0"})
+                  with urllib.request.urlopen(req,timeout=25) as response:
+                      data=json.load(response)
+                  print("LAYER",layer,"ERROR",data.get("error"),
+                      "FIELDS",[(f["name"]) for f in data.get("fields",[])],
+                      "SAMPLES",data.get("features",[])[:2])
+              except Exception as e:
+                  print("LAYER",layer,"FAIL",type(e).__name__,str(e))
+          PY
