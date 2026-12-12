@@ -85,11 +85,20 @@ def scan_pbf(path,desired):
             try:
                 if kind=="node":
                     lat,lon=obj.location.lat,obj.location.lon
+                elif kind=="way":
+                    # Building or address-tagged closed way: use its coordinate
+                    # centroid as an address-building approximation, never an
+                    # entrance. Way node coordinates come from the PBF index.
+                    if not (tags.get("building") or tags.get("addr:unit")
+                            or tags.get("addr:place")):
+                        return
+                    vertices=[(n.lat,n.lon) for n in obj.nodes if n.location.valid()]
+                    if len(vertices)<3 or len(vertices)!=len(obj.nodes):return
+                    lat=sum(p[0] for p in vertices)/len(vertices)
+                    lon=sum(p[1] for p in vertices)/len(vertices)
                 else:
-                    # Way/relation without node locations is not a trusted
-                    # entrance or address point; skip it for conservative pass.
                     return
-            except (ValueError,RuntimeError):return
+            except (ValueError,RuntimeError,AttributeError):return
             if not coordinates_valid(lat,lon):return
             local=(tags.get("addr:city") or tags.get("addr:town") or
                    tags.get("addr:village") or tags.get("addr:suburb") or
@@ -97,9 +106,9 @@ def scan_pbf(path,desired):
             points.append(dict(id=kind+"/"+str(obj.id),street=street,
                 number=number,locality=local,lat=lat,lon=lon))
         def node(self,obj):self.collect("node",obj)
-        def way(self,obj):pass
+        def way(self,obj):self.collect("way",obj)
         def relation(self,obj):pass
-    Handler().apply_file(str(path),locations=False)
+    Handler().apply_file(str(path),locations=True)
     return points
 
 def run(dbpath,pbf,outpath):
