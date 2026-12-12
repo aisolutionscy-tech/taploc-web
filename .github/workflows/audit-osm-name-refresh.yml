@@ -1,0 +1,71 @@
+name: Audit fresh OSM names for existing Cyprus POIs
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'poi_tools/refresh_osm_names.py'
+      - 'poi_tools/test_refresh_osm_names.py'
+      - '.github/workflows/audit-osm-name-refresh.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --disable-pip-version-check osmium
+      - run: python -m unittest discover -s poi_tools -p 'test_refresh_osm_names.py' -v
+      - name: Download official Geofabrik OSM extract and validate public pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p raw built reports
+          curl --fail --location --retry 4 --retry-delay 4 --connect-timeout 30 \
+            --max-time 600 --max-filesize 150000000 \
+            --output raw/cyprus.osm.pbf \
+            https://download.geofabrik.de/europe/cyprus-latest.osm.pbf
+          python - <<'PY'
+          import gzip,hashlib,json,sqlite3
+          from pathlib import Path
+          catalog=json.loads(Path('data/countries.json').read_text())
+          entry=next(x for x in catalog['countries'] if x['id']=='cyprus')
+          blob=Path('data/packs/cyprus.sqlite.gz').read_bytes()
+          assert hashlib.sha256(blob).hexdigest()==entry['archive_sha256']
+          plain=gzip.decompress(blob)
+          assert hashlib.sha256(plain).hexdigest()==entry['sha256']
+          Path('built/cyprus.sqlite').write_bytes(plain)
+          with sqlite3.connect('built/cyprus.sqlite') as db:
+              assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+              assert db.execute('SELECT COUNT(*) FROM places').fetchone()[0]==entry['places']
+          PY
+      - name: Recover only true current names for identical OSM objects
+        run: |
+          python poi_tools/refresh_osm_names.py \
+            --db built/cyprus.sqlite --pbf raw/cyprus.osm.pbf \
+            --out built/cyprus-refreshed.sqlite \
+            --report reports/name-refresh.json
+      - name: Audit zero data loss
+        run: |
+          python - <<'PY'
+          import json,sqlite3
+          from pathlib import Path
+          report=json.loads(Path('reports/name-refresh.json').read_text())
+          assert report['before']==report['after']
+          assert report['verified_new_names']>=0
+          with sqlite3.connect('built/cyprus-refreshed.sqlite') as db:
+              assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          print('VERIFIED:',json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cyprus-fresh-osm-name-candidate
+          path: |
+            reports/name-refresh.json
+            built/cyprus-refreshed.sqlite
+          retention-days: 7
+          if-no-files-found: error
