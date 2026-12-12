@@ -76,6 +76,16 @@ jobs:
               places=db.execute('SELECT COUNT(*) FROM places').fetchone()[0]
               official=db.execute("SELECT COUNT(*) FROM places WHERE source='cyprus-official'").fetchone()[0]
               assert official>100 and places>13000
+              registered=db.execute('SELECT COUNT(*) FROM pharmacy_registry').fetchone()[0]
+              with_address=db.execute("""SELECT COUNT(*) FROM pharmacy_registry
+                  WHERE address IS NOT NULL AND trim(address)!=''""").fetchone()[0]
+              without_gps=db.execute("""SELECT COUNT(*) FROM pharmacy_registry
+                  WHERE location_quality='unlocated' AND lat IS NULL AND lon IS NULL""").fetchone()[0]
+              assert registered>=650 and with_address>=600
+              assert db.execute("""SELECT COUNT(*) FROM pharmacy_registry WHERE
+                  location_quality='unlocated' AND (lat IS NOT NULL OR lon IS NOT NULL)""").fetchone()[0]==0
+              print('OFFICIAL REGISTRY:',registered,'with addresses:',with_address,
+                    'without reliable coordinates:',without_gps)
               counts=dict(db.execute('SELECT category,COUNT(*) FROM places GROUP BY category'))
           meta={'region':'cyprus','places':places,'categories':counts,
                 'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),
@@ -101,6 +111,7 @@ jobs:
               assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
               assert db.execute('SELECT COUNT(*) FROM places').fetchone()[0]==cy['places']
               assert db.execute("SELECT COUNT(*) FROM places WHERE source='cyprus-official'").fetchone()[0]>100
+              assert db.execute('SELECT COUNT(*) FROM pharmacy_registry').fetchone()[0]>=650
               # Preserve both user-confirmed MAS branches and reject disputed OSM convenience way.
               from sys import path as python_path
               python_path.insert(0,'poi_tools')
