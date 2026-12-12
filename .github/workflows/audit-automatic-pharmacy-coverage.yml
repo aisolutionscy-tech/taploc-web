@@ -1,0 +1,70 @@
+name: Audit TapLoc automatic Larnaca Aradippou pharmacy coverage
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/audit-automatic-pharmacy-coverage.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import gzip,sqlite3,tempfile,os,math,unicodedata,re,collections
+          def norm(s):
+              v=unicodedata.normalize("NFD",(s or "").casefold())
+              return re.sub(r"\\s+"," ","".join(x for x in v if unicodedata.category(x)!="Mn")).strip()
+          def locality(address):
+              return norm(address.rsplit(",",1)[-1]) if address and "," in address else None
+          def dist(a,b,c,d):
+              x=math.radians(c-a);y=math.radians(d-b)
+              h=math.sin(x/2)**2+math.cos(math.radians(a))*math.cos(math.radians(c))*math.sin(y/2)**2
+              return 12742.0176*math.asin(min(1,math.sqrt(max(0,h))))
+          with tempfile.NamedTemporaryFile(suffix='.sqlite',delete=False) as t:
+              path=t.name
+              with gzip.open('data/packs/cyprus.sqlite.gz','rb') as f:
+                  for chunk in iter(lambda:f.read(1048576),b''):t.write(chunk)
+          try:
+              with sqlite3.connect(path) as db:
+                  registry=db.execute("""SELECT registration,name,address,lat,lon,location_quality
+                      FROM pharmacy_registry""").fetchall()
+              assert len(registry)==704
+              for userLat,userLon,case in [
+                  (34.931,33.609,"between Larnaca and Aradippou"),
+                  (34.925,33.622,"Larnaca test reference"),
+                  (34.948,33.594,"Aradippou test reference")]:
+                  anchors={}
+                  for reg,name,address,lat,lon,q in registry:
+                      key=locality(address)
+                      if not key or q!='exact' or lat is None or lon is None:continue
+                      km=dist(userLat,userLon,lat,lon)
+                      if km<=7:anchors[key]=min(km,anchors.get(key,9999))
+                  candidates=[]
+                  for reg,name,address,lat,lon,q in registry:
+                      if q=='exact':continue
+                      area=locality(address)
+                      if not area:continue
+                      ad=anchors.get(area)
+                      ap=dist(userLat,userLon,lat,lon) if q=='approximate' and lat is not None and lon is not None else float('inf')
+                      if ad is not None:candidates.append((0,ad,area,name,'cypharm/'+reg))
+                      elif ap<=20:candidates.append((1,ap,area,name,'cypharm/'+reg))
+                  candidates.sort()
+                  groups=collections.OrderedDict()
+                  for record in candidates:groups.setdefault(record[2],[]).append(record)
+                  ordered=[]
+                  for i in range(max((len(v) for v in groups.values()),default=0)):
+                      for group in groups.values():
+                          if i<len(group):ordered.append(group[i][-1])
+                  print('CASE',case,'anchors',len(anchors),'automatic area pharmacies',len(ordered))
+                  for target in ('cypharm/758','cypharm/1274'):
+                      place=next(r for r in registry if 'cypharm/'+r[0]==target)
+                      position=(ordered.index(target)+1) if target in ordered else None
+                      print('TARGET',target,place[1],place[2],'AREA_RANK',position)
+                  if case=="between Larnaca and Aradippou":
+                      assert 'cypharm/758' in ordered
+                      assert 'cypharm/1274' in ordered
+          finally:os.unlink(path)
+          PY
