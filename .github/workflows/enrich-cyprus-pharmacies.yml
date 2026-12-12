@@ -8,6 +8,8 @@ on:
       - "poi_tools/enrich_cyprus_mas.py"
       - "poi_tools/enrich_cyprus_pharmacies.py"
       - "poi_tools/test_enrich_cyprus_pharmacies.py"
+      - "poi_tools/recover_osm_names.py"
+      - "poi_tools/test_recover_osm_names.py"
   workflow_dispatch:
 permissions:
   contents: write
@@ -53,6 +55,18 @@ jobs:
           set -euo pipefail
           python poi_tools/enrich_cyprus_pharmacies.py --db built/cyprus.sqlite
           python poi_tools/enrich_cyprus_mas.py --db built/cyprus.sqlite
+          python - <<'PY'
+          import sqlite3,sys
+          sys.path.insert(0,'poi_tools')
+          from recover_osm_names import recover
+          with sqlite3.connect('built/cyprus.sqlite') as db:
+              before=db.execute('SELECT COUNT(*) FROM places').fetchone()[0]
+              with db:
+                  stats=recover(db)
+              assert db.execute('SELECT COUNT(*) FROM places').fetchone()[0]==before
+              assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+              print('Verified duplicate-name recovery:',stats)
+          PY
           python - <<'PY'
           import hashlib,json,sqlite3
           from pathlib import Path
