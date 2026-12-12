@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
+      - uses: actions/checkout@v4
       - name: Inspect public Ministry-derived pharmacy directory
         shell: bash
         run: |
@@ -35,4 +36,32 @@ jobs:
           for key in ('lat','lng','lon','location','approx','phone','name_el','address_el'):
               if key in (reader.fieldnames or []):
                   print('NONEMPTY',key,sum(bool(str(r.get(key) or '').strip()) for r in rows))
+          PY
+      - name: Count real named and unresolved Cyprus POIs in published pack
+        shell: bash
+        run: |
+          python - <<'PY'
+          import gzip,sqlite3,tempfile,os,json
+          from pathlib import Path
+          with tempfile.NamedTemporaryFile(suffix='.sqlite',delete=False) as out:
+              filename=out.name
+              with gzip.open('data/packs/cyprus.sqlite.gz','rb') as source:
+                  for chunk in iter(lambda:source.read(1_048_576),b''):
+                      out.write(chunk)
+          try:
+              with sqlite3.connect(filename) as db:
+                  assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+                  for cat,total,identified in db.execute("""
+                      SELECT category,COUNT(*),SUM(CASE WHEN
+                        COALESCE(NULLIF(TRIM(name),''),NULLIF(TRIM(brand),''),
+                                 NULLIF(TRIM(operator),''),NULLIF(TRIM(network),'')) IS NOT NULL
+                      THEN 1 ELSE 0 END)
+                      FROM places WHERE category IN
+                       ('pharmacy','convenience','supermarket','atm','hospital','fuel')
+                      GROUP BY category ORDER BY category
+                  """):
+                      print('COVERAGE:',cat,'total',total,'identified',identified,
+                            'still_unidentified',total-identified)
+          finally:
+              os.unlink(filename)
           PY
