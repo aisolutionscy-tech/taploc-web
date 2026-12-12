@@ -36,6 +36,33 @@ class PortablePackTests(unittest.TestCase):
             cols={x[1] for x in db.execute("PRAGMA table_info(places)")}
             self.assertTrue({"brand","operator","network","address"}.issubset(cols))
             self.assertIsNone(db.execute("SELECT brand FROM places LIMIT 1").fetchone()[0])
+    def test_preserves_official_registered_pharmacies_without_coordinates(self):
+        with sqlite3.connect(self.source) as db:
+            db.executescript("""
+                CREATE TABLE pharmacy_registry (
+                  registration TEXT PRIMARY KEY, name TEXT NOT NULL, address TEXT,
+                  phone TEXT, lat REAL, lon REAL,
+                  location_quality TEXT NOT NULL, source TEXT NOT NULL);
+                INSERT INTO pharmacy_registry VALUES
+                  ('758','Φαρμακείο Άντρη Καλαϊτζή',
+                   'Λεωφ. Ηνωμένων Πολιτειών 9, Λάρνακα',
+                   '+35724638387',NULL,NULL,'unlocated','cyprus-official');
+                INSERT INTO pharmacy_registry VALUES
+                  ('1274','Φαρμακείο Ηλιάνα Πύριλλου',
+                   'Πενταδακτύλου 57, Αραδίππου',
+                   '+35724530004',NULL,NULL,'unlocated','cyprus-official');
+            """)
+        metadata=convert(self.source,self.output,2)
+        self.assertEqual(metadata["schema"],"mobile-portable-v3")
+        with sqlite3.connect(self.output) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM places").fetchone()[0],2)
+            records=db.execute("""SELECT registration,address,lat,lon
+                FROM pharmacy_registry ORDER BY registration""").fetchall()
+            self.assertEqual(len(records),2)
+            self.assertTrue(all(lat is None and lon is None
+                for _,_,lat,lon in records))
+            self.assertEqual(db.execute("PRAGMA integrity_check").fetchone()[0],"ok")
+
     def test_mismatching_count_never_publishes(self):
         with self.assertRaises(ValueError):convert(self.source,self.output,3)
         self.assertFalse(self.output.exists())
