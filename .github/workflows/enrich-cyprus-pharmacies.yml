@@ -31,6 +31,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Validate official registry identity and location preservation
+        run: python -m unittest discover -s poi_tools -p 'test_enrich_cyprus_pharmacies.py' -v
       - name: Validate existing public pack before enrichment
         shell: bash
         run: |
