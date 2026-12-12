@@ -54,6 +54,13 @@ def enrich(db_path,rows):
         for col in ("brand","operator","network","address","source","location_quality"):
             if col not in cols:con.execute("ALTER TABLE places ADD COLUMN "+col+" TEXT")
         con.execute("CREATE INDEX IF NOT EXISTS idx_pharmacy_coords ON places(category,lat,lon)")
+        # The country directory also stores *every* valid registered pharmacy,
+        # including records with no geocoordinates. This is separate from the
+        # spatial POI table, which must never contain fabricated coordinates.
+        con.execute("""CREATE TABLE IF NOT EXISTS pharmacy_registry (
+            registration TEXT PRIMARY KEY, name TEXT NOT NULL, address TEXT,
+            phone TEXT, lat REAL, lon REAL, location_quality TEXT NOT NULL,
+            source TEXT NOT NULL)""")
         con.execute("BEGIN")
         # Match only genuine OSM objects, never records imported from the
         # official register on an earlier run. Re-imports must be idempotent.
@@ -76,19 +83,35 @@ def enrich(db_path,rows):
                 stats["skipped_bad_identity"]+=1
                 continue
             seen.add(reg)
-            try:
-                lat=float(row["lat"]);lon=float(row["lng"])
-            except (ValueError,TypeError):
-                stats["missing_coordinates"]+=1
-                continue
-            if not (34.0<=lat<=36.0 and 31.0<=lon<=35.0):
-                stats["invalid_coordinates"]+=1;continue
-            quality=(row.get("location") or "").strip().lower()
-            if quality not in ("exact","approximate"):
-                stats["unknown_location_quality"]+=1;continue
             phone=(row.get("phone") or "").strip() or None
             address=(row.get("address_el") or row.get("address_en") or "").strip() or None
             label="Φαρμακείο "+name
+            try:
+                lat=float(row["lat"]);lon=float(row["lng"])
+                coords_valid=(34.0<=lat<=36.0 and 31.0<=lon<=35.0)
+            except (ValueError,TypeError):
+                lat=lon=None
+                coords_valid=False
+            quality=(row.get("location") or "").strip().lower()
+            if not coords_valid:
+                quality="unlocated"
+                stats["missing_coordinates"]+=1
+                lat=lon=None
+            elif quality not in ("exact","approximate"):
+                quality="unlocated"
+                lat=lon=None
+                stats["unknown_location_quality"]+=1
+            con.execute("""INSERT INTO pharmacy_registry
+                (registration,name,address,phone,lat,lon,location_quality,source)
+                VALUES (?,?,?,?,?,?,?,?)
+                ON CONFLICT(registration) DO UPDATE SET
+                    name=excluded.name,address=excluded.address,
+                    phone=excluded.phone,lat=excluded.lat,lon=excluded.lon,
+                    location_quality=excluded.location_quality,source=excluded.source
+            """,(reg,label,address,phone,lat,lon,quality,"cyprus-official"))
+            stats["registry_total"]+=1
+            if quality=="unlocated":
+                continue
             # An updated register may correct names, phones or positions.
             # Refresh the same official ID in place and preserve its source.
             if "cypharm/"+reg in already_official:
@@ -146,6 +169,10 @@ def enrich(db_path,rows):
         con.commit()
         check=con.execute("PRAGMA integrity_check").fetchone()[0]
         if check!="ok":raise ValueError("SQLite integrity check failed after merge")
+        stats["registry_with_address"]=con.execute(
+            "SELECT COUNT(*) FROM pharmacy_registry WHERE address IS NOT NULL AND trim(address)!=''").fetchone()[0]
+        stats["registry_unlocated"]=con.execute(
+            "SELECT COUNT(*) FROM pharmacy_registry WHERE location_quality='unlocated'").fetchone()[0]
         stats["pharmacies_total"]=con.execute(
             "SELECT COUNT(*) FROM places WHERE category='pharmacy'").fetchone()[0]
     finally:
