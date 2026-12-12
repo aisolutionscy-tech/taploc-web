@@ -44,6 +44,36 @@ def convert(source, destination, expected_count=None):
             output.execute("INSERT INTO main.places ("+FIELDS+") SELECT "+projection+" FROM source.places")
             output.execute("CREATE INDEX idx_category_coords ON places(category,lat,lon)")
             output.execute("CREATE INDEX idx_coords ON places(lat,lon)")
+            # Preserve the non-spatial official pharmacy register separately.
+            # An address with no known GPS point is still a valid licensed
+            # pharmacy, but it must never be given artificial coordinates.
+            has_registry=output.execute("""
+                SELECT 1 FROM source.sqlite_master
+                WHERE type='table' AND name='pharmacy_registry'
+            """).fetchone() is not None
+            if has_registry:
+                output.execute("""CREATE TABLE main.pharmacy_registry (
+                    registration TEXT PRIMARY KEY, name TEXT NOT NULL,
+                    address TEXT, phone TEXT, lat REAL, lon REAL,
+                    location_quality TEXT NOT NULL, source TEXT NOT NULL)""")
+                output.execute("""INSERT INTO main.pharmacy_registry
+                    (registration,name,address,phone,lat,lon,location_quality,source)
+                    SELECT registration,name,address,phone,lat,lon,location_quality,source
+                    FROM source.pharmacy_registry""")
+                src_registry=output.execute(
+                    "SELECT COUNT(*) FROM source.pharmacy_registry").fetchone()[0]
+                dst_registry=output.execute(
+                    "SELECT COUNT(*) FROM main.pharmacy_registry").fetchone()[0]
+                if src_registry!=dst_registry:
+                    raise ValueError("Licensed pharmacy directory coverage changed")
+                invalid_registry=output.execute("""
+                    SELECT COUNT(*) FROM main.pharmacy_registry WHERE
+                    TRIM(name)='' OR (location_quality='unlocated'
+                        AND (lat IS NOT NULL OR lon IS NOT NULL))
+                """).fetchone()[0]
+                if invalid_registry:
+                    raise ValueError("Invalid pharmacy location or name in directory")
+                output.execute("CREATE INDEX idx_registry_quality ON pharmacy_registry(location_quality)")
             output.commit()
             n=output.execute("SELECT COUNT(*) FROM places").fetchone()[0]
             if n<=0 or (expected_count is not None and n!=expected_count):
@@ -63,7 +93,8 @@ def convert(source, destination, expected_count=None):
         finally:
             output.close()
         partial.replace(destination)
-        return {"places":n,"sha256":digest(destination),"schema":"mobile-portable-v2"}
+        return {"places":n,"sha256":digest(destination),
+            "schema":"mobile-portable-v3" if has_registry else "mobile-portable-v2"}
     except BaseException:
         partial.unlink(missing_ok=True)
         raise
