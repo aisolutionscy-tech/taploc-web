@@ -1,0 +1,46 @@
+name: Investigate precise OSM address locations of reported pharmacies
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/audit-address-matches.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install --quiet osmium
+      - name: Fetch current Cyprus OSM address evidence
+        run: |
+          curl -fL --retry 3 --connect-timeout 20 --max-time 400 -o cyprus.osm.pbf https://download.geofabrik.de/europe/cyprus-latest.osm.pbf
+      - name: Look for uniquely identified building entrance addresses
+        run: |
+          python - <<'PY'
+          import osmium,unicodedata,re
+          def norm(s):
+              t=unicodedata.normalize('NFD',str(s).lower())
+              t=''.join(c for c in t if unicodedata.category(c)!='Mn')
+              return re.sub(r'[^a-zα-ω0-9]+',' ',t).strip()
+          search={
+              'Kalaitzi':(['ηνωμενων','πολιτειων'],'9'),
+              'Pyrillou':(['πενταδακτυλου'],'57'),
+          }
+          results={k:[] for k in search}
+          class Finder(osmium.SimpleHandler):
+              def inspect(self,kind,obj):
+                  tags={k:v for k,v in obj.tags}
+                  street=norm(tags.get('addr:street') or tags.get('addr:place') or '')
+                  hn=norm(tags.get('addr:housenumber') or '')
+                  for pharmacy,(words,number) in search.items():
+                      if hn==number and all(word in street.split() for word in words):
+                          results[pharmacy].append((kind,str(obj.id),tags.get('addr:street'),hn))
+              def node(self,n):self.inspect('node',n)
+              def way(self,w):self.inspect('way',w)
+              def relation(self,r):self.inspect('relation',r)
+          Finder().apply_file('cyprus.osm.pbf',locations=False)
+          for key,value in results.items():
+              print('TARGET',key,'ADDRESS_MATCHES',len(value),value[:20])
+          PY
