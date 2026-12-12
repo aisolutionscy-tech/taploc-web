@@ -1,0 +1,60 @@
+name: Audit remaining name-only pharmacy duplicates
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/audit-remaining-pharmacy-duplicates.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import sqlite3,gzip,tempfile,os,math,re,unicodedata,collections
+          def norm(s):
+              s=unicodedata.normalize("NFD",(s or "").casefold())
+              s="".join(c for c in s if unicodedata.category(c)!="Mn")
+              for a,b in (("ου","ou"),("αι","ai"),("ει","i"),("οι","i"),("γκ","gk")):s=s.replace(a,b)
+              trans=dict(zip("αβγδεζηθικλμνξοπρσςτυφχψω",
+                 ["a","v","g","d","e","z","i","th","i","k","l","m","n","x","o","p","r","s","s","t","i","f","ch","ps","o"]))
+              s="".join(trans.get(c,c) for c in s)
+              return set(x for x in re.split("[^a-z0-9]+",s) if len(x)>=3 and x not in
+                  {"pharmacy","farmakio","farmakeio","pharmacie","chemist"})
+          def dist(a,b,c,d):
+              h=math.sin(math.radians(c-a)/2)**2+math.cos(math.radians(a))*math.cos(math.radians(c))*math.sin(math.radians(d-b)/2)**2
+              return 12742.0176*math.asin(min(1,math.sqrt(max(0,h))))
+          with tempfile.NamedTemporaryFile(suffix='.sqlite',delete=False) as t:
+              path=t.name
+              with gzip.open('data/packs/cyprus.sqlite.gz','rb') as f:
+                  for chunk in iter(lambda:f.read(1048576),b''):t.write(chunk)
+          try:
+              with sqlite3.connect(path) as db:
+                  osm=db.execute("""SELECT id,name,address,phone,lat,lon FROM places
+                     WHERE category='pharmacy' AND id NOT LIKE 'cypharm/%'""").fetchall()
+                  reg=db.execute("""SELECT registration,name,address,phone,lat,lon,location_quality
+                     FROM pharmacy_registry""").fetchall()
+              matches=[]
+              for o in osm:
+                  O=norm(o[1])
+                  if len(O)<2:continue
+                  eligible=[]
+                  for r in reg:
+                      R=norm(r[1])
+                      if len(R)<2 or not (O <= R or R <= O):continue
+                      km=dist(o[4],o[5],r[4],r[5]) if r[4] is not None and r[5] is not None else float('inf')
+                      if km>4:continue
+                      po="".join(x for x in (o[3] or '') if x.isdigit())[-8:]
+                      pr="".join(x for x in (r[3] or '') if x.isdigit())[-8:]
+                      if po and pr and po!=pr:continue
+                      eligible.append((r[0],r[1],round(km,2),bool(po and pr)))
+                  if len(eligible)==1:
+                      matches.append((o[0],o[1],eligible[0]))
+              print('UNIQUE_NAME_ONLY_POTENTIAL_DUPLICATES',len(matches))
+              for x in matches[:60]:print('POTENTIAL',x)
+              print('ELENI',[(o[0],o[1],o[4],o[5]) for o in osm
+                  if 'lada' in ''.join(sorted(norm(o[1]))) or 'lada' in (o[1] or '').lower()])
+          finally:os.unlink(path)
+          PY
