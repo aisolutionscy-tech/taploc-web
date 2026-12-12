@@ -8,7 +8,7 @@ The pharmacy register contains licensed pharmacists' names, addresses, public
 numbers and exact/approximate map positions. Approximate coordinates MUST NOT
 be presented as a verified door location. Missing positions aren't invented.
 """
-import argparse,csv,io,json,math,re,sqlite3,urllib.request
+import argparse,csv,io,json,math,re,sqlite3,urllib.request,unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -26,6 +26,23 @@ def meaningful_pharmacy_name(name):
         "", "pharmacy", "φαρμακείο", "φαρμακειο", "unknown",
         "unnamed place", "name not mapped", "chemist"
     }
+
+def business_name_key(name):
+    """Normalized real pharmacy identity, with Greek/Latin name matching."""
+    if not meaningful_pharmacy_name(name):
+        return ()
+    raw=unicodedata.normalize("NFD",(name or "").casefold())
+    raw="".join(ch for ch in raw if unicodedata.category(ch)!="Mn")
+    for a,b in (("ου","ou"),("αι","ai"),("ει","i"),("οι","i"),("γκ","gk")):
+        raw=raw.replace(a,b)
+    greek={"α":"a","β":"v","γ":"g","δ":"d","ε":"e","ζ":"z","η":"i",
+           "θ":"th","ι":"i","κ":"k","λ":"l","μ":"m","ν":"n","ξ":"x",
+           "ο":"o","π":"p","ρ":"r","σ":"s","ς":"s","τ":"t","υ":"i",
+           "φ":"f","χ":"ch","ψ":"ps","ω":"o"}
+    raw="".join(greek.get(ch,ch) for ch in raw)
+    stop={"pharmacy","farmakeio","farmakio","chemist"}
+    return tuple(sorted(set(w for w in re.split("[^a-z0-9]+",raw)
+                            if len(w)>=3 and w not in stop)))
 
 def haversine(a,b,c,d):
     dr=math.pi/180.
@@ -130,7 +147,14 @@ def enrich(db_path,rows):
             key=phone_digits(phone)
             if key:
                 for osm_id,x,y,osm_name,osm_phone in existing:
-                    if osm_id not in claimed_osm and phone_digits(osm_phone)==key and haversine(lat,lon,x,y)<=(25 if quality=="exact" else 80):
+                    if osm_id in claimed_osm or phone_digits(osm_phone)!=key:
+                        continue
+                    near=haversine(lat,lon,x,y)<=(25 if quality=="exact" else 80)
+                    # A unique, matching real name + public phone identifies
+                    # the business even when official coordinates are stale.
+                    same_name=(bool(business_name_key(osm_name)) and
+                               business_name_key(osm_name)==business_name_key(label))
+                    if near or same_name:
                         matches.append((osm_id,osm_name))
             if len(matches)==1:
                 osm_id,old_name=matches[0]
@@ -140,7 +164,7 @@ def enrich(db_path,rows):
                       address=COALESCE(address,?),source=?,location_quality=?
                     WHERE id=?
                 """,(old_name if meaningful_pharmacy_name(old_name) else label,
-                     phone,address,"osm+cyprus-official",quality,osm_id))
+                     phone,address,"osm+cyprus-official","mapped",osm_id))
                 stats["matched_existing"]+=1
             else:
                 # A Ministry-registered pharmacy missing from OSM is valuable,
