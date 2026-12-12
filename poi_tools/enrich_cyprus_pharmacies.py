@@ -40,7 +40,7 @@ def download_registry():
         payload=response.read(5_000_001)
     if len(payload)>5_000_000:raise ValueError("Registry exceeds size cap")
     data=list(csv.DictReader(io.StringIO(payload.decode("utf-8-sig"))))
-    if len(data)<500:raise ValueError("Unexpectedly incomplete Cyprus pharmacy register")
+    if len(data)<650:raise ValueError("Unexpectedly incomplete Cyprus pharmacy register")
     for field in ("reg","name_el","address_el","phone","lat","lng","location"):
         if any(field not in r for r in data):
             raise ValueError("Registry missing required field "+field)
@@ -105,7 +105,7 @@ def enrich(db_path,rows):
             key=phone_digits(phone)
             if key:
                 for osm_id,x,y,osm_name,osm_phone in existing:
-                    if osm_id not in claimed_osm and phone_digits(osm_phone)==key and haversine(lat,lon,x,y)<=180:
+                    if osm_id not in claimed_osm and phone_digits(osm_phone)==key and haversine(lat,lon,x,y)<=(25 if quality=="exact" else 80):
                         matches.append((osm_id,osm_name))
             if len(matches)==1:
                 osm_id,old_name=matches[0]
