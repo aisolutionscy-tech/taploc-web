@@ -29,7 +29,7 @@ def apply(db_path,report_path):
                 addr,lat,lon,quality,name,phone,source=row
                 p=split_address(addr)
                 if (not p or tuple(p)!=(info.get("street"),info.get("number"),info.get("locality"))
-                    or not str(info.get("osm_id","")).startswith("node/")
+                    or not str(info.get("osm_id","")).startswith(("node/","way/"))
                     or not coordinates_valid(float(info["lat"]),float(info["lon"]))):
                     stats["skipped_unverifiable"]+=1;continue
                 if quality=="exact":
