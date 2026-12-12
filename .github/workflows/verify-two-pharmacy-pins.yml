@@ -1,0 +1,43 @@
+name: Verify two reported pharmacy map pins against OSM roads
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-two-pharmacy-pins.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python -m pip install --quiet osmium
+          curl --fail --location --retry 4 --connect-timeout 30 \
+            --max-time 480 -o cyprus.osm.pbf \
+            https://download.geofabrik.de/europe/cyprus-latest.osm.pbf
+          python - <<'PY'
+          import math,osmium,heapq
+          sites={'758':(34.922719,33.608082),
+                 '1274':(34.927514,33.592002)}
+          nearest={key:[] for key in sites}
+          def distance(a,b,c,d):
+              la=math.radians(c-a);lo=math.radians(d-b)
+              h=math.sin(la/2)**2+math.cos(math.radians(a))*math.cos(math.radians(c))*math.sin(lo/2)**2
+              return 12742017.6*math.asin(min(1,math.sqrt(max(0,h))))
+          class Roads(osmium.SimpleHandler):
+              def way(self,w):
+                  tags={k:v for k,v in w.tags}
+                  if 'highway' not in tags or 'name' not in tags:return
+                  points=[(n.location.lat,n.location.lon) for n in w.nodes
+                          if n.location.valid()]
+                  if len(points)<2:return
+                  for key,(lat,lon) in sites.items():
+                      d=min((distance(lat,lon,x,y) for x,y in points),default=1e9)
+                      if d<280:nearest[key].append((round(d,1),tags['name'],str(w.id)))
+          Roads().apply_file('cyprus.osm.pbf',locations=True)
+          for key,rows in nearest.items():
+              print('SITE',key,'NEARBY_ROADS',sorted(rows)[:25])
+              assert rows,'No OSM roads near proposed pharmacy coordinates'
+          PY
