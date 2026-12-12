@@ -126,14 +126,20 @@ jobs:
           # After coordinate updates, refresh the source DB checksum so the
           # portable-pack publisher validates the actual audited input bytes.
           python - <<'PY'
-          import hashlib,json
+          import hashlib,json,sqlite3
           from pathlib import Path
           database=Path('built/cyprus.sqlite')
           metadata=Path('built/cyprus.json')
           info=json.loads(metadata.read_text(encoding='utf-8'))
+          with sqlite3.connect(database) as db:
+              assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+              info['places']=db.execute('SELECT COUNT(*) FROM places').fetchone()[0]
+              info['categories']={key:n for key,n in
+                  db.execute('SELECT category,COUNT(*) FROM places GROUP BY category')}
           info['sha256']=hashlib.sha256(database.read_bytes()).hexdigest()
           metadata.write_text(json.dumps(info,indent=2),encoding='utf-8')
-          print('Updated verified input checksum:',info['sha256'])
+          print('Updated validated place count:',info['places'],
+                'source checksum:',info['sha256'])
           PY
       - name: Publish new portable mobile pack
         shell: bash
