@@ -1,0 +1,51 @@
+name: Audit official Cyprus pharmacy street-address geocoding
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'poi_tools/geocode_pharmacy_addresses.py'
+      - 'poi_tools/test_geocode_pharmacy_addresses.py'
+      - '.github/workflows/audit-address-geocoding.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate strict no-guess geocoding tests
+        run: python -m unittest discover -s poi_tools -p 'test_geocode_pharmacy_addresses.py' -v
+      - name: Download Cyprus Geofabrik OSM extract
+        run: |
+          mkdir -p raw results
+          curl --fail --location --retry 4 --connect-timeout 30 --max-time 480 \
+            -o raw/cyprus.osm.pbf https://download.geofabrik.de/europe/cyprus-latest.osm.pbf
+          python -m pip install --quiet osmium
+      - name: Validate published pack and retain source bytes
+        run: |
+          python - <<'PY'
+          import hashlib,json,gzip
+          from pathlib import Path
+          blob=Path('data/packs/cyprus.sqlite.gz').read_bytes()
+          meta=next(r for r in json.loads(Path('data/countries.json').read_text())['countries'] if r['id']=='cyprus')
+          assert hashlib.sha256(blob).hexdigest()==meta['archive_sha256']
+          plain=gzip.decompress(blob)
+          assert hashlib.sha256(plain).hexdigest()==meta['sha256']
+          Path('raw/cyprus.sqlite').write_bytes(plain)
+          PY
+      - name: Match unique exact street and house numbers to OSM address nodes
+        run: |
+          python poi_tools/geocode_pharmacy_addresses.py \
+            --db raw/cyprus.sqlite --pbf raw/cyprus.osm.pbf \
+            --out results/pharmacy-address-matches.json
+      - name: Save reproducible match evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyprus-pharmacy-address-geocode-audit
+          path: results/pharmacy-address-matches.json
+          retention-days: 14
