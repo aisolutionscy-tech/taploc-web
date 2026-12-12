@@ -1,0 +1,36 @@
+name: Audit Cyprus pharmacy address locality quality
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/audit-registry-localities.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import gzip,sqlite3,tempfile,os,collections
+          with tempfile.NamedTemporaryFile(suffix='.sqlite',delete=False) as t:
+              fn=t.name
+              with gzip.open('data/packs/cyprus.sqlite.gz','rb') as f:
+                  for b in iter(lambda:f.read(1048576),b''):t.write(b)
+          try:
+              with sqlite3.connect(fn) as db:
+                  rows=db.execute("""SELECT registration,name,address,lat,lon,
+                         location_quality FROM pharmacy_registry""").fetchall()
+              counts=collections.Counter()
+              for reg,name,address,lat,lon,q in rows:
+                  parts=[x.strip() for x in (address or '').split(',') if x.strip()]
+                  counts[parts[-1] if parts else '<empty>']+=1
+                  if reg in ('758','1274'):
+                      print('TARGET',reg,name,repr(address),q,lat,lon)
+              print('REGISTRY_TOTAL',len(rows))
+              print('COMMON_FINAL_PARTS',counts.most_common(35))
+              for reg,name,address,lat,lon,q in rows[:20]:
+                  print('EXAMPLE',reg,repr(address),q)
+          finally:os.unlink(fn)
+          PY
