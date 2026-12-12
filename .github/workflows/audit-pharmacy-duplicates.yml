@@ -1,0 +1,49 @@
+name: Audit duplicate and missing pharmacy identities
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/audit-pharmacy-duplicates.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import sqlite3,gzip,tempfile,os,collections,unicodedata,re,math
+          def norm(s):
+              v=unicodedata.normalize("NFD",(s or "").casefold())
+              return "".join(x for x in v if unicodedata.category(x)!="Mn" and x.isalnum())
+          def ph(s):
+              digits="".join(x for x in s or "" if x.isdigit())
+              return digits[-8:] if len(digits)>=8 else ""
+          with tempfile.NamedTemporaryFile(suffix=".sqlite",delete=False) as t:
+              path=t.name
+              with gzip.open("data/packs/cyprus.sqlite.gz","rb") as f:
+                  for b in iter(lambda:f.read(1048576),b""):t.write(b)
+          try:
+              with sqlite3.connect(path) as db:
+                  osm=db.execute("""SELECT id,name,address,phone,lat,lon,source,location_quality FROM places WHERE category='pharmacy'""").fetchall()
+                  official=db.execute("""SELECT registration,name,address,phone,lat,lon,location_quality FROM pharmacy_registry""").fetchall()
+              byphone=collections.defaultdict(list); byaddr=collections.defaultdict(list)
+              for row in osm:
+                  if row[0].startswith("cypharm/"):continue
+                  if ph(row[3]):byphone[ph(row[3])].append(row)
+                  if norm(row[2]):byaddr[norm(row[2])].append(row)
+              print("TOTAL",len(osm),"OSM",sum(not x[0].startswith("cypharm/") for x in osm),"REGISTRY",len(official))
+              for reg,name,addr,phone,lat,lon,quality in official:
+                  hits={x[0]:x for x in byphone.get(ph(phone),[]) if ph(phone)}
+                  for x in byaddr.get(norm(addr),[]):hits[x[0]]=x
+                  if hits:
+                      print("CROSS_SOURCE",reg,repr(name),repr(addr),"PHONE",bool(ph(phone)),
+                            "MATCHES",[(x[0],x[1],x[2],x[3]) for x in hits.values()][:8])
+              for reg in ("758","1274"):
+                  row=next((x for x in official if x[0]==reg),None)
+                  print("TARGET",reg,row)
+                  if row:print("TARGET_DUPLICATES",reg,[(x[0],x[1],x[2],x[3]) for x in
+                      osm if norm(row[1]).replace("φαρμακειο","") in norm(x[1])][:8])
+          finally:os.unlink(path)
+          PY
