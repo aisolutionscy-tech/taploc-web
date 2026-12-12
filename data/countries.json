@@ -207,15 +207,15 @@
       "id": "cyprus",
       "name": "Cyprus",
       "path": "data/packs/cyprus.sqlite.gz",
-      "sha256": "8262d01fb3420cff89445804e926e19d5bc00bf5104c3db68c9f4634132600b9",
-      "archive_sha256": "8c9dec302a60018f28d732e7eb0cf00f8e2980fc92891d6dfc81930edb10d379",
+      "sha256": "6b4517e7bb6eb96eafa6936d29a068f19227382ee818509c9a5393e0163d75e4",
+      "archive_sha256": "50c38d8be48bc705e064e689e89231d16c49ca16e12a82d9c6ba57e8356e3497",
       "schema": "mobile-portable-v3",
       "places": 13948,
-      "compressed_bytes": 1083503,
+      "compressed_bytes": 1083593,
       "license": "ODbL 1.0 + CC BY 4.0",
       "source": "OpenStreetMap via Geofabrik",
       "additional_source": "Pharmaceutical Services, Ministry of Health, Cyprus (CC BY 4.0), via onduty.cy",
-      "verified_at": "2026-12-12T18:11:44.417498+00:00"
+      "verified_at": "2026-12-12T18:55:31.972791+00:00"
     },
     {
       "id": "czech-republic",
@@ -957,5 +957,5 @@
       "verified_at": "2026-12-10T19:49:03.003481+00:00"
     }
   ],
-  "updated_at": "2026-12-12T18:11:44.417543+00:00"
+  "updated_at": "2026-12-12T18:55:31.972841+00:00"
 }
