@@ -84,6 +84,46 @@ class RegistryTests(unittest.TestCase):
                 "SELECT COUNT(*) FROM places WHERE id='cypharm/921'"
             ).fetchone()[0],1)
 
+    def test_previous_verified_address_point_survives_registry_refresh(self):
+        official=self.row("925","Anna Test",35.0,33.9,
+                          quality="approximate",phone="+35724123456")
+        enrich(self.db,[official])
+        with sqlite3.connect(self.db) as c:
+            c.execute("""UPDATE pharmacy_registry SET lat=34.93,lon=33.62,
+                source='cyprus-official+osm-address',
+                location_quality='address_point' WHERE registration='925'""")
+            c.execute("""UPDATE places SET lat=34.93,lon=33.62,
+                source='cyprus-official+osm-address',
+                location_quality='address_point' WHERE id='cypharm/925'""")
+        stats=enrich(self.db,[official])
+        self.assertEqual(stats["preserved_verified_address_points"],1)
+        with sqlite3.connect(self.db) as c:
+            for table,field,key in (
+                ("places","id","cypharm/925"),
+                ("pharmacy_registry","registration","925")
+            ):
+                row=c.execute(
+                    "SELECT lat,lon,location_quality,source FROM "+table+
+                    " WHERE "+field+"=?",(key,)).fetchone()
+                self.assertEqual(row,(34.93,33.62,"address_point",
+                                      "cyprus-official+osm-address"))
+
+    def test_verified_address_point_rejected_if_registered_identity_changes(self):
+        official=self.row("926","Anna Test",35.0,33.9,
+                          quality="approximate",phone="+35724123456")
+        enrich(self.db,[official])
+        with sqlite3.connect(self.db) as c:
+            c.execute("""UPDATE pharmacy_registry SET lat=34.93,lon=33.62,
+                location_quality='address_point' WHERE registration='926'""")
+        changed=self.row("926","Another Pharmacist",35.0,33.9,
+                         quality="approximate",phone="+35724123456")
+        stats=enrich(self.db,[changed])
+        self.assertEqual(stats.get("preserved_verified_address_points",0),0)
+        with sqlite3.connect(self.db) as c:
+            row=c.execute("""SELECT lat,location_quality FROM pharmacy_registry
+                WHERE registration='926'""").fetchone()
+            self.assertEqual(row,(35.0,"approximate"))
+
     def test_new_approximate_pharmacy_keeps_warning(self):
         stats=enrich(self.db,[self.row("901","Άννα Δοκιμή",34.922,33.635,"approximate")])
         self.assertEqual(stats["added_approximate"],1)
