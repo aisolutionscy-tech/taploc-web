@@ -1,0 +1,28 @@
+name: Audit TapLoc Cyprus unnamed POI coverage
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'poi_tools/audit_unresolved.py'
+      - 'poi_tools/test_audit_unresolved.py'
+      - '.github/workflows/audit-unnamed-coverage.yml'
+      - 'data/packs/cyprus.sqlite.gz'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s poi_tools -p 'test_audit_unresolved.py' -v
+      - run: python poi_tools/audit_unresolved.py --archive data/packs/cyprus.sqlite.gz --output reports/cyprus-coverage.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cyprus-name-coverage-audit
+          path: reports/cyprus-coverage.json
+          retention-days: 30
