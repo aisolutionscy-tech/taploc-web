@@ -1,0 +1,58 @@
+name: Audit Cyprus pharmacy mapping gaps
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/audit-pharmacy-gaps.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Identify named and unnamed pharmacy overlays without guessing
+        run: |
+          python - <<'PY'
+          import gzip,sqlite3,math,re,tempfile,os,json
+          with tempfile.NamedTemporaryFile(suffix='.sqlite',delete=False) as t:
+              path=t.name
+              with gzip.open('data/packs/cyprus.sqlite.gz','rb') as f:
+                  for chunk in iter(lambda:f.read(1_048_576),b''):t.write(chunk)
+          def dist(a,b,c,d):
+              x=math.radians(c-a);y=math.radians(d-b)
+              h=math.sin(x/2)**2+math.cos(math.radians(a))*math.cos(math.radians(c))*math.sin(y/2)**2
+              return 12742017.6*math.asin(min(1,math.sqrt(max(0,h))))
+          def phone(x):
+              s=''.join(c for c in (x or '') if c.isdigit())
+              return s[-8:] if len(s)>=8 else ''
+          try:
+              with sqlite3.connect(path) as db:
+                  rows=db.execute("""SELECT id,name,brand,operator,network,phone,address,lat,lon,source,location_quality
+                                     FROM places WHERE category='pharmacy'""").fetchall()
+              named=[r for r in rows if any((v or '').strip() and (v or '').lower().strip() not in
+                    ('pharmacy','φαρμακείο','unnamed place','unknown') for v in r[1:5])]
+              unnamed=[r for r in rows if r not in named]
+              official=[r for r in named if r[9] in ('cyprus-official','osm+cyprus-official')]
+              found=[]
+              for r in unnamed:
+                  near=sorted(((dist(r[7],r[8],b[7],b[8]),b) for b in official),key=lambda x:x[0])
+                  if near and near[0][0]<=25:
+                      d,b=near[0]
+                      found.append({'osm_id':r[0],'distance_m':round(d,1),
+                          'osm_has_phone':bool(phone(r[5])),
+                          'official_has_phone':bool(phone(b[5])),
+                          'same_phone':bool(phone(r[5]) and phone(r[5])==phone(b[5])),
+                          'osm_address':bool((r[6] or '').strip()),
+                          'official_address':bool((b[6] or '').strip()),
+                          'exact_same_address':bool(r[6] and b[6] and
+                              r[6].strip().casefold()==b[6].strip().casefold()),
+                          'official_location_quality':b[10],'official_id':b[0]})
+              report={'pharmacies_total':len(rows),'unnamed':len(unnamed),
+                      'named':len(named),'official_named':len(official),
+                      'unnamed_within_25m_of_named_official':found}
+              print(json.dumps(report,indent=2,ensure_ascii=False))
+          finally:os.unlink(path)
+          PY
