@@ -120,6 +120,25 @@ def enrich(db_path,rows):
                 quality="unlocated"
                 lat=lon=None
                 stats["unknown_location_quality"]+=1
+            # Preserve a previously verified street-address point when the
+            # published identity has not changed. A temporary Geofabrik
+            # outage must not replace a trusted navigation point with a
+            # coarse municipality centroid.
+            previous=con.execute("""SELECT name,address,phone,lat,lon,
+                location_quality,source FROM pharmacy_registry
+                WHERE registration=?""",(reg,)).fetchone()
+            position_source="cyprus-official"
+            if quality!="exact" and previous is not None:
+                old_name,old_address,old_phone,old_lat,old_lon,old_quality,old_source=previous
+                same_identity=(old_name==label and old_address==address and
+                               phone_digits(old_phone)==phone_digits(phone))
+                if (same_identity and old_quality=="address_point" and
+                        old_lat is not None and old_lon is not None and
+                        34<=old_lat<=36 and 31<=old_lon<=35):
+                    lat,lon=old_lat,old_lon
+                    quality="address_point"
+                    position_source=old_source
+                    stats["preserved_verified_address_points"]+=1
             con.execute("""INSERT INTO pharmacy_registry
                 (registration,name,address,phone,lat,lon,location_quality,source)
                 VALUES (?,?,?,?,?,?,?,?)
@@ -127,7 +146,7 @@ def enrich(db_path,rows):
                     name=excluded.name,address=excluded.address,
                     phone=excluded.phone,lat=excluded.lat,lon=excluded.lon,
                     location_quality=excluded.location_quality,source=excluded.source
-            """,(reg,label,address,phone,lat,lon,quality,"cyprus-official"))
+            """,(reg,label,address,phone,lat,lon,quality,position_source))
             stats["registry_total"]+=1
             if quality=="unlocated":
                 continue
