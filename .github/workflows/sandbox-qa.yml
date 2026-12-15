@@ -68,3 +68,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Inspect official public service CSV sources
         run: python3 test-lab/audit-government-services.py
+
+  cyprus-data-quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit Cyprus POI quality by category
+        run: python3 test-lab/audit-cyprus-quality.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cyprus-quality-report
+          path: cyprus-quality-report.json
