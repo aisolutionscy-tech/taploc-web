@@ -35,6 +35,31 @@ try:
         report["wfs"]["sample_element_names"]=sorted({x.tag.split("}")[-1] for x in sample.iter()})
 except Exception as e:
     report["wfs"]["error"]=type(e).__name__+": "+str(e)
+# Resolve the actual locator/position schema using a small bounded sample.
+# Do not store or publish the entire national address directory.
+try:
+    raw=rest(0,outFields="IFCID,RID,specification",returnGeometry="true",outSR=4326,resultRecordCount=5)
+    sample=[]
+    for feature in raw.get("features",[])[:5]:
+        rid=feature.get("attributes",{}).get("RID")
+        if not isinstance(rid,int):continue
+        row={"address_rid":rid,"position":feature}
+        loc=rest(6,where=f"RID={rid}",outFields="IFCID,RID,level_,withinScopeOf",returnGeometry="false",resultRecordCount=20)
+        row["locators"]=loc.get("features",[])
+        for locator in row["locators"]:
+            lid=locator.get("attributes",{}).get("IFCID")
+            if not isinstance(lid,int):continue
+            locator["designators"]=rest(3,where=f"RID={lid}",outFields="IFCID,RID,designator,type_",returnGeometry="false",resultRecordCount=20).get("features",[])
+            names=rest(5,where=f"RID={lid}",outFields="IFCID,RID,type_",returnGeometry="false",resultRecordCount=20).get("features",[])
+            for name in names:
+                nid=name.get("attributes",{}).get("IFCID")
+                if isinstance(nid,int):
+                    name["texts"]=rest(4,where=f"RID={nid}",outFields="IFCID,RID,name",returnGeometry="false",resultRecordCount=20).get("features",[])
+            locator["names"]=names
+        sample.append(row)
+    report["joined_address_sample"]=sample
+except Exception as e:
+    report["join_probe_error"]=type(e).__name__+": "+str(e)
 pathlib.Path("official-address-probe.json").write_text(json.dumps(report,indent=2)+"\n")
 print(json.dumps(report,indent=2))
 # Metadata alone is not evidence that address records can be downloaded.
