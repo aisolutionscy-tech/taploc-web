@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cyprusPhone,deduplicateNearby} from '../test-lab/engine.mjs';
+const a={id:'node/1',name:'MAS',category:'supermarket',lat:34.92,lon:33.62,phone:'+357 24 123456',address:'Main street 10',location_quality:'mapped'};
+test('Cyprus phone formats reconcile',()=>{
+ assert.equal(cyprusPhone('00357 24 123456'),'24123456');
+ assert.equal(cyprusPhone('+357 24 123456'),'24123456');
+ assert.equal(cyprusPhone('24 123456'),'24123456');
+ assert.equal(cyprusPhone('123'),'');
+});
+test('same business node and building with matching local identity merge',()=>{
+ assert.equal(deduplicateNearby([a,{...a,id:'way/2',category:'grocery',lat:34.92005,phone:'24123456'}]).length,1);
+});
+test('distinct branches with same brand and phone are retained',()=>{
+ assert.equal(deduplicateNearby([a,{...a,id:'node/2',lat:34.93}]).length,2);
+});
+test('conflicting addresses and phones prevent merging',()=>{
+ assert.equal(deduplicateNearby([a,{...a,id:'node/2',address:'Main street 12'}]).length,2);
+ assert.equal(deduplicateNearby([a,{...a,id:'node/3',phone:'24123457'}]).length,2);
+});
+test('different official pharmacy registrations are preserved',()=>{
+ const p={...a,id:'cypharm/1',name:'Pharmacy',category:'pharmacy'};
+ assert.equal(deduplicateNearby([p,{...p,id:'cypharm/2'}]).length,2);
+});
+test('approximate and unlocated records are not treated as exact duplicates',()=>{
+ assert.equal(deduplicateNearby([a,{...a,id:'node/2',location_quality:'approximate'}]).length,2);
+});
+test('records without usable names do not appear',()=>{
+ assert.equal(deduplicateNearby([{...a,name:' '}]).length,0);
+});
+test('distinct categories do not merge',()=>{
+ assert.equal(deduplicateNearby([a,{...a,id:'node/2',category:'atm'}]).length,2);
+});
