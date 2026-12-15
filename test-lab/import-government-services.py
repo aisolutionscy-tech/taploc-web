@@ -17,7 +17,7 @@ def load(filename):
         try:text=raw.decode('utf-8-sig')
         except UnicodeDecodeError:text=raw.decode('cp1253')
     dialect=csv.Sniffer().sniff(text[:4096],delimiters=',;\t')
-    return list(csv.DictReader(io.StringIO(text),dialect)),hashlib.sha256(raw).hexdigest()
+    return list(csv.DictReader(io.StringIO(text),dialect=dialect)),hashlib.sha256(raw).hexdigest()
 def build():
     result=[]; metadata={}
     for category,(filename,source,source_date) in SOURCES.items():
