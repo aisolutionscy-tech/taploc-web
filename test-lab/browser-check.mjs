@@ -26,7 +26,7 @@ try {
  await page.locator('#settings').click();await page.locator('#date').fill(meta.min_date);await page.locator('#applyDate').click();await page.locator('#close').click();
  await page.waitForFunction(()=>/on-duty pharmacies/.test(document.querySelector('#status').textContent)&&document.querySelector('#results article'));
  assert.ok(await count()>0);console.log('Duty cards on '+meta.min_date+': '+await count());
- await select('Public Services');await page.getByRole('button',{name:'Emergency & SOS'}).click();assert.equal(await count(),5);for(const n of ['112','199','1401','1441','1460'])assert.ok(await page.locator('#results article').filter({hasText:n}).count());
+ await select('Public Services');assert.ok(await count()>0,'Public Services overview must display locations');await page.getByRole('button',{name:'Emergency & SOS'}).click();assert.equal(await count(),5);for(const n of ['112','199','1401','1441','1460'])assert.ok(await page.locator('#results article').filter({hasText:n}).count());
  await page.getByRole('button',{name:'Citizen Service Centres (KEP)'}).click();assert.equal(await count(),9);
  assert.match(await page.locator('#results article').first().innerText(),/ΚΕΠ Λάρνακας/);
  await page.getByRole('button',{name:'Police',exact:true}).click();
@@ -34,6 +34,12 @@ try {
  const policeBefore=await count();
  await page.getByRole('button',{name:'Show more',exact:true}).click();
  assert.ok(await count()>policeBefore,'Nationwide public service pagination must load further named results');
+ await page.locator('#placeSearch').fill('zz_no_such_service_zz');assert.equal(await count(),0);
+ await page.getByRole('button',{name:'Postal Services',exact:true}).click();
+ assert.equal(await page.locator('#placeSearch').inputValue(),'');
+ assert.ok(await count()>0,'Postal services must show real locations after changing filter');
+ await page.getByRole('button',{name:'Municipal Services',exact:true}).click();
+ assert.equal(await count(),0);assert.match(await page.locator('#results').innerText(),/Coverage incomplete/);
  await page.getByRole('button',{name:'Fire & Rescue',exact:true}).click();
  await page.waitForFunction(()=>document.querySelectorAll('#results article').length===15);
  assert.equal(await count(),15,'All official fire stations must be visible');
