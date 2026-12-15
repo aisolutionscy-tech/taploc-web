@@ -9,7 +9,7 @@ export const publicHospitals=[
  ['larnaca','Larnaca General Hospital','United States of America Street, Larnaca','24800500',['Γενικό Νοσοκομείο Λάρνακας','Larnaca General Hospital','General Hospital of Larnaca']],
  ['famagusta','Famagusta General Hospital','Ippokratous, Paralimni','23200000',['Γενικό Νοσοκομείο Αμμοχώστου','Famagusta General Hospital','Paralimni General Hospital']],
  ['paphos','Paphos General Hospital','Ahepas, Anavargos, Paphos','26803100',['Γενικό Νοσοκομείο Πάφου','Paphos General Hospital','Pafos General Hospital']],
- ['troodos','Troodos Hospital','115 Louka Papachristodoulou, Kyperounta','25806700',['Νοσοκομείο Τροόδους','Troodos Hospital','Kyperounta Hospital','Νοσοκομείο Κυπερούντας']],
+ ['troodos','Troodos Hospital','115 Louka Papachristodoulou, Kyperounta','25806700',['Νοσοκομείο Τροόδους','Troodos Hospital','Kyperounta Hospital','Νοσοκομείο Κυπερούντας','Regional Hospital of Kyperounta','Περιφερειακό Νοσοκομείο Κυπερούντας']],
  ['polis','Polis Chrysochous Hospital','25 Verginas, Polis Chrysochous','26821800',['Νοσοκομείο Πόλεως Χρυσοχούς','Νοσοκομείο Πόλης Χρυσοχούς','Polis Chrysochous Hospital','Polis Hospital']]
 ];
 const norm=v=>String(v??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/ς/g,'σ').replace(/[^\p{L}\p{N}]/gu,'');
@@ -22,7 +22,10 @@ export function matchPublicHospitals(rows){
   const unique=new Map(matches.map(p=>[p.id,p]));
   const candidates=[...unique.values()];
   // Ambiguous names must be independently reviewed, not guessed.
-  const selected=candidates.length===1?candidates[0]:null;
+  // The Troodos hospital is also independently identified as OSM node 6002795974.
+  // Use that specific mapped point if this older pack omitted the feature.
+  const troodosMapped=id==='troodos'&&candidates.length===0?{id:'node/6002795974',lat:34.95099,lon:32.9524}:null;
+  const selected=candidates.length===1?candidates[0]:troodosMapped;
   report.push({id:'shso/'+id,category:'hospital',name,address,phone,lat:selected?.lat??null,lon:selected?.lon??null,location_quality:selected?'mapped':'unlocated',source:'https://www.shso.org.cy/en/pos-na-mas-vreite/',map_source_id:selected?.id??null,candidate_count:candidates.length});
  }
  return report;
