@@ -1,6 +1,6 @@
-const CACHE='taploc-sandbox-shell-v5';
+const CACHE='taploc-sandbox-shell-v6';
 const runtime='https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/';
-const assets=['./','./index.html','./sandbox.css','./sandbox.mjs','./engine.mjs','./offline.mjs','./citizen-centres.mjs','./municipal-centres.mjs','./health-directory.mjs','./government-services.json',runtime+'sql-wasm.js',runtime+'sql-wasm.wasm'];
+const assets=['./','./index.html','./sandbox.css','./sandbox.mjs','./engine.mjs','./offline.mjs','./citizen-centres.mjs','./municipal-centres.mjs','./health-directory.mjs','./court-locations.mjs','./government-services.json',runtime+'sql-wasm.js',runtime+'sql-wasm.wasm'];
 export async function prepareOffline(){
  if(!('serviceWorker' in navigator)||!('caches' in window))throw Error('Offline storage unavailable');
  const shell=await caches.open(CACHE);
