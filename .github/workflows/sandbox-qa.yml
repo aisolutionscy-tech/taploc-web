@@ -60,3 +60,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Measure public services coverage
         run: python3 test-lab/audit-public-services.py
+
+  government-services-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect official public service CSV sources
+        run: python3 test-lab/audit-government-services.py
