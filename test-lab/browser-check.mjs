@@ -26,7 +26,7 @@ try {
  await page.locator('#settings').click();await page.locator('#date').fill(meta.min_date);await page.locator('#applyDate').click();await page.locator('#close').click();
  await page.waitForFunction(()=>/on-duty pharmacies/.test(document.querySelector('#status').textContent)&&document.querySelector('#results article'));
  assert.ok(await count()>0);console.log('Duty cards on '+meta.min_date+': '+await count());
- await select('Public Services');await page.getByRole('button',{name:'Emergency & SOS'}).click();assert.equal(await count(),2);
+ await select('Public Services');await page.getByRole('button',{name:'Emergency & SOS'}).click();assert.equal(await count(),5);for(const n of ['112','199','1401','1441','1460'])assert.ok(await page.locator('#results article').filter({hasText:n}).count());
  await select('Hospitals & Clinics');assert.match(await page.locator('#status').innerText(),/GeSY registry not connected/);
  await select('Markets');await page.locator('#settings').click();await page.locator('#lat').fill('34.92001');await page.locator('#lon').fill('33.62001');await page.locator('#virtual').click();
  await page.locator('#settings').click();await page.locator('summary').click();let metrics=JSON.parse(await page.locator('#metrics').innerText());assert.ok(metrics.cacheHits>=1);console.log('Sandbox metrics',metrics);await page.locator('#close').click();
@@ -55,5 +55,22 @@ try {
  await page.waitForFunction(()=>/on-duty pharmacies/.test(document.querySelector('#status').textContent)&&document.querySelector('#results article'));
  assert.ok(await count()>0);
  console.log('Offline reload: markets, pharmacies and saved duty roster rendered without network');
- assert.deepEqual(errors,[]);console.log('Browser checks passed; offline restart, offline category switching and significant movement verified');
+ assert.deepEqual(errors,[]);
+ const noPack=await browser.newContext({serviceWorkers:'block'});
+ const emergency=await noPack.newPage();
+ await emergency.route('**/data/packs/cyprus.sqlite.gz',route=>route.abort());
+ await emergency.route('https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/**',async route=>{
+  const file=new URL(route.request().url()).pathname.split('/').pop();
+  if(!['sql-wasm.js','sql-wasm.wasm'].includes(file))return route.abort();
+  await route.fulfill({body:readFileSync(require.resolve('sql.js/dist/'+file)),contentType:file.endsWith('.wasm')?'application/wasm':'application/javascript',headers:{'Access-Control-Allow-Origin':'*'}});
+ });
+ await emergency.goto('http://127.0.0.1:8765/test-lab/index.html');
+ await emergency.waitForFunction(()=>document.querySelector('#status').textContent.includes('Unable to load Cyprus SQLite pack'));
+ await emergency.locator('#categories button').filter({hasText:'Public Services'}).click();
+ await emergency.getByRole('button',{name:'Emergency & SOS'}).click();
+ assert.equal(await emergency.locator('#results article').count(),5);
+ let called=false;emergency.on('dialog',async dialog=>{called=true;assert.match(dialog.message(),/no call placed/);await dialog.accept()});
+ await emergency.getByRole('button',{name:'Test call'}).first().click();assert.ok(called);
+ await noPack.close();
+ console.log('Browser checks passed; offline restart, offline category switching, significant movement and SOS without SQLite verified');
 }finally{await browser.close()}
