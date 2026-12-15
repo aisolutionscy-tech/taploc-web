@@ -40,6 +40,7 @@ try {
  await page.getByRole('button',{name:'Courts & Legal Services',exact:true}).click();
  await page.getByRole('button',{name:'Show more',exact:true}).click();
  assert.equal(await count(),25);
+ await page.locator('#placeSearch').fill('Larnaca');assert.ok(await count()>0&&await count()<25);assert.match(await page.locator('#results article').first().innerText(),/Larnaca/i);await page.locator('#clearSearch').click();await page.getByRole('button',{name:'Show more',exact:true}).click();assert.equal(await count(),25);
  assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),25);
  assert.equal(await page.locator('#results').getByRole('button',{name:'Directions',exact:true}).count(),0);
  await select('Hospitals & Clinics');assert.match(await page.locator('#status').innerText(),/GeSY registry not connected/);
