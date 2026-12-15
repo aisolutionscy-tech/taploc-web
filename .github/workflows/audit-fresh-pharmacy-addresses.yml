@@ -1,0 +1,29 @@
+name: TapLoc fresh pharmacy address evidence
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'test-lab/audit-fresh-pharmacy-addresses.py'
+      - '.github/workflows/audit-fresh-pharmacy-addresses.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch current Cyprus public map extract
+        run: |
+          python -m pip install --quiet osmium
+          curl --fail --location --retry 2 --connect-timeout 20 --max-time 300 -o cyprus.osm.pbf https://download.geofabrik.de/europe/cyprus-latest.osm.pbf
+      - name: Audit unresolved addresses
+        run: python3 test-lab/audit-fresh-pharmacy-addresses.py cyprus.osm.pbf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fresh-address-audit
+          path: fresh-address-audit.json
