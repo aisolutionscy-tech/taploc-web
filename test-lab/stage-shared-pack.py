@@ -23,10 +23,11 @@ with sqlite3.connect(dbfile) as db:
     js="""import {citizenCentres} from './test-lab/citizen-centres.mjs';
 import {municipalCentres} from './test-lab/municipal-centres.mjs';
 import {matchPublicHospitals} from './test-lab/health-directory.mjs';
+import {reconcileCourts} from './test-lab/court-locations.mjs';
 import {readFileSync} from 'node:fs';
 const hospitalRows=JSON.parse(readFileSync(0,'utf8'));
 const government=JSON.parse(readFileSync('test-lab/government-services.json','utf8')).places;
-console.log(JSON.stringify([...citizenCentres,...municipalCentres,...government,...matchPublicHospitals(hospitalRows)]));
+console.log(JSON.stringify([...citizenCentres,...municipalCentres,...reconcileCourts(government),...matchPublicHospitals(hospitalRows)]));
 """
     rows=json.loads(subprocess.run(['node','--input-type=module','-e',js],input=json.dumps(hospitals),text=True,capture_output=True,check=True).stdout)
     counts=collections.Counter(); unlocated=collections.Counter()
