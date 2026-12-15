@@ -103,7 +103,7 @@ function showAll(matches){
  const nearby=ordered(state.rows).filter(p=>p.distance!==null&&p.distance<=20000&&matches(p));
  const sections=[...cap].map(key=>({key,label:categories.find(([k])=>k===key)[1],rows:nearby.filter(p=>group(p)===key)}));
  sections.push({key:'health',label:'Hospitals & Clinics',rows:healthRows().filter(matches)});
- for(const [key,label] of services.slice(1))sections.push({key,label,rows:ordered(publicServiceRows(key),true).filter(matches)});
+ for(const [key,label] of services.slice(1))sections.push({key,label,rows:ordered(publicServiceRows(key),!['police','post_office'].includes(key)).filter(p=>(!['police','post_office'].includes(key)||p.distance!==null)&&matches(p))});
  let total=0;
  for(const {key,label,rows} of sections){
   const limited=cap.has(key)&&!state.premium;
