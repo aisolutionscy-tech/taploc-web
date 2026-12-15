@@ -29,6 +29,13 @@ try {
  await select('Public Services');await page.getByRole('button',{name:'Emergency & SOS'}).click();assert.equal(await count(),5);for(const n of ['112','199','1401','1441','1460'])assert.ok(await page.locator('#results article').filter({hasText:n}).count());
  await page.getByRole('button',{name:'Citizen Service Centres (KEP)'}).click();assert.equal(await count(),9);
  assert.match(await page.locator('#results article').first().innerText(),/ΚΕΠ Λάρνακας/);
+ await page.getByRole('button',{name:'Police',exact:true}).click();
+ assert.ok(await count()>5,'Public services must not have the Free Edition five-result cap');
+ const policeBefore=await count();
+ await page.getByRole('button',{name:'Show more',exact:true}).click();
+ assert.ok(await count()>policeBefore,'Nationwide public service pagination must load further named results');
+ await page.getByRole('button',{name:'Fire & Rescue',exact:true}).click();
+ if(await count()===0)assert.match(await page.locator('#results').innerText(),/Coverage incomplete/);
  await select('Hospitals & Clinics');assert.match(await page.locator('#status').innerText(),/GeSY registry not connected/);
  await select('Markets');await page.locator('#settings').click();await page.locator('#lat').fill('34.92001');await page.locator('#lon').fill('33.62001');await page.locator('#virtual').click();
  await page.locator('#settings').click();await page.locator('summary').click();let metrics=JSON.parse(await page.locator('#metrics').innerText());assert.ok(metrics.cacheHits>=1);console.log('Sandbox metrics',metrics);await page.locator('#close').click();
