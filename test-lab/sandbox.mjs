@@ -26,6 +26,9 @@ function sql(db,q,args=[]){let st=db.prepare(q,args),out=[];try{while(st.step())
 async function pack(url,SQL){
  const cache=await window.caches?.open('taploc-sandbox-packs-v1').catch(()=>null);
  const table=url.includes('/duty/')?'duties':'places';
+ const stampKey='taploc-pack-checked:'+url;
+ const refreshInterval=24*60*60*1000;
+ function checkedAt(){try{return Number(localStorage.getItem(stampKey))||0}catch{return 0}}
  async function decode(response){
   const bytes=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const db=new SQL.Database(new Uint8Array(bytes));
@@ -36,15 +39,33 @@ async function pack(url,SQL){
    return db;
   }catch(e){db.close();throw e}
  }
- try{
-  const response=await fetch(url,{cache:'no-cache'});
+ async function download(){
+  const response=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(10000)});
   if(!response.ok)throw Error('HTTP '+response.status);
   const copy=cache?response.clone():null;
   const db=await decode(response);
   // Only replace the last known working pack after validation succeeds.
-  if(copy)await cache.put(url,copy).catch(()=>{});
+  if(copy)try{await cache.put(url,copy);localStorage.setItem(stampKey,String(Date.now()))}catch{}
   return db;
- }catch(error){
+ }
+ // Static nearby data is local-first. Updates are validated separately,
+ // never swapping the open database underneath an active session.
+ if(table==='places'&&cache){
+  const saved=await cache.match(url);
+  if(saved){
+   let installed=null;
+   try{installed=await decode(saved)}catch(e){console.warn('Invalid saved POI pack',e)}
+   if(installed){
+    if(navigator.onLine&&Date.now()-checkedAt()>=refreshInterval){
+     download().then(next=>{next.close();console.info('POI pack update validated')})
+      .catch(()=>console.warn('Rejected POI pack refresh; retained working database'));
+    }
+    return installed;
+   }
+  }
+ }
+ // The dated duty roster remains network-first, with a bounded wait.
+ try{return await download()}catch(error){
   const saved=await cache?.match(url);
   if(!saved)throw error;
   return decode(saved);
