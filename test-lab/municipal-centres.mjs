@@ -74,5 +74,9 @@ export const municipalCentres=[
     32.42221,
     "",
     ""
-  ]
+  ],
+["way/291150708","Δημαρχείο Λακατάμειας","Λακατάμεια",35.11011,33.30011,"22364000","https://www.lakatameia.org.cy"],
+["way/256708494","Δημαρχείο Λατσιών–Γερίου (Λατσιά)","Λεωφόρος Γιάννου Κρανιδιώτη 57, 2235 Λατσιά",35.1071,33.37848,"",""],
+["node/12361418524","Δημοτικό γραφείο Ύψωνα","Ύψωνας",34.69115,32.95538,"",""],
+["node/1759842323","Δημοτικό γραφείο Δερύνειας","Δερύνεια",35.06471,33.96124,"",""]
 ].map(([id,name,address,lat,lon,phone,website])=>({id:'municipal/'+id,category:'townhall',name,address,lat,lon,phone,website,source:'https://www.openstreetmap.org/'+id,location_quality:'mapped'}));
