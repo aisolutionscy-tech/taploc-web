@@ -43,5 +43,17 @@ try {
  if(!(await page.locator('details').getAttribute('open')!==null))await page.locator('summary').click();
  const moved=JSON.parse(await page.locator('#metrics').innerText());assert.ok(moved.sqliteQueries>metrics.sqliteQueries);
  await page.locator('#close').click();
- assert.deepEqual(errors,[]);console.log('Browser checks passed; offline category switching and significant movement verified');
+ await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.startsWith('Offline ready'),{},{timeout:30000});
+ await page.unroute('https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/**');
+ await context.setOffline(true);
+ await page.reload({waitUntil:'load'});
+ await page.waitForFunction(()=>document.querySelector('#results article'),{},{timeout:30000});
+ await select('Markets');assert.ok(await count()>0&&await count()<=5);
+ await select('Pharmacies');assert.ok(await count()>0&&await count()<=5);
+ await page.locator('#settings').click();await page.locator('#date').fill(meta.min_date);await page.locator('#applyDate').click();await page.locator('#close').click();
+ await page.locator('#duty').click();
+ await page.waitForFunction(()=>/on-duty pharmacies/.test(document.querySelector('#status').textContent)&&document.querySelector('#results article'));
+ assert.ok(await count()>0);
+ console.log('Offline reload: markets, pharmacies and saved duty roster rendered without network');
+ assert.deepEqual(errors,[]);console.log('Browser checks passed; offline restart, offline category switching and significant movement verified');
 }finally{await browser.close()}
