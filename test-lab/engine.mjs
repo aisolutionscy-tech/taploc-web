@@ -47,7 +47,8 @@ export function deduplicateNearby(rows){
   if(match<0){indices.push(output.length);byIdentity.set(key,indices);output.push(p)}
   else{
    const q=output[match],best=score(p)>score(q)?p:q,other=best===p?q:p;
-   output[match]={...best,phone:best.phone||other.phone,address:best.address||other.address,website:best.website||other.website};
+   const official=registry(q)?q:registry(p)?p:null;
+   output[match]={...best,id:official?.id??best.id,name:official?.name??best.name,phone:official?.phone||best.phone||other.phone,address:official?.address||best.address||other.address,website:best.website||other.website};
   }
  }
  return output;
