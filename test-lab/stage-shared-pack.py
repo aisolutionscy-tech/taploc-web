@@ -3,8 +3,6 @@
 import collections,gzip,hashlib,json,math,pathlib,sqlite3,subprocess,sys
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/'poi_tools'))
 from reconcile_registry_locations import apply_qa
-from importlib import import_module
-reconcile=import_module('reconcile-pharmacy-points').reconcile
 ROOT=pathlib.Path('.')
 OUT=ROOT/'qa-cyprus'
 OUT.mkdir(exist_ok=True)
@@ -36,7 +34,6 @@ console.log(JSON.stringify([...citizenCentres,...municipalCentres,...reconcileCo
     rows=json.loads(subprocess.run(['node','--input-type=module','-e',js],input=json.dumps(hospitals),text=True,capture_output=True,check=True).stdout)
     counts=collections.Counter(); unlocated=collections.Counter()
     with db:
-        pharmacy_reconciliation=reconcile(db)
         db.execute("""CREATE TABLE IF NOT EXISTS qa_verified_directory (
             id TEXT PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL,
             address TEXT, phone TEXT, website TEXT, lat REAL, lon REAL,
@@ -71,7 +68,7 @@ console.log(JSON.stringify([...citizenCentres,...municipalCentres,...reconcileCo
         assert db.execute('SELECT COUNT(*) FROM pharmacy_registry').fetchone()[0]==registry_count
         assert db.execute('SELECT COUNT(*) FROM places').fetchone()[0]==original_count+sum(counts.values())
         assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
-    report={'base_places':original_count,'added_located':dict(counts),'unlocated_directory_only':dict(unlocated),'pharmacy_registry_count_preserved':registry_count,'pharmacy_reconciliation':pharmacy_reconciliation,'hospital_matches':[{'name':r['name'],'map_source_id':r.get('map_source_id'),'candidate_count':r.get('candidate_count')} for r in rows if r['category']=='hospital'],'pharmacy_reconciliation':pharmacy_reconciliation,'production_published':False}
+    report={'base_places':original_count,'added_located':dict(counts),'unlocated_directory_only':dict(unlocated),'pharmacy_registry_count_preserved':registry_count,'hospital_matches':[{'name':r['name'],'map_source_id':r.get('map_source_id'),'candidate_count':r.get('candidate_count')} for r in rows if r['category']=='hospital'],'pharmacy_reconciliation':pharmacy_reconciliation,'production_published':False}
 report['sha256']=hashlib.sha256(dbfile.read_bytes()).hexdigest()
 compressed=OUT/'cyprus.sqlite.gz'
 compressed.write_bytes(gzip.compress(dbfile.read_bytes(),mtime=0))
