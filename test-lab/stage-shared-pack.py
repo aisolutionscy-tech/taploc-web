@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Stage a shared Cyprus SQLite candidate for native QA; never publish production data."""
-import collections,gzip,hashlib,json,math,pathlib,sqlite3,subprocess
+import collections,gzip,hashlib,json,math,pathlib,sqlite3,subprocess,sys
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/'poi_tools'))
+from reconcile_registry_locations import apply_qa
 ROOT=pathlib.Path('.')
 OUT=ROOT/'qa-cyprus'
 OUT.mkdir(exist_ok=True)
@@ -62,10 +64,11 @@ console.log(JSON.stringify([...citizenCentres,...municipalCentres,...reconcileCo
             db.execute("""INSERT INTO places(id,category,name,lat,lon,phone,website,address,source,location_quality)
                        VALUES(?,?,?,?,?,?,?,?,?,?)""",(identity,category,name,lat,lon,row.get('phone'),row.get('website'),row.get('address'),provenance,row['location_quality']))
             counts[category]+=1
+        pharmacy_reconciliation=apply_qa(db)
         assert db.execute('SELECT COUNT(*) FROM pharmacy_registry').fetchone()[0]==registry_count
         assert db.execute('SELECT COUNT(*) FROM places').fetchone()[0]==original_count+sum(counts.values())
         assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
-    report={'base_places':original_count,'added_located':dict(counts),'unlocated_directory_only':dict(unlocated),'pharmacy_registry_unchanged':registry_count,'hospital_matches':[{'name':r['name'],'map_source_id':r.get('map_source_id'),'candidate_count':r.get('candidate_count')} for r in rows if r['category']=='hospital'],'production_published':False}
+    report={'base_places':original_count,'added_located':dict(counts),'unlocated_directory_only':dict(unlocated),'pharmacy_registry_unchanged':registry_count,'hospital_matches':[{'name':r['name'],'map_source_id':r.get('map_source_id'),'candidate_count':r.get('candidate_count')} for r in rows if r['category']=='hospital'],'pharmacy_reconciliation':pharmacy_reconciliation,'production_published':False}
 report['sha256']=hashlib.sha256(dbfile.read_bytes()).hexdigest()
 compressed=OUT/'cyprus.sqlite.gz'
 compressed.write_bytes(gzip.compress(dbfile.read_bytes(),mtime=0))
