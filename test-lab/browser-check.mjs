@@ -20,10 +20,11 @@ try {
  await select('Pharmacies');assert.ok(await count()>0&&await count()<=5);
  await page.locator('#settings').click();await page.locator('#premium').check();await page.locator('#close').click();assert.ok(await count()>5);
  await page.locator('#settings').click();await page.locator('#premium').uncheck();await page.locator('#close').click();
- await page.locator('#duty').click();await page.waitForFunction(()=>/on-duty pharmacies/.test(document.querySelector('#status').textContent));
+ await page.locator('#duty').click();
  // Pick the first day present in the shipped roster, not the runner's date.
  const meta=JSON.parse(readFileSync('data/duty/cyprus-duty.json','utf8'));
  await page.locator('#settings').click();await page.locator('#date').fill(meta.min_date);await page.locator('#applyDate').click();await page.locator('#close').click();
+ await page.waitForFunction(()=>/on-duty pharmacies/.test(document.querySelector('#status').textContent)&&document.querySelector('#results article'));
  assert.ok(await count()>0);console.log('Duty cards on '+meta.min_date+': '+await count());
  await select('Public Services');await page.getByRole('button',{name:'Emergency & SOS'}).click();assert.equal(await count(),2);
  await select('Hospitals & Clinics');assert.match(await page.locator('#status').innerText(),/GeSY registry not connected/);
