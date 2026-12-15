@@ -12,9 +12,9 @@ export async function prepareOffline(){
   if(!response.ok)throw Error('Offline asset unavailable');
   await shell.put(url,response);
  }
- await navigator.serviceWorker.register('./sandbox-sw.js',{scope:'./'});
  // Wait specifically for the sandbox worker, not a parent PWA worker.
  const ready=()=>navigator.serviceWorker.controller?.scriptURL.endsWith('/test-lab/sandbox-sw.js');
+ if(!ready())await navigator.serviceWorker.register('./sandbox-sw.js',{scope:'./'});
  if(!ready())await new Promise((resolve,reject)=>{
   const finish=()=>{if(!ready())return;clearTimeout(timer);navigator.serviceWorker.removeEventListener('controllerchange',finish);resolve()};
   const timer=setTimeout(()=>{navigator.serviceWorker.removeEventListener('controllerchange',finish);reject(Error('Sandbox worker not controlling page'))},10000);
