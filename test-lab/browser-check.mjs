@@ -55,7 +55,22 @@ try {
  await page.locator('#settings').click();await page.locator('summary').click();let metrics=JSON.parse(await page.locator('#metrics').innerText());assert.ok(metrics.cacheHits>=1);console.log('Sandbox metrics',metrics);await page.locator('#close').click();
  // Category switching must work without connectivity after the country pack is loaded.
  await context.setOffline(true);
- await select('All');assert.ok(await count()>0&&await count()<=20);
+ await select('All');
+ for(const key of ['food','pharmacy','atm','fuel','health','police','post_office','townhall','fire_station','courthouse','citizen_service','sos']){
+  assert.equal(await page.locator('#results [data-group="'+key+'"]').count(),1,'All must contain '+key);
+ }
+ for(const key of ['food','pharmacy','atm','fuel']){
+  const section=page.locator('#results [data-group="'+key+'"]');
+  assert.ok(await section.locator('article').count()>0&&await section.locator('article').count()<=5);
+  assert.equal(await section.getByRole('button',{name:/Show all/}).count(),0);
+ }
+ const municipality=page.locator('#results [data-group="townhall"]');
+ assert.equal(await municipality.locator('article').count(),5);
+ await municipality.getByRole('button',{name:'Show all 15',exact:true}).click();
+ assert.equal(await municipality.locator('article').count(),15);
+ await municipality.getByRole('button',{name:'Show less',exact:true}).click();
+ assert.equal(await municipality.locator('article').count(),5);
+ console.log('Grouped All validated offline, including nationwide services and Free caps');
  await select('Markets');assert.ok(await count()>0&&await count()<=5);
  await select('Pharmacies');assert.ok(await count()>0&&await count()<=5);
  await page.locator('#duty').click();assert.ok(await count()>0);
