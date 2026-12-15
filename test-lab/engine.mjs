@@ -53,3 +53,12 @@ export function deduplicateNearby(rows){
  }
  return output;
 }
+
+/** A municipal centroid is not the location of a particular pharmacy. */
+export function defensibleDistance(p,fix){
+ if(!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||Math.abs(p.lat)>90||Math.abs(p.lon)>180)return null;
+ if(!Number.isFinite(fix?.lat)||!Number.isFinite(fix?.lon)||Math.abs(fix.lat)>90||Math.abs(fix.lon)>180)return null;
+ const quality=String(p.location_quality??'').trim().toLowerCase();
+ if(quality==='unlocated'||(['pharmacy','duty'].includes(p.category)&&quality==='approximate'))return null;
+ return meters(fix,p);
+}
