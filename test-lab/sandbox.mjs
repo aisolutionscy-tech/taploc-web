@@ -2,12 +2,14 @@ import {meters,simulate,deduplicateNearby} from './engine.mjs';
 import {prepareOffline} from './offline.mjs';
 import {citizenCentres} from './citizen-centres.mjs';
 import {municipalCentres} from './municipal-centres.mjs';
+import {matchPublicHospitals} from './health-directory.mjs';
 const $=id=>document.getElementById(id);
 const categories=[['all','⌖ All'],['food','🛒 Markets'],['pharmacy','✚ Pharmacies'],['atm','▤ ATM'],['fuel','⛽ Fuel'],['health','✚ Hospitals & Clinics'],['services','▣ Public Services']];
 const services=[['sos','Emergency & SOS'],['police','Police'],['fire_station','Fire & Rescue'],['post_office','Postal Services'],['townhall','Municipal Services'],['courthouse','Courts & Legal Services'],['citizen_service','Citizen Service Centres (KEP)']];
 const groups={food:['supermarket','grocery','convenience'],pharmacy:['pharmacy'],atm:['atm'],fuel:['fuel'],health:['hospital','clinic'],services:services.slice(1).map(x=>x[0])};
 const cap=new Set(['food','pharmacy','atm','fuel']);
 const serviceCache=new Map();
+let healthDirectory=null;
 let governmentServices=null;
 let governmentLoading=false;
 async function loadGovernmentServices(){const response=await fetch('./government-services.json');if(!response.ok)throw Error('Official directory unavailable');const data=await response.json();if(!Array.isArray(data.places)||!data.places.length)throw Error('Invalid official directory');governmentServices=data.places;}
@@ -90,7 +92,13 @@ function publicServiceRows(key){
 }
 function show(){let t=performance.now();const term=norm($('placeSearch').value);const matches=p=>!term||[p.name,p.address,p.phone,p.brand,p.operator].some(v=>norm(v).includes(term));$('results').replaceChildren();$('duty').hidden=!state.duty&&!['all','pharmacy'].includes(state.filter);$('duty').textContent=state.duty?'Show nearby pharmacies':'On-duty pharmacies';$('subcategories').hidden=state.filter!=='services'||state.duty;for(let b of $('categories').children)b.classList.toggle('active',b.dataset.key===state.filter);for(let b of $('subcategories').children)b.classList.toggle('active',b.dataset.key===state.sub);let rows=[];
 if(state.duty){if(!state.dutyDb){$('status').textContent=state.dutyLoading?'Loading offline duty roster…':'Offline duty roster unavailable';return}rows=ordered(sql(state.dutyDb,"SELECT district||':'||registration AS id,name,address,phone,lat,lon,location_quality,'duty' AS category FROM duties WHERE duty_date=?",[state.date]),true);$('results').append(text('p','Published roster · All Cyprus · Not live verified. Call before visiting.','note'))}
-else if(state.filter==='health'){$('status').textContent='GeSY registry not connected — unverified healthcare results intentionally hidden';return}
+else if(state.filter==='health'){
+ if(!state.db){$('status').textContent='Offline healthcare database unavailable';return}
+ if(!healthDirectory)healthDirectory=matchPublicHospitals(sql(state.db,"SELECT * FROM places WHERE category='hospital'"));
+ rows=ordered(healthDirectory.filter(valid),true);
+ $('results').append(text('p','Official public hospitals · '+rows.length+'/'+healthDirectory.length+' geographically matched · Private GeSY providers not yet validated. Confirm availability directly.','note'));
+ if(!rows.length)$('results').append(text('p','No verified map matches available in the installed pack.','note'));
+}
 else if(state.filter==='services'&&state.sub==='sos'){$('status').textContent=state.sub==='sos'?'Emergency & SOS · QA preview':'Choose a public service';if(state.sub==='sos')for(let [n,v,description,source] of emergencyNumbers){let a=text('article');a.append(text('strong',n),text('p',v,'name'),text('p',description,'meta'));let link=text('a','Official source','meta');link.href=source;link.target='_blank';link.rel='noopener noreferrer';a.append(button('Test call',()=>alert('QA preview — no call placed. Number: '+v)),link);$('results').append(a)}return}
 else if(state.filter==='services'&&!state.sub){rows=ordered(services.slice(1).flatMap(([key])=>publicServiceRows(key)));$('results').append(text('p','Public services · Nearest available locations · Select a service to narrow results.','note'))}
 else if(state.filter==='services'&&state.sub==='townhall'){rows=ordered(municipalCentres,true);$('results').append(text('p','Mapped municipal offices · Partial Cyprus coverage · Confirm service hours before visiting.','note'))}
