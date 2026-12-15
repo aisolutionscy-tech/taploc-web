@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cyprusPhone,deduplicateNearby} from '../test-lab/engine.mjs';
+import {cyprusPhone,deduplicateNearby,defensibleDistance} from '../test-lab/engine.mjs';
 const a={id:'node/1',name:'MAS',category:'supermarket',lat:34.92,lon:33.62,phone:'+357 24 123456',address:'Main street 10',location_quality:'mapped'};
 test('Cyprus phone formats reconcile',()=>{
  assert.equal(cyprusPhone('00357 24 123456'),'24123456');
@@ -39,4 +39,14 @@ test('mapped duplicate never removes official registration identity',()=>{
  assert.equal(result.length,2);
  assert.ok(result.some(x=>x.id==='cypharm/1'));
  assert.ok(result.some(x=>x.id==='cypharm/2'));
+});
+
+test('pharmacy centroid does not produce a misleading nearest distance',()=>{
+ const fix={lat:34.92,lon:33.62};
+ const point={...fix,category:'pharmacy'};
+ assert.equal(defensibleDistance({...point,location_quality:'approximate'},fix),null);
+ assert.equal(defensibleDistance({...point,category:'duty',location_quality:'approximate'},fix),null);
+ assert.equal(defensibleDistance({...point,lat:null,location_quality:'unlocated'},fix),null);
+ assert.equal(defensibleDistance({...point,location_quality:'exact'},fix),0);
+ assert.ok(defensibleDistance({...point,lat:34.921,location_quality:'address_point'},fix)>0);
 });
