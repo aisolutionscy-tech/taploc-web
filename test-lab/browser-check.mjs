@@ -61,11 +61,24 @@ try {
  const moved=JSON.parse(await page.locator('#metrics').innerText());assert.ok(moved.sqliteQueries>metrics.sqliteQueries);
  await page.locator('#close').click();
  await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.startsWith('Offline ready'),{},{timeout:30000});
- // A broken update must not overwrite the previously validated pack.
- await page.route('**/data/packs/cyprus.sqlite.gz',route=>route.fulfill({status:200,body:'invalid gzip payload',contentType:'application/octet-stream'}));
+ // A stale local pack must display results before a slow update completes.
+ await page.evaluate(()=>localStorage.removeItem('taploc-pack-checked:../data/packs/cyprus.sqlite.gz'));
+ let releaseUpdate;
+ const holdUpdate=new Promise(resolve=>{releaseUpdate=resolve});
+ let updateRequested=false;
+ await page.route('**/data/packs/cyprus.sqlite.gz',async route=>{
+  updateRequested=true;
+  await holdUpdate;
+  await route.fulfill({status:200,body:'invalid gzip payload',contentType:'application/octet-stream'});
+ });
  await page.reload({waitUntil:'load'});
  await page.waitForFunction(()=>document.querySelector('#results article'),{},{timeout:30000});
  await select('Markets');assert.ok(await count()>0&&await count()<=5);
+ assert.equal(updateRequested,true,'Stale pack should trigger a refresh');
+ console.log('Cached POIs rendered while the update response was held');
+ const rejected=page.waitForEvent('console',{predicate:m=>m.text().includes('Rejected POI pack refresh'),timeout:10000});
+ releaseUpdate();
+ await rejected;
  await page.unroute('**/data/packs/cyprus.sqlite.gz');
  await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.startsWith('Offline ready'),{},{timeout:30000});
  console.log('Corrupt downloaded pack rejected; last working SQLite database retained');
