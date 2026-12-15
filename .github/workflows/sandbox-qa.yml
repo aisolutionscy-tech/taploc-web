@@ -33,3 +33,11 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/taploc-http.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/test-lab/index.html >/dev/null && break; sleep 1; done
           node test-lab/browser-check.mjs
+
+  duty-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit December 15 roster against supplied reference
+        run: python3 test-lab/audit-duty-reference.py
