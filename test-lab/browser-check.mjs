@@ -35,7 +35,13 @@ try {
  await page.getByRole('button',{name:'Show more',exact:true}).click();
  assert.ok(await count()>policeBefore,'Nationwide public service pagination must load further named results');
  await page.getByRole('button',{name:'Fire & Rescue',exact:true}).click();
- if(await count()===0)assert.match(await page.locator('#results').innerText(),/Coverage incomplete/);
+ assert.equal(await count(),15,'All official fire stations must be visible');
+ assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),0);
+ await page.getByRole('button',{name:'Courts & Legal Services',exact:true}).click();
+ await page.getByRole('button',{name:'Show more',exact:true}).click();
+ assert.equal(await count(),25);
+ assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),25);
+ assert.equal(await page.locator('#results').getByRole('button',{name:'Directions',exact:true}).count(),0);
  await select('Hospitals & Clinics');assert.match(await page.locator('#status').innerText(),/GeSY registry not connected/);
  await select('Markets');await page.locator('#settings').click();await page.locator('#lat').fill('34.92001');await page.locator('#lon').fill('33.62001');await page.locator('#virtual').click();
  await page.locator('#settings').click();await page.locator('summary').click();let metrics=JSON.parse(await page.locator('#metrics').innerText());assert.ok(metrics.cacheHits>=1);console.log('Sandbox metrics',metrics);await page.locator('#close').click();
@@ -64,7 +70,9 @@ try {
  await page.waitForFunction(()=>/on-duty pharmacies/.test(document.querySelector('#status').textContent)&&document.querySelector('#results article'));
  assert.ok(await count()>0);
  await select('Public Services');await page.getByRole('button',{name:'Citizen Service Centres (KEP)'}).click();assert.equal(await count(),9);
- console.log('Offline reload: markets, pharmacies, duty roster and nine official KEP centres rendered without network');
+ await page.getByRole('button',{name:'Fire & Rescue',exact:true}).click();assert.equal(await count(),15);
+ await page.getByRole('button',{name:'Courts & Legal Services',exact:true}).click();await page.getByRole('button',{name:'Show more',exact:true}).click();assert.equal(await count(),25);
+ console.log('Offline reload: markets, pharmacies, duty, KEP, fire stations and court directory rendered without network');
  assert.deepEqual(errors,[]);
  const noPack=await browser.newContext({serviceWorkers:'block'});
  const emergency=await noPack.newPage();
