@@ -3,6 +3,7 @@ import {prepareOffline} from './offline.mjs';
 import {citizenCentres} from './citizen-centres.mjs';
 import {municipalCentres} from './municipal-centres.mjs';
 import {matchPublicHospitals} from './health-directory.mjs';
+import {reconcileCourts} from './court-locations.mjs';
 const $=id=>document.getElementById(id);
 const categories=[['all','⌖ All'],['food','🛒 Markets'],['pharmacy','✚ Pharmacies'],['atm','▤ ATM'],['fuel','⛽ Fuel'],['health','✚ Hospitals & Clinics'],['services','▣ Public Services']];
 const services=[['sos','Emergency & SOS'],['police','Police'],['fire_station','Fire & Rescue'],['post_office','Postal Services'],['townhall','Municipal Services'],['courthouse','Courts & Legal Services'],['citizen_service','Citizen Service Centres (KEP)']];
@@ -12,7 +13,7 @@ const serviceCache=new Map();
 let healthDirectory=null;
 let governmentServices=null;
 let governmentLoading=false;
-async function loadGovernmentServices(){const response=await fetch('./government-services.json');if(!response.ok)throw Error('Official directory unavailable');const data=await response.json();if(!Array.isArray(data.places)||!data.places.length)throw Error('Invalid official directory');governmentServices=data.places;}
+async function loadGovernmentServices(){const response=await fetch('./government-services.json');if(!response.ok)throw Error('Official directory unavailable');const data=await response.json();if(!Array.isArray(data.places)||!data.places.length)throw Error('Invalid official directory');governmentServices=reconcileCourts(data.places);}
 // Cyprus public numbers, checked against government sources on 2026-12-15.
 // Bundled with the application shell so SOS does not require the POI database.
 const emergencyNumbers=[
@@ -104,7 +105,7 @@ else if(state.filter==='services'&&!state.sub){rows=ordered(services.slice(1).fl
 else if(state.filter==='services'&&state.sub==='townhall'){rows=ordered(municipalCentres,true);$('results').append(text('p','Mapped municipal offices · Partial Cyprus coverage · Confirm service hours before visiting.','note'))}
 else if(state.filter==='services'&&state.sub==='citizen_service'){rows=ordered(citizenCentres,true);$('results').append(text('p','Official Cyprus directory · All centres · Appointment required; confirm before visiting.','note'))}
 else if(state.filter==='services'&&['fire_station','courthouse'].includes(state.sub)&&governmentLoading){$('status').textContent='Loading official directory…';return}
-else if(state.filter==='services'&&['fire_station','courthouse'].includes(state.sub)&&governmentServices){rows=ordered(governmentServices.filter(p=>p.category===state.sub),true);$('results').append(text('p',state.sub==='courthouse'?'Official contact directory · Postal addresses only; distances not yet verified.':'Official fire station directory · Source last modified January 2024; coverage may be incomplete.','note'))}
+else if(state.filter==='services'&&['fire_station','courthouse'].includes(state.sub)&&governmentServices){rows=ordered(governmentServices.filter(p=>p.category===state.sub),true);$('results').append(text('p',state.sub==='courthouse'?'Official contact directory · Mapped court locations first; other addresses remain unverified.':'Official fire station directory · Source last modified January 2024; coverage may be incomplete.','note'))}
 else if(state.filter==='services'&&state.sub){if(!state.db){$('status').textContent='Offline places database unavailable · SOS still accessible';return}if(!serviceCache.has(state.sub))serviceCache.set(state.sub,sql(state.db,'SELECT * FROM places WHERE category=?',[state.sub]));rows=ordered(serviceCache.get(state.sub)).filter(p=>p.distance!==null);if(!rows.length)$('results').append(text('p','No verified named locations in the installed pack for this service. Coverage incomplete.','note'))}
 else{if(!state.db){$('status').textContent='Offline places database unavailable · SOS still accessible';return}rows=ordered(state.rows).filter(p=>p.distance!==null&&p.distance<=20000&&(state.filter==='all'?cap.has(group(p)):state.filter==='services'?p.category===state.sub:group(p)===state.filter));rows=rows.filter(matches);let counts=new Map();if(!state.premium)rows=rows.filter(p=>{let g=group(p),n=counts.get(g)||0;counts.set(g,n+1);return !cap.has(g)||n<5})}
 rows=rows.filter(matches);if(term&&!rows.length)$('results').append(text('p','No matching results in this category.','note'));$('status').textContent=rows.length+' '+(state.duty?'on-duty pharmacies · '+state.date:'nearby results · Distance-ranked')+(state.virtual?' · Virtual GPS':'');for(let p of rows.slice(0,state.page))$('results').append(card(p));if(rows.length>state.page)$('results').append(button('Show more',()=>{state.page+=20;show()}));$('metrics').textContent=JSON.stringify({sqliteQueries:state.queryCount,cacheHits:state.cacheHits,deviceGpsRequests:state.gpsCount,lastQueryMs:Math.round(state.queryMs*100)/100,renderMs:Math.round((performance.now()-t)*100)/100,loadedCandidates:state.rows.length},null,2)}
