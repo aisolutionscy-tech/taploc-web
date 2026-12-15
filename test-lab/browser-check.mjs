@@ -13,6 +13,7 @@ try {
   await route.fulfill({body:readFileSync(require.resolve('sql.js/dist/'+file)),contentType:file.endsWith('.wasm')?'application/wasm':'application/javascript',headers:{'Access-Control-Allow-Origin':'*'}});
  });
  await page.goto('http://127.0.0.1:8765/test-lab/index.html');
+ assert.equal(await page.locator('input[type="search"], #placeSearch, #clearSearch').count(),0,'Nearby must not require text search');
  await page.waitForFunction(()=>document.querySelector('#results article'),{},{timeout:30000});
  const count=()=>page.locator('#results article').count();
  const select=async name=>page.locator('#categories button').filter({hasText:name}).click();
@@ -40,7 +41,6 @@ try {
  await page.getByRole('button',{name:'Courts & Legal Services',exact:true}).click();
  await page.getByRole('button',{name:'Show more',exact:true}).click();
  assert.equal(await count(),25);
- await page.locator('#placeSearch').fill('Larnaca');assert.ok(await count()>0&&await count()<25);assert.match(await page.locator('#results article').first().innerText(),/Larnaca/i);await page.locator('#clearSearch').click();await page.getByRole('button',{name:'Show more',exact:true}).click();assert.equal(await count(),25);
  assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),25);
  assert.equal(await page.locator('#results').getByRole('button',{name:'Directions',exact:true}).count(),0);
  await select('Hospitals & Clinics');assert.match(await page.locator('#status').innerText(),/GeSY registry not connected/);
