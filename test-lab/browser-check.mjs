@@ -27,6 +27,8 @@ try {
  await page.waitForFunction(()=>/on-duty pharmacies/.test(document.querySelector('#status').textContent)&&document.querySelector('#results article'));
  assert.ok(await count()>0);console.log('Duty cards on '+meta.min_date+': '+await count());
  await select('Public Services');await page.getByRole('button',{name:'Emergency & SOS'}).click();assert.equal(await count(),5);for(const n of ['112','199','1401','1441','1460'])assert.ok(await page.locator('#results article').filter({hasText:n}).count());
+ await page.getByRole('button',{name:'Citizen Service Centres (KEP)'}).click();assert.equal(await count(),9);
+ assert.match(await page.locator('#results article').first().innerText(),/ΚΕΠ Λάρνακας/);
  await select('Hospitals & Clinics');assert.match(await page.locator('#status').innerText(),/GeSY registry not connected/);
  await select('Markets');await page.locator('#settings').click();await page.locator('#lat').fill('34.92001');await page.locator('#lon').fill('33.62001');await page.locator('#virtual').click();
  await page.locator('#settings').click();await page.locator('summary').click();let metrics=JSON.parse(await page.locator('#metrics').innerText());assert.ok(metrics.cacheHits>=1);console.log('Sandbox metrics',metrics);await page.locator('#close').click();
@@ -54,7 +56,8 @@ try {
  await page.locator('#duty').click();
  await page.waitForFunction(()=>/on-duty pharmacies/.test(document.querySelector('#status').textContent)&&document.querySelector('#results article'));
  assert.ok(await count()>0);
- console.log('Offline reload: markets, pharmacies and saved duty roster rendered without network');
+ await select('Public Services');await page.getByRole('button',{name:'Citizen Service Centres (KEP)'}).click();assert.equal(await count(),9);
+ console.log('Offline reload: markets, pharmacies, duty roster and nine official KEP centres rendered without network');
  assert.deepEqual(errors,[]);
  const noPack=await browser.newContext({serviceWorkers:'block'});
  const emergency=await noPack.newPage();
