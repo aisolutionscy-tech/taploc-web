@@ -41,3 +41,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Audit December 15 roster against supplied reference
         run: python3 test-lab/audit-duty-reference.py
+
+  duty-official:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare disputed date with government CSV
+        run: python3 test-lab/audit-duty-official.py
