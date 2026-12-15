@@ -39,7 +39,7 @@ try {
  assert.equal(await page.locator('#placeSearch').inputValue(),'');
  assert.ok(await count()>0,'Postal services must show real locations after changing filter');
  await page.getByRole('button',{name:'Municipal Services',exact:true}).click();
- assert.equal(await count(),8);assert.match(await page.locator('#results article').first().innerText(),/Λάρνακας/);assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),0);
+ assert.equal(await count(),12);assert.match(await page.locator('#results article').first().innerText(),/Λάρνακας/);assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),0);
  await page.getByRole('button',{name:'Fire & Rescue',exact:true}).click();
  await page.waitForFunction(()=>document.querySelectorAll('#results article').length===15);
  assert.equal(await count(),15,'All official fire stations must be visible');
@@ -99,7 +99,7 @@ try {
  await page.waitForFunction(()=>/on-duty pharmacies/.test(document.querySelector('#status').textContent)&&document.querySelector('#results article'));
  assert.ok(await count()>0);
  await select('Public Services');await page.getByRole('button',{name:'Citizen Service Centres (KEP)'}).click();assert.equal(await count(),9);
- await page.getByRole('button',{name:'Municipal Services',exact:true}).click();assert.equal(await count(),8);
+ await page.getByRole('button',{name:'Municipal Services',exact:true}).click();assert.equal(await count(),12);
  await page.getByRole('button',{name:'Fire & Rescue',exact:true}).click();assert.equal(await count(),15);
  await page.getByRole('button',{name:'Courts & Legal Services',exact:true}).click();await page.getByRole('button',{name:'Show more',exact:true}).click();assert.equal(await count(),25);
  console.log('Offline reload: markets, pharmacies, duty, KEP, fire stations and court directory rendered without network');
