@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'test-lab/**'
+      - 'test/**'
       - 'data/packs/cyprus.sqlite.gz'
       - 'data/duty/**'
       - '.github/workflows/sandbox-qa.yml'
