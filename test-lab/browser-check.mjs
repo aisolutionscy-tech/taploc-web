@@ -35,6 +35,7 @@ try {
  await page.getByRole('button',{name:'Show more',exact:true}).click();
  assert.ok(await count()>policeBefore,'Nationwide public service pagination must load further named results');
  await page.getByRole('button',{name:'Fire & Rescue',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelectorAll('#results article').length===15);
  assert.equal(await count(),15,'All official fire stations must be visible');
  assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),0);
  await page.getByRole('button',{name:'Courts & Legal Services',exact:true}).click();
@@ -60,6 +61,14 @@ try {
  const moved=JSON.parse(await page.locator('#metrics').innerText());assert.ok(moved.sqliteQueries>metrics.sqliteQueries);
  await page.locator('#close').click();
  await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.startsWith('Offline ready'),{},{timeout:30000});
+ // A broken update must not overwrite the previously validated pack.
+ await page.route('**/data/packs/cyprus.sqlite.gz',route=>route.fulfill({status:200,body:'invalid gzip payload',contentType:'application/octet-stream'}));
+ await page.reload({waitUntil:'load'});
+ await page.waitForFunction(()=>document.querySelector('#results article'),{},{timeout:30000});
+ await select('Markets');assert.ok(await count()>0&&await count()<=5);
+ await page.unroute('**/data/packs/cyprus.sqlite.gz');
+ await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.startsWith('Offline ready'),{},{timeout:30000});
+ console.log('Corrupt downloaded pack rejected; last working SQLite database retained');
  await page.unroute('https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/**');
  await context.setOffline(true);
  await page.reload({waitUntil:'load'});
