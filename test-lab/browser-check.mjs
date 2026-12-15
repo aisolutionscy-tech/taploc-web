@@ -30,5 +30,18 @@ try {
  await select('Hospitals & Clinics');assert.match(await page.locator('#status').innerText(),/GeSY registry not connected/);
  await select('Markets');await page.locator('#settings').click();await page.locator('#lat').fill('34.92001');await page.locator('#lon').fill('33.62001');await page.locator('#virtual').click();
  await page.locator('#settings').click();await page.locator('summary').click();let metrics=JSON.parse(await page.locator('#metrics').innerText());assert.ok(metrics.cacheHits>=1);console.log('Sandbox metrics',metrics);await page.locator('#close').click();
- assert.deepEqual(errors,[]);console.log('Browser checks passed');
+ // Category switching must work without connectivity after the country pack is loaded.
+ await context.setOffline(true);
+ await select('All');assert.ok(await count()>0&&await count()<=20);
+ await select('Markets');assert.ok(await count()>0&&await count()<=5);
+ await select('Pharmacies');assert.ok(await count()>0&&await count()<=5);
+ await page.locator('#duty').click();assert.ok(await count()>0);
+ await context.setOffline(false);
+ await select('Markets');
+ await page.locator('#settings').click();await page.locator('#lat').fill('35.17');await page.locator('#lon').fill('33.36');await page.locator('#virtual').click();
+ await page.locator('#settings').click();
+ if(!(await page.locator('details').getAttribute('open')!==null))await page.locator('summary').click();
+ const moved=JSON.parse(await page.locator('#metrics').innerText());assert.ok(moved.sqliteQueries>metrics.sqliteQueries);
+ await page.locator('#close').click();
+ assert.deepEqual(errors,[]);console.log('Browser checks passed; offline category switching and significant movement verified');
 }finally{await browser.close()}
