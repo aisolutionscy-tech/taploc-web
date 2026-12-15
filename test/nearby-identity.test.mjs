@@ -31,3 +31,12 @@ test('records without usable names do not appear',()=>{
 test('distinct categories do not merge',()=>{
  assert.equal(deduplicateNearby([a,{...a,id:'node/2',category:'atm'}]).length,2);
 });
+
+test('mapped duplicate never removes official registration identity',()=>{
+ const p={...a,id:'cypharm/1',name:'Pharmacy',category:'pharmacy',location_quality:'address_point'};
+ const mapped={...p,id:'node/3',location_quality:'exact'};
+ const result=deduplicateNearby([p,mapped,{...p,id:'cypharm/2'}]);
+ assert.equal(result.length,2);
+ assert.ok(result.some(x=>x.id==='cypharm/1'));
+ assert.ok(result.some(x=>x.id==='cypharm/2'));
+});
