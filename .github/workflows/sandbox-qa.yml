@@ -1,0 +1,35 @@
+name: TapLoc Sandbox browser QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'test-lab/**'
+      - 'data/packs/cyprus.sqlite.gz'
+      - 'data/duty/**'
+      - '.github/workflows/sandbox-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax and existing web tests
+        run: |
+          node --check test-lab/sandbox.mjs
+          node --check test-lab/engine.mjs
+          node --test test/*.test.mjs
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright@1.58.2 sql.js@1.13.0
+          npx playwright install --with-deps chromium
+      - name: Run actual SQLite browser feature checks
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/taploc-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/test-lab/index.html >/dev/null && break; sleep 1; done
+          node test-lab/browser-check.mjs
