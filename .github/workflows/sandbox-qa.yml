@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'test-lab/**'
+      - 'poi_tools/reconcile_registry_locations.py'
+      - 'poi_tools/test_reconcile_registry_locations.py'
       - 'test/**'
       - 'data/packs/cyprus.sqlite.gz'
       - 'data/duty/**'
@@ -90,6 +92,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Test pharmacy registry reconciliation
+        run: python3 -m unittest discover -s poi_tools -p 'test_reconcile_registry_locations.py' -v
       - name: Stage and validate native-compatible QA SQLite pack
         run: python3 test-lab/stage-shared-pack.py
       - uses: actions/upload-artifact@v4
