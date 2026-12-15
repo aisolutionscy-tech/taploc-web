@@ -50,7 +50,7 @@ try {
  await page.locator('#placeSearch').fill('Larnaca');assert.ok(await count()>0&&await count()<25);assert.match(await page.locator('#results article').first().innerText(),/Larnaca/i);await page.locator('#clearSearch').click();await page.getByRole('button',{name:'Show more',exact:true}).click();assert.equal(await count(),25);
  assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),25);
  assert.equal(await page.locator('#results').getByRole('button',{name:'Directions',exact:true}).count(),0);
- await select('Hospitals & Clinics');assert.match(await page.locator('#status').innerText(),/GeSY registry not connected/);
+ await select('Hospitals & Clinics');const healthCount=await count();assert.ok(healthCount>0&&healthCount<=8,'Official hospital subset must contain mapped locations only');assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),0);assert.match(await page.locator('#results').innerText(),/Official public hospitals/);console.log('Official public hospitals mapped: '+healthCount+'/8');
  await select('Markets');await page.locator('#settings').click();await page.locator('#lat').fill('34.92001');await page.locator('#lon').fill('33.62001');await page.locator('#virtual').click();
  await page.locator('#settings').click();await page.locator('summary').click();let metrics=JSON.parse(await page.locator('#metrics').innerText());assert.ok(metrics.cacheHits>=1);console.log('Sandbox metrics',metrics);await page.locator('#close').click();
  // Category switching must work without connectivity after the country pack is loaded.
@@ -102,7 +102,7 @@ try {
  await page.getByRole('button',{name:'Municipal Services',exact:true}).click();assert.equal(await count(),12);
  await page.getByRole('button',{name:'Fire & Rescue',exact:true}).click();assert.equal(await count(),15);
  await page.getByRole('button',{name:'Courts & Legal Services',exact:true}).click();await page.getByRole('button',{name:'Show more',exact:true}).click();assert.equal(await count(),25);
- console.log('Offline reload: markets, pharmacies, duty, KEP, fire stations and court directory rendered without network');
+ await select('Hospitals & Clinics');assert.equal(await count(),healthCount);console.log('Offline reload: markets, pharmacies, duty, KEP, fire stations, courts and official hospitals rendered without network');
  assert.deepEqual(errors,[]);
  const noPack=await browser.newContext({serviceWorkers:'block'});
  const emergency=await noPack.newPage();
