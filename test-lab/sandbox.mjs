@@ -1,6 +1,7 @@
 import {meters,simulate,deduplicateNearby} from './engine.mjs';
 import {prepareOffline} from './offline.mjs';
 import {citizenCentres} from './citizen-centres.mjs';
+import {municipalCentres} from './municipal-centres.mjs';
 const $=id=>document.getElementById(id);
 const categories=[['all','⌖ All'],['food','🛒 Markets'],['pharmacy','✚ Pharmacies'],['atm','▤ ATM'],['fuel','⛽ Fuel'],['health','✚ Hospitals & Clinics'],['services','▣ Public Services']];
 const services=[['sos','Emergency & SOS'],['police','Police'],['fire_station','Fire & Rescue'],['post_office','Postal Services'],['townhall','Municipal Services'],['courthouse','Courts & Legal Services'],['citizen_service','Citizen Service Centres (KEP)']];
@@ -81,6 +82,7 @@ function ordered(rows,roster=false){const named=rows.filter(p=>title(p)).map(p=>
 function card(p){let a=text('article'),top=text('div',null,'top');let icon=({food:'🛒',pharmacy:'✚',duty:'✚',atm:'▤',fuel:'⛽',health:'✚',services:'▣'})[group(p)]??'⌖';top.append(text('span',icon,'symbol'),text('span',p.name,'name'),text('span',p.distance===null?'Distance unavailable':(p.location_quality&&p.location_quality!=='exact'?'≈':'')+(p.distance<1000?Math.round(p.distance)+' m':(p.distance/1000).toFixed(2)+' km'),'distance'));a.append(top,text('div',state.duty?'On duty · '+state.date:group(p)==='food'?'Market':p.category.replaceAll('_',' '),'meta'));if(p.location_quality&&p.location_quality!=='exact')a.append(text('div',p.distance===null?'Check address before visiting':'Approximate distance','note'));if(p.address)a.append(text('div',p.address,'address'));let actions=text('div',null,'actions');if((valid(p)||p.address)&&!(p.category==='courthouse'&&!valid(p))){actions.append(button('Directions',()=>{let destination=valid(p)&&p.location_quality==='exact'?p.lat+','+p.lon:p.name+', '+(p.address??'Cyprus');if(confirm('Open external Google Maps for this destination?'))window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination),'_blank','noopener')}))}let phone=String(p.phone??'').match(/\+?\d[\d ()-]{5,}\d/)?.[0];if(phone)actions.append(button('Call',()=>alert('QA preview — no call placed. Number: '+phone)));a.append(actions);return a}
 function publicServiceRows(key){
  if(key==='citizen_service')return citizenCentres;
+ if(key==='townhall')return municipalCentres;
  if(['fire_station','courthouse'].includes(key)&&governmentServices)return governmentServices.filter(p=>p.category===key);
  if(!state.db)return [];
  if(!serviceCache.has(key))serviceCache.set(key,sql(state.db,'SELECT * FROM places WHERE category=?',[key]));
@@ -91,6 +93,7 @@ if(state.duty){if(!state.dutyDb){$('status').textContent=state.dutyLoading?'Load
 else if(state.filter==='health'){$('status').textContent='GeSY registry not connected — unverified healthcare results intentionally hidden';return}
 else if(state.filter==='services'&&state.sub==='sos'){$('status').textContent=state.sub==='sos'?'Emergency & SOS · QA preview':'Choose a public service';if(state.sub==='sos')for(let [n,v,description,source] of emergencyNumbers){let a=text('article');a.append(text('strong',n),text('p',v,'name'),text('p',description,'meta'));let link=text('a','Official source','meta');link.href=source;link.target='_blank';link.rel='noopener noreferrer';a.append(button('Test call',()=>alert('QA preview — no call placed. Number: '+v)),link);$('results').append(a)}return}
 else if(state.filter==='services'&&!state.sub){rows=ordered(services.slice(1).flatMap(([key])=>publicServiceRows(key)));$('results').append(text('p','Public services · Nearest available locations · Select a service to narrow results.','note'))}
+else if(state.filter==='services'&&state.sub==='townhall'){rows=ordered(municipalCentres,true);$('results').append(text('p','Mapped municipal offices · Partial Cyprus coverage · Confirm service hours before visiting.','note'))}
 else if(state.filter==='services'&&state.sub==='citizen_service'){rows=ordered(citizenCentres,true);$('results').append(text('p','Official Cyprus directory · All centres · Appointment required; confirm before visiting.','note'))}
 else if(state.filter==='services'&&['fire_station','courthouse'].includes(state.sub)&&governmentLoading){$('status').textContent='Loading official directory…';return}
 else if(state.filter==='services'&&['fire_station','courthouse'].includes(state.sub)&&governmentServices){rows=ordered(governmentServices.filter(p=>p.category===state.sub),true);$('results').append(text('p',state.sub==='courthouse'?'Official contact directory · Postal addresses only; distances not yet verified.':'Official fire station directory · Source last modified January 2024; coverage may be incomplete.','note'))}
