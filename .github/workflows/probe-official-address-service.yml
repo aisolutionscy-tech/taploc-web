@@ -1,0 +1,21 @@
+name: TapLoc official address service evidence
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'test-lab/probe-official-address-service.py'
+      - '.github/workflows/probe-official-address-service.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 test-lab/probe-official-address-service.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: official-address-probe
+          path: official-address-probe.json
