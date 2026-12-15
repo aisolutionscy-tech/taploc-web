@@ -23,7 +23,33 @@ const state={fix:{lat:34.92,lon:33.62,accuracy:null},virtual:true,filter:'all',s
 const text=(tag,value,cls)=>{let n=document.createElement(tag);n.textContent=value??'';if(cls)n.className=cls;return n};
 function button(label,fn,cls){let n=text('button',label,cls);n.type='button';n.onclick=fn;return n}
 function sql(db,q,args=[]){let st=db.prepare(q,args),out=[];try{while(st.step())out.push(st.getAsObject());return out}finally{st.free()}}
-async function pack(url,SQL){let res;const cache=await window.caches?.open('taploc-sandbox-packs-v1').catch(()=>null);try{res=await fetch(url,{cache:'no-cache'});if(!res.ok)throw Error('HTTP '+res.status);if(cache)await cache.put(url,res.clone()).catch(()=>{})}catch(e){res=await cache?.match(url);if(!res)throw e}const bytes=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return new SQL.Database(new Uint8Array(bytes))}
+async function pack(url,SQL){
+ const cache=await window.caches?.open('taploc-sandbox-packs-v1').catch(()=>null);
+ const table=url.includes('/duty/')?'duties':'places';
+ async function decode(response){
+  const bytes=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const db=new SQL.Database(new Uint8Array(bytes));
+  try{
+   if(!sql(db,"SELECT name FROM sqlite_master WHERE type='table' AND name=?",[table]).length)throw Error('Missing expected table');
+   if(!sql(db,'SELECT 1 FROM '+table+' LIMIT 1').length)throw Error('Empty database');
+   if(sql(db,'PRAGMA quick_check(1)')[0]?.quick_check!=='ok')throw Error('SQLite integrity check failed');
+   return db;
+  }catch(e){db.close();throw e}
+ }
+ try{
+  const response=await fetch(url,{cache:'no-cache'});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const copy=cache?response.clone():null;
+  const db=await decode(response);
+  // Only replace the last known working pack after validation succeeds.
+  if(copy)await cache.put(url,copy).catch(()=>{});
+  return db;
+ }catch(error){
+  const saved=await cache?.match(url);
+  if(!saved)throw error;
+  return decode(saved);
+ }
+}
 function group(p){return Object.keys(groups).find(k=>groups[k].includes(p.category))??p.category}
 function valid(p){return Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180}
 function title(p){return [p.name,p.brand,p.operator,p.network].find(x=>typeof x==='string'&&x.trim())?.trim()??''}
