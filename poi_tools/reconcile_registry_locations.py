@@ -110,3 +110,38 @@ def apply_qa(db):
             WHERE id=? AND category='pharmacy' AND location_quality IN ('approximate','unlocated')""",
             (m['lat'],m['lon'],source,'cypharm/'+reg))
     return {'matched':len(matches),'reasons':reasons,'matches':matches}
+
+def apply_reviewed_qa(db, evidence):
+    """Apply individually corroborated existing OSM points to QA only.
+
+    Exact snapshot guards prevent silently reusing a review for changed
+    business identities or moved map points. Never use third-party coordinates.
+    """
+    assert evidence.get('qa_only') is True
+    entries=evidence['entries']
+    assert len({str(e['registration']) for e in entries})==len(entries)
+    assert len({e['map_source_id'] for e in entries})==len(entries)
+    registry=[dict(r) for r in db.execute('SELECT * FROM pharmacy_registry')]
+    mapped=[dict(r) for r in db.execute("""SELECT id,name,address,phone,lat,lon,location_quality FROM places
+        WHERE category='pharmacy' AND (id LIKE 'node/%' OR id LIKE 'way/%' OR id LIKE 'relation/%')""")]
+    eligible={(m['registration'],m['map_source_id']):m for m in review_name_candidates(registry,mapped)['candidates']}
+    applied=[]
+    for e in entries:
+        reg=str(e['registration'])
+        m=eligible.get((reg,e['map_source_id']))
+        assert m is not None, 'Stale or ambiguous reviewed candidate: '+reg
+        r=next(r for r in registry if str(r['registration'])==reg)
+        assert r['name']==e['expected_name'] and r['address']==e['expected_address'], 'Changed registry identity: '+reg
+        assert phone(r['phone'])==e['expected_phone'], 'Changed registry phone: '+reg
+        assert m['candidate_lat']==e['osm_lat'] and m['candidate_lon']==e['osm_lon'], 'Changed OSM coordinates: '+reg
+        assert e['review_source'].startswith('https://') and e['review_note'].strip()
+        source='qa-reviewed-osm:'+e['map_source_id']
+        params=(m['candidate_lat'],m['candidate_lon'],source)
+        changed=db.execute("""UPDATE pharmacy_registry SET lat=?,lon=?,location_quality='mapped',source=?
+            WHERE registration=? AND location_quality IN ('approximate','unlocated')""",(*params,reg))
+        assert changed.rowcount==1
+        changed=db.execute("""UPDATE places SET lat=?,lon=?,location_quality='mapped',source=?
+            WHERE id=? AND category='pharmacy' AND location_quality IN ('approximate','unlocated')""",(*params,'cypharm/'+reg))
+        assert changed.rowcount==1
+        applied.append({'registration':reg,'map_source_id':e['map_source_id'],'review_source':e['review_source'],'quality':'mapped'})
+    return {'applied':len(applied),'entries':applied,'qa_only':True}
