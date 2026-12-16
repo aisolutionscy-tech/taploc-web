@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Stage a shared Cyprus SQLite candidate for native QA; never publish production data."""
-import collections,gzip,hashlib,json,math,pathlib,sqlite3,subprocess,sys
+import collections,gzip,hashlib,json,math,pathlib,sqlite3,subprocess,sys,datetime,shutil
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/'poi_tools'))
 from reconcile_registry_locations import apply_qa
 ROOT=pathlib.Path('.')
@@ -73,5 +73,28 @@ report['sha256']=hashlib.sha256(dbfile.read_bytes()).hexdigest()
 compressed=OUT/'cyprus.sqlite.gz'
 compressed.write_bytes(gzip.compress(dbfile.read_bytes(),mtime=0))
 report['archive_sha256']=hashlib.sha256(compressed.read_bytes()).hexdigest()
+# Produce an isolated, native-shaped catalog with the staged checksums.
+# Do not modify the published data/countries.json or production archive.
+qa_root=OUT/'native-fixture'
+qa_path=qa_root/meta['path']
+qa_path.parent.mkdir(parents=True,exist_ok=True)
+shutil.copyfile(compressed,qa_path)
+timestamp=datetime.datetime.now(datetime.timezone.utc).isoformat()
+qa_meta=dict(meta,sha256=report['sha256'],archive_sha256=report['archive_sha256'],
+    places=original_count+sum(counts.values()),compressed_bytes=compressed.stat().st_size,
+    verified_at=timestamp,qa_only=True,
+    additional_source=meta.get('additional_source','')+'; QA public directory: SHSO, Cyprus public data and OSM')
+qa_catalog={'schema_version':catalog['schema_version'],'countries':[qa_meta],
+    'updated_at':timestamp,'qa_only':True}
+(qa_root/'data/countries.json').write_text(json.dumps(qa_catalog,ensure_ascii=False,indent=2)+'\n')
+# Verify the exact catalog/archive pair from the fixture, independent of the
+# report. A stale base hash or wrong byte count must fail before artifact upload.
+loaded=json.loads((qa_root/'data/countries.json').read_text())['countries'][0]
+fixture_bytes=(qa_root/loaded['path']).read_bytes()
+assert len(fixture_bytes)==loaded['compressed_bytes']
+assert hashlib.sha256(fixture_bytes).hexdigest()==loaded['archive_sha256']
+assert hashlib.sha256(gzip.decompress(fixture_bytes)).hexdigest()==loaded['sha256']
+report['native_fixture']={'path':'native-fixture/data/countries.json','places':loaded['places'],
+    'compressed_bytes':loaded['compressed_bytes'],'sha256':loaded['sha256'],'qa_only':True}
 (OUT/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
 print(json.dumps(report,ensure_ascii=False,indent=2))
