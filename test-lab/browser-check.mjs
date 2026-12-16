@@ -32,8 +32,14 @@ try {
  await page.getByRole('button',{name:'Police',exact:true}).click();
  assert.ok(await count()>5,'Public services must not have the Free Edition five-result cap');
  const policeBefore=await count();
+ assert.equal(await page.getByRole('button',{name:'Show more',exact:true}).count(),0,'Free must not expose pagination controls');
+ await page.locator('#settings').click();await page.locator('#premium').check();await page.locator('#close').click();
+ assert.ok(await count()<policeBefore,'Premium preview uses paged results');
  await page.getByRole('button',{name:'Show more',exact:true}).click();
- assert.ok(await count()>policeBefore,'Nationwide public service pagination must load further named results');
+ assert.ok(await count()>20,'Premium pagination loads additional results');
+ await page.locator('#settings').click();await page.locator('#premium').uncheck();await page.locator('#close').click();
+ assert.equal(await count(),policeBefore,'Returning to Free preserves the complete public directory');
+ assert.equal(await page.getByRole('button',{name:'Show more',exact:true}).count(),0);
  await page.locator('#placeSearch').fill('zz_no_such_service_zz');assert.equal(await count(),0);
  await page.getByRole('button',{name:'Postal Services',exact:true}).click();
  assert.equal(await page.locator('#placeSearch').inputValue(),'');
@@ -45,9 +51,9 @@ try {
  assert.equal(await count(),15,'All official fire stations must be visible');
  assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),0);
  await page.getByRole('button',{name:'Courts & Legal Services',exact:true}).click();
- await page.getByRole('button',{name:'Show more',exact:true}).click();
  assert.equal(await count(),25);
- await page.locator('#placeSearch').fill('Larnaca');assert.ok(await count()>0&&await count()<25);assert.match(await page.locator('#results article').first().innerText(),/Larnaca/i);await page.locator('#clearSearch').click();await page.getByRole('button',{name:'Show more',exact:true}).click();assert.equal(await count(),25);
+ assert.equal(await page.getByRole('button',{name:'Show more',exact:true}).count(),0);
+ await page.locator('#placeSearch').fill('Larnaca');assert.ok(await count()>0&&await count()<25);assert.match(await page.locator('#results article').first().innerText(),/Larnaca/i);await page.locator('#clearSearch').click();assert.equal(await count(),25);
  assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),21);
  assert.equal(await page.locator('#results').getByRole('button',{name:'Directions',exact:true}).count(),4);
  await select('Hospitals & Clinics');const healthCount=await count();assert.equal(healthCount,8,'All eight official public hospitals must contain mapped locations');assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),0);assert.match(await page.locator('#results').innerText(),/Official public hospitals/);console.log('Official public hospitals mapped: '+healthCount+'/8');
@@ -65,11 +71,17 @@ try {
   assert.equal(await section.getByRole('button',{name:/Show all/}).count(),0);
  }
  const municipality=page.locator('#results [data-group="townhall"]');
+ assert.equal(await municipality.locator('article').count(),15);
+ assert.equal(await page.locator('#results').getByRole('button',{name:/^Show (all|more|less)/}).count(),0);
+ await page.locator('#settings').click();await page.locator('#premium').check();await page.locator('#close').click();
  assert.equal(await municipality.locator('article').count(),5);
  await municipality.getByRole('button',{name:'Show all 15',exact:true}).click();
  assert.equal(await municipality.locator('article').count(),15);
  await municipality.getByRole('button',{name:'Show less',exact:true}).click();
  assert.equal(await municipality.locator('article').count(),5);
+ await page.locator('#settings').click();await page.locator('#premium').uncheck();await page.locator('#close').click();
+ assert.equal(await municipality.locator('article').count(),15);
+ assert.equal(await page.locator('#results').getByRole('button',{name:/^Show (all|more|less)/}).count(),0);
  console.log('Grouped All validated offline, including nationwide services and Free caps');
  await select('Markets');assert.ok(await count()>0&&await count()<=5);
  await select('Pharmacies');assert.ok(await count()>0&&await count()<=5);
@@ -116,7 +128,7 @@ try {
  await select('Public Services');await page.getByRole('button',{name:'Citizen Service Centres (KEP)'}).click();assert.equal(await count(),9);
  await page.getByRole('button',{name:'Municipal Services',exact:true}).click();assert.equal(await count(),15);
  await page.getByRole('button',{name:'Fire & Rescue',exact:true}).click();assert.equal(await count(),15);
- await page.getByRole('button',{name:'Courts & Legal Services',exact:true}).click();await page.getByRole('button',{name:'Show more',exact:true}).click();assert.equal(await count(),25);
+ await page.getByRole('button',{name:'Courts & Legal Services',exact:true}).click();assert.equal(await count(),25);
  await select('Hospitals & Clinics');assert.equal(await count(),healthCount);console.log('Offline reload: markets, pharmacies, duty, KEP, fire stations, courts and official hospitals rendered without network');
  assert.deepEqual(errors,[]);
  const noPack=await browser.newContext({serviceWorkers:'block'});
