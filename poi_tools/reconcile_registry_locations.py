@@ -135,6 +135,8 @@ def apply_reviewed_qa(db, evidence):
         assert phone(r['phone'])==e['expected_phone'], 'Changed registry phone: '+reg
         assert m['candidate_lat']==e['osm_lat'] and m['candidate_lon']==e['osm_lon'], 'Changed OSM coordinates: '+reg
         assert e['review_source'].startswith('https://') and e['review_note'].strip()
+        if e.get('require_osm_phone_match',False):
+            assert m['same_phone'], 'Reviewed OSM telephone no longer matches: '+reg
         source='qa-reviewed-osm:'+e['map_source_id']
         params=(m['candidate_lat'],m['candidate_lon'],source)
         changed=db.execute("""UPDATE pharmacy_registry SET lat=?,lon=?,location_quality='mapped',source=?
