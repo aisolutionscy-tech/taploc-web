@@ -1,6 +1,6 @@
 import unittest
 import sqlite3
-from reconcile_registry_locations import reconcile, review_name_candidates, apply_reviewed_qa
+from reconcile_registry_locations import reconcile, review_name_candidates, apply_reviewed_qa, summarize_review_progress
 
 class RegistryReconciliationTest(unittest.TestCase):
     def setUp(self):
@@ -77,5 +77,39 @@ class RegistryReconciliationTest(unittest.TestCase):
             (self.p['lat'],self.p['lon'],'mapped'))
         self.assertEqual(db.execute('SELECT COUNT(*) FROM pharmacy_registry').fetchone()[0],1)
         self.assertEqual(db.execute('SELECT COUNT(*) FROM places').fetchone()[0],2)
+
+class ReviewProgressTest(unittest.TestCase):
+    def setUp(self):
+        self.manifest={'qa_only':True,'entries':[{'registration':'1'}],
+            'deferred_reviews':{'entries':[{'registration':'2','map_source_id':'node/2',
+                'reason':'Uncertain building','review_source':'https://example.org/review'}]}}
+        self.queue={'candidate_count':2,'candidates':[
+            {'registration':'2','map_source_id':'node/2'},
+            {'registration':'3','map_source_id':'node/3'}]}
+
+    def test_progress_separates_deferred_and_unreviewed(self):
+        p=summarize_review_progress(self.manifest,self.queue)
+        self.assertEqual((p['shortlist_size'],p['reviewed_applied'],p['reviewed_deferred'],p['unreviewed']), (3,1,1,1))
+        self.assertEqual(p['unreviewed_registrations'],['3'])
+
+    def test_overlap_fails(self):
+        self.manifest['entries'].append({'registration':'2'})
+        with self.assertRaisesRegex(AssertionError,'overlap'):
+            summarize_review_progress(self.manifest,self.queue)
+
+    def test_stale_deferred_map_fails(self):
+        self.queue['candidates'][0]['map_source_id']='node/4'
+        with self.assertRaisesRegex(AssertionError,'Stale deferred'):
+            summarize_review_progress(self.manifest,self.queue)
+
+    def test_duplicate_deferred_fails(self):
+        self.manifest['deferred_reviews']['entries'] *= 2
+        with self.assertRaisesRegex(AssertionError,'Duplicate deferred'):
+            summarize_review_progress(self.manifest,self.queue)
+
+    def test_applied_still_pending_fails(self):
+        self.queue['candidates'][1]['registration']='1'
+        with self.assertRaisesRegex(AssertionError,'still pending'):
+            summarize_review_progress(self.manifest,self.queue)
 
 if __name__=='__main__':unittest.main()

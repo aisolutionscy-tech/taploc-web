@@ -120,58 +120,208 @@
       "review_source": "https://cyprus-pharmacies.com/el/pharmacy/779-tsikkini-ioanna",
       "secondary_review_source": "https://www.cytayellowpages.com.cy/profile/27705/%CF%84%CF%83%CE%B9%CE%BA%CE%BA%CE%B9%CE%BD%CE%B7-%CE%B9%CF%89%CE%B1%CE%BD%CE%BD%CE%B1/limassol/el",
       "review_note": "Cyprus-pharmacies directory agrees on business name, number 27E and public phone; its directions link is 8.9 m from the existing OSM point. CYTA Yellow Pages separately corroborates business and phone at building 27. External map provenance is not certified; retain existing OSM point as mapped in QA only."
+    },
+    {
+      "registration": "973",
+      "map_source_id": "node/4415110889",
+      "expected_name": "Φαρμακείο Ρένα Τσαγγάρη",
+      "expected_address": "Μακαρίου Γ' 6A, Αρεδιού",
+      "expected_phone": "22633450",
+      "osm_lat": 35.0515617,
+      "osm_lon": 33.200823,
+      "review_source": "https://cyprus-pharmacies.com/el/pharmacy/973-tsangari-rena",
+      "secondary_review_source": "https://pharmacymap.cy/pharmacy/973",
+      "review_note": "Cyprus-pharmacies directory agrees on registration identity, street address and public business phone; its published directions target differs from the existing OSM point by 1.3 m. The secondary listing corroborates identity/address/phone (may use the same official registry). Map source provenance is not independently established; not a survey or owner confirmation. Reuse only the existing OSM point for QA; no external coordinates imported."
+    },
+    {
+      "registration": "966",
+      "map_source_id": "node/9267777812",
+      "expected_name": "Φαρμακείο Ανδρέας Άσπρος",
+      "expected_address": "Θεσσαλονίκης 72Α, Λεμεσός",
+      "expected_phone": "25339066",
+      "osm_lat": 34.6862914,
+      "osm_lon": 33.0383302,
+      "review_source": "https://cyprus-pharmacies.com/pharmacy/966-aspros-andreas",
+      "secondary_review_source": "https://11880.cy/en/business/limassol-c5aafd",
+      "review_note": "Cyprus-pharmacies directory agrees on registration identity, street address and public business phone; its published directions target differs from the existing OSM point by 2.3 m. The secondary listing corroborates identity/address/phone (may use the same official registry). Map source provenance is not independently established; not a survey or owner confirmation. Reuse only the existing OSM point for QA; no external coordinates imported."
+    },
+    {
+      "registration": "947",
+      "map_source_id": "node/1702578317",
+      "expected_name": "Φαρμακείο Φωτεινή Βασιλοπούλου",
+      "expected_address": "Τζών Κένετυ 6Γ, Λεμεσός",
+      "expected_phone": "25585840",
+      "osm_lat": 34.6865556,
+      "osm_lon": 33.0595218,
+      "review_source": "https://cyprus-pharmacies.com/el/pharmacy/947-vasilopoulou-foteini",
+      "secondary_review_source": "https://www.ygeiawatch.com.cy/listing/fwteinh-basilopoyloy",
+      "review_note": "Cyprus-pharmacies directory agrees on registration identity, street address and public business phone; its published directions target differs from the existing OSM point by 9.9 m. The secondary listing corroborates identity/address/phone (may use the same official registry). Map source provenance is not independently established; not a survey or owner confirmation. Reuse only the existing OSM point for QA; no external coordinates imported."
+    },
+    {
+      "registration": "652",
+      "map_source_id": "node/10131120316",
+      "expected_name": "Φαρμακείο Έλλη Κωνσταντινίδου",
+      "expected_address": "Σπύρου Κυπριανού 55Β, Κάτω Πολεμίδια",
+      "expected_phone": "25387225",
+      "osm_lat": 34.6827272,
+      "osm_lon": 33.0128231,
+      "review_source": "https://cyprus-pharmacies.com/pharmacy/652-konstantinidou-elli",
+      "secondary_review_source": "https://pharmacymap.cy/pharmacy/652",
+      "review_note": "Cyprus-pharmacies directory agrees on registration identity, street address and public business phone; its published directions target differs from the existing OSM point by 3.0 m. The secondary listing corroborates identity/address/phone (may use the same official registry). Map source provenance is not independently established; not a survey or owner confirmation. Reuse only the existing OSM point for QA; no external coordinates imported."
+    },
+    {
+      "registration": "1054",
+      "map_source_id": "node/4902222921",
+      "expected_name": "Φαρμακείο Φίλιππος Παπαδόπουλος",
+      "expected_address": "Γεωργίου Α΄ 83, Γερμασόγεια",
+      "expected_phone": "25105282",
+      "osm_lat": 34.696421,
+      "osm_lon": 33.0890705,
+      "review_source": "https://cyprus-pharmacies.com/pharmacy/1054-papadopoulos-filippos",
+      "secondary_review_source": "https://www.ygeiawatch.com.cy/listing/filippos-papadopoylos",
+      "review_note": "Cyprus-pharmacies directory agrees on registration identity, street address and public business phone; its published directions target differs from the existing OSM point by 7.9 m. The secondary listing corroborates identity/address/phone (may use the same official registry). Map source provenance is not independently established; not a survey or owner confirmation. Reuse only the existing OSM point for QA; no external coordinates imported."
+    },
+    {
+      "registration": "1289",
+      "map_source_id": "node/12346125845",
+      "expected_name": "Φαρμακείο Αλίκη Μαρίνα Ποντίκη",
+      "expected_address": "Βασιλέως Γεωργίου Α' 34, Γερμασόγεια",
+      "expected_phone": "25222883",
+      "osm_lat": 34.6957844,
+      "osm_lon": 33.0885574,
+      "review_source": "https://cyprus-pharmacies.com/pharmacy/1289-pontiki-aliki-marina",
+      "secondary_review_source": "https://11880.cy/farmakeio/1289",
+      "review_note": "Cyprus-pharmacies directory agrees on registration identity, street address and public business phone; its published directions target differs from the existing OSM point by 1.3 m. The secondary listing corroborates identity/address/phone (may use the same official registry). Map source provenance is not independently established; not a survey or owner confirmation. Reuse only the existing OSM point for QA; no external coordinates imported."
+    },
+    {
+      "registration": "1006",
+      "map_source_id": "node/4479913893",
+      "expected_name": "Φαρμακείο Κατερίνα Σκούρου",
+      "expected_address": "Παν. Αναγνωστοπούλου 43, Κάτω Πολεμίδια",
+      "expected_phone": "25715991",
+      "osm_lat": 34.6804326,
+      "osm_lon": 33.001974,
+      "review_source": "https://cyprus-pharmacies.com/pharmacy/1006-skourou-katerina",
+      "secondary_review_source": "https://www.ygeiawatch.com.cy/listing/katerina-skoyroy",
+      "review_note": "Cyprus-pharmacies directory agrees on registration identity, street address and public business phone; its published directions target differs from the existing OSM point by 3.3 m. The secondary listing corroborates identity/address/phone (may use the same official registry). Map source provenance is not independently established; not a survey or owner confirmation. Reuse only the existing OSM point for QA; no external coordinates imported."
+    },
+    {
+      "registration": "612",
+      "map_source_id": "node/4401047589",
+      "expected_name": "Φαρμακείο Μαρία Στεφανίδου",
+      "expected_address": "25ης Μαρτίου 31, Αθηένου",
+      "expected_phone": "24523306",
+      "osm_lat": 35.0604648,
+      "osm_lon": 33.5444202,
+      "review_source": "https://cyprus-pharmacies.com/el/pharmacy/612-stefanidou-maria",
+      "secondary_review_source": "https://www.ygeiawatch.com.cy/listing/maria-stefanidoy",
+      "review_note": "Cyprus-pharmacies directory agrees on registration identity, street address and public business phone; its published directions target differs from the existing OSM point by 14.5 m. The secondary listing corroborates identity/address/phone (may use the same official registry). Map source provenance is not independently established; not a survey or owner confirmation. Reuse only the existing OSM point for QA; no external coordinates imported."
+    },
+    {
+      "registration": "862",
+      "map_source_id": "node/1678457120",
+      "expected_name": "Φαρμακείο Παύλος Βαρέλιας",
+      "expected_address": "Αρχ. Μακαρίου ΙΙΙ 45 Α, Λυθροδόντας",
+      "expected_phone": "22543939",
+      "osm_lat": 34.9503086,
+      "osm_lon": 33.3004869,
+      "review_source": "https://cyprus-pharmacies.com/pharmacy/862-varelias-pavlos",
+      "secondary_review_source": "https://www.cypruspharma.com/pharmacy/varelias-paylos-lythrodontas-862",
+      "review_note": "Cyprus-pharmacies directory agrees on registration identity, street address and public business phone; its published directions target differs from the existing OSM point by 4.0 m. The secondary listing corroborates identity/address/phone (may use the same official registry). Map source provenance is not independently established; not a survey or owner confirmation. Reuse only the existing OSM point for QA; no external coordinates imported."
+    },
+    {
+      "registration": "990",
+      "map_source_id": "node/4422047296",
+      "expected_name": "Φαρμακείο Άννα Κολιού",
+      "expected_address": "Αγίας Παρασκευής 22Α, Έγκωμη",
+      "expected_phone": "22103884",
+      "osm_lat": 35.1481543,
+      "osm_lon": 33.3194089,
+      "review_source": "https://cyprus-pharmacies.com/el/pharmacy/990-koliou-anna",
+      "secondary_review_source": "https://11880.cy/en/pharmacy/990",
+      "review_note": "Cyprus-pharmacies directory agrees on registration identity, street address and public business phone; its published directions target differs from the existing OSM point by 7.5 m. The secondary listing corroborates identity/address/phone (may use the same official registry). Map source provenance is not independently established; not a survey or owner confirmation. Reuse only the existing OSM point for QA; no external coordinates imported."
+    },
+    {
+      "registration": "962",
+      "map_source_id": "node/353174868",
+      "expected_name": "Φαρμακείο Έλενα Δήμου",
+      "expected_address": "Πάφου 2Β, Ερήμη",
+      "expected_phone": "25935873",
+      "osm_lat": 34.6735134,
+      "osm_lon": 32.92252,
+      "review_source": "https://cyprus-pharmacies.com/pharmacy/962-dimou-elena",
+      "secondary_review_source": "https://en.philenews.com/local/overnight-pharmacies-on-monday-december-7/",
+      "review_note": "Cyprus-pharmacies directory agrees on registration identity, street address and public business phone; its published directions target differs from the existing OSM point by 3.6 m. The secondary listing corroborates identity/address/phone (may use the same official registry). Map source provenance is not independently established; not a survey or owner confirmation. Reuse only the existing OSM point for QA; no external coordinates imported."
+    },
+    {
+      "registration": "672",
+      "map_source_id": "node/4422075989",
+      "expected_name": "Φαρμακείο Μαρία Ιωαννίδου",
+      "expected_address": "Αγίου Ελευθερίου 4Α, Στρόβολος",
+      "expected_phone": "22356800",
+      "osm_lat": 35.1403946,
+      "osm_lon": 33.3165111,
+      "review_source": "https://cyprus-pharmacies.com/el/pharmacy/672-ioannidou-maria",
+      "secondary_review_source": "https://farmakeia.com.cy/672/farmakeio-maria-ioannidoy",
+      "review_note": "Cyprus-pharmacies directory agrees on registration identity, street address and public business phone; its published directions target differs from the existing OSM point by 15.5 m. The secondary listing corroborates identity/address/phone (may use the same official registry). Map source provenance is not independently established; not a survey or owner confirmation. Reuse only the existing OSM point for QA; no external coordinates imported."
+    },
+    {
+      "registration": "1064",
+      "map_source_id": "node/4434863589",
+      "expected_name": "Φαρμακείο Άννα Θρασυβούλου",
+      "expected_address": "Λεωφόρο Πάφου 29A, Λεμεσός",
+      "expected_phone": "25572303",
+      "osm_lat": 34.6749105,
+      "osm_lon": 33.0128353,
+      "review_source": "https://cyprus-pharmacies.com/pharmacy/1064-thrasyvoulou-anna",
+      "secondary_review_source": "https://www.ygeiawatch.com.cy/listing/anna-8rasyboyloy",
+      "review_note": "Cyprus-pharmacies directory agrees on registration identity, street address and public business phone; its published directions target differs from the existing OSM point by 12.8 m. The secondary listing corroborates identity/address/phone (may use the same official registry). Map source provenance is not independently established; not a survey or owner confirmation. Reuse only the existing OSM point for QA; no external coordinates imported."
+    },
+    {
+      "registration": "1312",
+      "map_source_id": "node/11449410733",
+      "expected_name": "Φαρμακείο Αργυρώ Καρόζου",
+      "expected_address": "Μαρίνα Λεμεσού, κατάστημα ΤΡΑΚΑΣΟΛ, Λεμεσός",
+      "expected_phone": "25104044",
+      "osm_lat": 34.6706584,
+      "osm_lon": 33.0410527,
+      "review_source": "https://cyprus-pharmacies.com/pharmacy/1312-karozou-argyro",
+      "secondary_review_source": "https://11880.cy/farmakeio/1312",
+      "review_note": "Cyprus-pharmacies directory agrees on registration identity, street address and public business phone; its published directions target differs from the existing OSM point by 5.6 m. The secondary listing corroborates identity/address/phone (may use the same official registry). Map source provenance is not independently established; not a survey or owner confirmation. Reuse only the existing OSM point for QA; no external coordinates imported."
     }
   ],
   "deferred_reviews": {
-    "note": "Evidence reviewed but not sufficient to apply coordinates. Revisit with additional independently corroborated address/position or owner/field confirmation. These do not modify QA or production coordinates.",
+    "note": "Evidence reviewed but not sufficient to apply coordinates. Revisit with building-level source or owner/field confirmation. The latest batch used a conservative <=25 m directions-target comparison, not a proof of location. These entries do not modify QA or production coordinates.",
     "entries": [
       {
-        "registration": "862",
-        "map_source_id": "node/1678457120",
-        "review_source": "https://pharmacyonline.cy/pharmacy/pharmacy-862",
-        "reason": "Registry contact agrees, but directions link reproduces the same OSM coordinate. No independent position confirmed."
+        "registration": "782",
+        "map_source_id": "node/5879664387",
+        "review_source": "https://cyprus-pharmacies.com/pharmacy/782-leventi-evfrosyni",
+        "reason": "Registry contact agrees, but directions target is 29.2 m away; seek building-level corroboration."
       },
       {
-        "registration": "990",
-        "map_source_id": "node/4422047296",
-        "review_source": "https://pharmacyonline.cy/pharmacy/pharmacy-990",
-        "reason": "Registry contact agrees, but directions link reproduces the same OSM coordinate. No independent position confirmed."
+        "registration": "909",
+        "map_source_id": "node/5974177786",
+        "review_source": "https://cyprus-pharmacies.com/pharmacy/909-tsangaridis-panagiotis",
+        "reason": "Registry contact agrees, but directions target is 26.3 m away; seek building-level corroboration."
       },
       {
         "registration": "312",
         "map_source_id": "node/264588442",
-        "review_source": "https://pharmacyonline.cy/pharmacy/pharmacy-312",
-        "reason": "Registry contact agrees and non-OSM-export map point is 37.5 m away; insufficient evidence of the same building."
+        "review_source": "https://cyprus-pharmacies.com/pharmacy/312-georgiou-soula",
+        "reason": "Two directions targets differ from the OSM point by 37.5 and 39.1 m; same building not established."
       },
       {
         "registration": "1092",
         "map_source_id": "node/6045817590",
-        "review_source": "https://pharmacyonline.cy/el/pharmacy/pharmacy-1092",
-        "reason": "Registry contact agrees but directions point is 30.2 m away; seek additional building-level confirmation."
+        "review_source": "https://cyprus-pharmacies.com/pharmacy/1092-menoikos-kyriakos",
+        "reason": "Two directions targets differ from the OSM point by 30.2 and 27.8 m; same building not established."
       },
       {
-        "registration": "962",
-        "map_source_id": "node/353174868",
-        "review_source": "https://pharmacyonline.cy/pharmacy/pharmacy-962",
-        "reason": "Registry contact agrees, but directions link reproduces the same OSM coordinate. No independent position confirmed."
-      },
-      {
-        "registration": "1064",
-        "map_source_id": "node/4434863589",
-        "review_source": "https://pharmacyonline.cy/pharmacy/pharmacy-1064",
-        "reason": "Registry contact agrees, but directions link reproduces the same OSM coordinate. No independent position confirmed."
-      },
-      {
-        "registration": "1312",
-        "map_source_id": "node/11449410733",
-        "review_source": "https://pharmacyonline.cy/pharmacy/pharmacy-1312",
-        "reason": "Registry contact agrees, but directions link reproduces the same OSM coordinate. No independent position confirmed."
-      },
-      {
-        "registration": "672",
-        "map_source_id": "node/4422075989",
-        "review_source": "https://pharmacyonline.cy/pharmacy-locations.json",
-        "reason": "Registry contact cross-checks with farmakeia.com.cy, but the ODbL export reproduces the same OSM coordinate. No independent position confirmed."
+        "registration": "797",
+        "map_source_id": "node/4436087989",
+        "review_source": "https://cyprus-pharmacies.com/el/pharmacy/797-papadouri-annita",
+        "reason": "Registered contact and address agree with YgeiaWatch, but the directions target is 2969.5 m from the existing OSM point. Could be incorrect geocoding or a stale/moved pin; no relocation established. Require authoritative building-level evidence before applying."
       }
     ]
   }

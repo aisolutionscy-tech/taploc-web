@@ -147,3 +147,31 @@ def apply_reviewed_qa(db, evidence):
         assert changed.rowcount==1
         applied.append({'registration':reg,'map_source_id':e['map_source_id'],'review_source':e['review_source'],'quality':'mapped'})
     return {'applied':len(applied),'entries':applied,'qa_only':True}
+
+
+def summarize_review_progress(evidence, remaining):
+    """Classify the remaining shortlist without applying any deferred coordinates.
+
+    Fail on an inconsistent QA ledger instead of reporting misleading coverage.
+    The input is the post-application candidate queue for this exact snapshot.
+    """
+    assert evidence.get('qa_only') is True
+    applied = [str(e['registration']) for e in evidence['entries']]
+    deferred = evidence.get('deferred_reviews', {}).get('entries', [])
+    deferred_ids = [str(e['registration']) for e in deferred]
+    assert len(set(applied)) == len(applied), 'Duplicate applied registration'
+    assert len(set(deferred_ids)) == len(deferred_ids), 'Duplicate deferred registration'
+    assert not set(applied).intersection(deferred_ids), 'Applied and deferred overlap'
+    candidates = remaining['candidates']
+    pending = {str(c['registration']): c for c in candidates}
+    assert len(pending) == len(candidates) == remaining['candidate_count'], 'Inconsistent candidate queue'
+    assert not set(applied).intersection(pending), 'Applied registration still pending'
+    for e in deferred:
+        reg = str(e['registration'])
+        assert reg in pending and pending[reg]['map_source_id'] == e['map_source_id'], 'Stale deferred candidate: ' + reg
+        assert e['reason'].strip() and e['review_source'].startswith('https://'), 'Missing deferred evidence: ' + reg
+    unreviewed = sorted(set(pending) - set(deferred_ids))
+    return dict(shortlist_size=len(applied)+len(pending), reviewed_applied=len(applied),
+                reviewed_deferred=len(deferred), remaining=len(pending),
+                unreviewed=len(unreviewed), unreviewed_registrations=unreviewed,
+                deferred_registrations=sorted(deferred_ids), qa_only=True)
