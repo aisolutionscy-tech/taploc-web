@@ -88,7 +88,19 @@ def main():
             with sqlite3.connect("file:"+str(path)+"?mode=ro",uri=True) as db:
                 db.row_factory=sqlite3.Row
                 mapped=[dict(r) for r in db.execute("SELECT id,name,phone,lat,lon,location_quality FROM places WHERE category IN ('hospital','clinic')")]
-        report["candidates"]=review(rows,mapped)
+        evidence=json.loads(pathlib.Path("test-lab/gesy-provider-evidence.json").read_text())["entries"]
+        by_name={key(e["name"]):e for e in evidence}
+        assert len(by_name)==len(evidence)
+        assert all(e["hio_contract_verified"] is False for e in evidence)
+        reviewed=review(rows,mapped)
+        for row in reviewed:
+            row["provider_site_evidence"]=by_name.get(key(row["name"]))
+        report["candidates"]=reviewed
+        report["with_provider_site_evidence"]=sum(row["provider_site_evidence"] is not None for row in reviewed)
+        report["provider_inpatient_statement_count"]=sum(
+            (row["provider_site_evidence"] or {}).get("evidence")=="provider_describes_inpatient_participation"
+            for row in reviewed)
+        report["unmatched_provider_evidence"]=[e["name"] for e in evidence if key(e["name"]) not in {key(r["name"]) for r in reviewed}]
         report["candidate_count"]=len(rows)
         report["with_map_candidates"]=sum(bool(r["map_candidates"]) for r in rows)
     except Exception as exc:
