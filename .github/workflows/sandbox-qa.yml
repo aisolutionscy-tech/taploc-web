@@ -102,3 +102,16 @@ jobs:
         with:
           name: cyprus-shared-qa-pack
           path: qa-cyprus/
+
+  gesy-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Discover official HIO public directory links (read-only)
+        run: python3 test-lab/audit-gesy-source.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gesy-source-audit
+          path: gesy-source-audit.json
