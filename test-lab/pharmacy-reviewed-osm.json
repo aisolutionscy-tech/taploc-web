@@ -1,0 +1,40 @@
+{
+  "qa_only": true,
+  "review_date": "2026-12-16",
+  "coordinate_source": "Existing OpenStreetMap points in Cyprus pack; external directory used solely for QA corroboration. No third-party map coordinates copied into pack.",
+  "entries": [
+    {
+      "registration": "647",
+      "map_source_id": "node/244311618",
+      "expected_name": "Φαρμακείο Χαριτίνη Κύρου",
+      "expected_address": "Νεοφύτου Νικολαϊδη 18, Πάφος",
+      "expected_phone": "26949219",
+      "osm_lat": 34.7733164,
+      "osm_lon": 32.4293006,
+      "review_source": "https://paphosinfo.com/paphos-shops/charitini-kyrou-pharmacy/",
+      "review_note": "Pharmacy name, street and telephone agree; linked map point within 5 m of existing OSM point."
+    },
+    {
+      "registration": "895",
+      "map_source_id": "node/12919453777",
+      "expected_name": "Φαρμακείο Λεία Περικέντη",
+      "expected_address": "Αποστόλου Παύλου 44 Β, Πάφος",
+      "expected_phone": "26944070",
+      "osm_lat": 34.769201,
+      "osm_lon": 32.4168878,
+      "review_source": "https://paphosinfo.com/paphos-shops/lia-perikenti-pharmacy/",
+      "review_note": "Pharmacy name, street, building number (44) and telephone agree; linked map point within 5 m of existing OSM point."
+    },
+    {
+      "registration": "310",
+      "map_source_id": "node/7125038487",
+      "expected_name": "Φαρμακείο Πανίκος Σαββίδης",
+      "expected_address": "Ευαγόρα Παλληκαρίδη 61, Πάφος",
+      "expected_phone": "26933568",
+      "osm_lat": 34.77722,
+      "osm_lon": 32.4232058,
+      "review_source": "https://paphosinfo.com/paphos-shops/panikos-savvides-pharmacy/",
+      "review_note": "Pharmacy name, full street address and telephone agree; linked map point within 9 m of existing OSM point."
+    }
+  ]
+}
