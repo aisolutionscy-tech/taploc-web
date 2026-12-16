@@ -46,7 +46,8 @@
       "osm_lon": 33.8460672,
       "review_source": "https://www.ygeiawatch.com.cy/listing/andronikh-petroy",
       "secondary_review_source": "https://drogopharma.com/selling-points/",
-      "review_note": "Unique full bilingual name and identical pharmacy telephone in OSM and registry. Both business directories corroborate the street address and pharmacy telephone; YgeiaWatch also lists registration 986. No independent measurement of coordinates; mapped OSM point only."
+      "review_note": "Unique full bilingual name and identical pharmacy telephone in OSM and registry. Both business directories corroborate the street address and pharmacy telephone; YgeiaWatch also lists registration 986. No independent measurement of coordinates; mapped OSM point only.",
+      "require_osm_phone_match": true
     }
   ]
 }
