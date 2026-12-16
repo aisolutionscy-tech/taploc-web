@@ -42,4 +42,42 @@ class ApplyAddressMatchesTests(unittest.TestCase):
                  "lat":34.923,"lon":33.634,"osm_id":"node/111"}})
   self.assertEqual(apply(self.db,self.report)["updated"],0)
 
+ def matching_report(self):
+  self.write({"1":{"street":"road","number":"9","locality":"λαρνακα","lat":34.923,
+     "lon":33.634,"osm_id":"node/111"}})
+ def test_preserve_mapped_or_address_point_registry(self):
+  self.matching_report()
+  for quality in ("mapped","address_point"):
+   with sqlite3.connect(self.db) as c:
+    c.execute("UPDATE pharmacy_registry SET location_quality=? WHERE registration='1'",(quality,))
+    c.execute("UPDATE places SET location_quality=? WHERE id='cypharm/1'",(quality,))
+   self.assertEqual(apply(self.db,self.report)["skipped_existing_located"],1)
+   with sqlite3.connect(self.db) as c:
+    self.assertEqual(c.execute("SELECT lat,location_quality FROM pharmacy_registry WHERE registration='1'").fetchone(),(34.9,quality))
+    self.assertEqual(c.execute("SELECT lat,location_quality FROM places WHERE id='cypharm/1'").fetchone(),(34.9,quality))
+ def test_preserve_consistency_if_poi_already_located(self):
+  self.matching_report()
+  with sqlite3.connect(self.db) as c:
+   c.execute("UPDATE places SET location_quality='mapped' WHERE id='cypharm/1'")
+  self.assertEqual(apply(self.db,self.report)["updated"],0)
+  with sqlite3.connect(self.db) as c:
+   self.assertEqual(c.execute("SELECT lat,location_quality FROM pharmacy_registry WHERE registration='1'").fetchone(),(34.9,"approximate"))
+ def test_conflicting_poi_identity_never_applied(self):
+  self.matching_report()
+  with sqlite3.connect(self.db) as c:
+   c.execute("UPDATE places SET name='Other business' WHERE id='cypharm/1'")
+  self.assertEqual(apply(self.db,self.report)["updated"],0)
+ def test_invalid_coordinates_are_skipped(self):
+  for lat in (None,"34.923",float("nan"),0):
+   self.write({"1":{"street":"road","number":"9","locality":"λαρνακα","lat":lat,
+     "lon":33.634,"osm_id":"node/111"}})
+   self.assertEqual(apply(self.db,self.report)["updated"],0)
+ def test_missing_poi_appended_once(self):
+  self.matching_report()
+  with sqlite3.connect(self.db) as c:
+   c.execute("DELETE FROM places WHERE id='cypharm/1'")
+  self.assertEqual(apply(self.db,self.report)["appended"],1)
+  self.assertEqual(apply(self.db,self.report)["updated"],0)
+
 if __name__=="__main__":unittest.main()
+

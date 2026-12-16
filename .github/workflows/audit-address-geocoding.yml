@@ -1,10 +1,12 @@
 name: Audit official Cyprus pharmacy street-address geocoding
 on:
   push:
-    branches: [main]
+    branches: [main, qa/address-geocoder-safety]
     paths:
       - 'poi_tools/geocode_pharmacy_addresses.py'
       - 'poi_tools/test_geocode_pharmacy_addresses.py'
+      - 'poi_tools/apply_pharmacy_address_matches.py'
+      - 'poi_tools/test_apply_pharmacy_address_matches.py'
       - '.github/workflows/audit-address-geocoding.yml'
   workflow_dispatch:
 permissions:
@@ -18,8 +20,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Validate strict no-guess geocoding tests
-        run: python -m unittest discover -s poi_tools -p 'test_geocode_pharmacy_addresses.py' -v
+      - name: Validate strict no-guess geocoding and application tests
+        run: |
+          python -m unittest discover -s poi_tools -p 'test_geocode_pharmacy_addresses.py' -v
+          python -m unittest discover -s poi_tools -p 'test_apply_pharmacy_address_matches.py' -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Download Cyprus Geofabrik OSM extract
         run: |
           mkdir -p raw results
@@ -38,14 +45,42 @@ jobs:
           assert hashlib.sha256(plain).hexdigest()==meta['sha256']
           Path('raw/cyprus.sqlite').write_bytes(plain)
           PY
+      - name: Stage shared QA pack (preserve production archive)
+        run: python3 test-lab/stage-shared-pack.py
       - name: Match unique exact street and house numbers to OSM address nodes
         run: |
           python poi_tools/geocode_pharmacy_addresses.py \
-            --db raw/cyprus.sqlite --pbf raw/cyprus.osm.pbf \
+            --db qa-cyprus/cyprus.sqlite --pbf raw/cyprus.osm.pbf \
             --out results/pharmacy-address-matches.json
+      - name: Test application against disposable QA copy (no publishing)
+        run: |
+          cp qa-cyprus/cyprus.sqlite raw/address-candidate.sqlite
+          python - <<'PY'
+          import hashlib,json,sqlite3,sys
+          from pathlib import Path
+          sys.path.insert(0,'poi_tools')
+          from apply_pharmacy_address_matches import apply
+          original=Path('qa-cyprus/cyprus.sqlite')
+          before=hashlib.sha256(original.read_bytes()).hexdigest()
+          with sqlite3.connect(original) as db:
+              registry_count=db.execute('SELECT COUNT(*) FROM pharmacy_registry').fetchone()[0]
+              preserved=db.execute("SELECT registration,lat,lon,location_quality FROM pharmacy_registry WHERE location_quality NOT IN ('approximate','unlocated') ORDER BY registration").fetchall()
+          stats=apply('raw/address-candidate.sqlite','results/pharmacy-address-matches.json')
+          with sqlite3.connect('raw/address-candidate.sqlite') as db:
+              assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+              assert db.execute('SELECT COUNT(*) FROM pharmacy_registry').fetchone()[0]==registry_count
+              assert all(db.execute('SELECT lat,lon,location_quality FROM pharmacy_registry WHERE registration=?',(reg,)).fetchone()==(lat,lon,q) for reg,lat,lon,q in preserved)
+          assert hashlib.sha256(original.read_bytes()).hexdigest()==before
+          report={'qa_only':True,'registry_count_preserved':registry_count,'previous_located_preserved':len(preserved),'application':stats,'production_published':False}
+          Path('results/pharmacy-address-application-audit.json').write_text(json.dumps(report,indent=2)+'\n')
+          print('QA_ADDRESS_APPLICATION',json.dumps(report))
+          PY
       - name: Save reproducible match evidence
         uses: actions/upload-artifact@v4
         with:
           name: cyprus-pharmacy-address-geocode-audit
-          path: results/pharmacy-address-matches.json
+          path: |
+            results/pharmacy-address-matches.json
+            results/pharmacy-address-application-audit.json
           retention-days: 14
+

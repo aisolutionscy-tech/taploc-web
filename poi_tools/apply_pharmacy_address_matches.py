@@ -14,7 +14,7 @@ def apply(db_path,report_path):
     matches=payload.get("matches",{})
     db=sqlite3.connect(db_path)
     stats={"candidates":len(matches),"updated":0,"skipped_existing_exact":0,
-           "skipped_unverifiable":0,"appended":0}
+           "skipped_existing_located":0,"skipped_unverifiable":0,"appended":0}
     try:
         start=db.execute("SELECT COUNT(*) FROM places").fetchone()[0]
         with db:
@@ -28,29 +28,45 @@ def apply(db_path,report_path):
                     stats["skipped_unverifiable"]+=1;continue
                 addr,lat,lon,quality,name,phone,source=row
                 p=split_address(addr)
+                try:
+                    x,y=info["lat"],info["lon"]
+                    valid=coordinates_valid(x,y)
+                except (KeyError,TypeError):
+                    valid=False
                 if (not p or tuple(p)!=(info.get("street"),info.get("number"),info.get("locality"))
                     or not str(info.get("osm_id","")).startswith(("node/","way/"))
-                    or not coordinates_valid(float(info["lat"]),float(info["lon"]))):
+                    or not valid):
                     stats["skipped_unverifiable"]+=1;continue
                 if quality=="exact":
                     stats["skipped_existing_exact"]+=1;continue
-                x,y=float(info["lat"]),float(info["lon"])
-                db.execute("""UPDATE pharmacy_registry SET lat=?,lon=?,
+                if quality not in ("approximate","unlocated"):
+                    stats["skipped_existing_located"]+=1;continue
+                # Check the corresponding POI before touching either table. A
+                # mapped/exact POI or conflicting identity is not safe to replace.
+                poi_id="cypharm/"+reg
+                poi=db.execute("""SELECT category,name,address,location_quality FROM places WHERE id=?""",
+                    (poi_id,)).fetchone()
+                if poi is not None and (poi[0]!="pharmacy" or poi[1]!=name
+                    or split_address(poi[2])!=p or poi[3] not in ("approximate","unlocated")):
+                    stats["skipped_unverifiable"]+=1;continue
+                changed=db.execute("""UPDATE pharmacy_registry SET lat=?,lon=?,
                     location_quality='address_point',source='cyprus-official+osm-address'
-                    WHERE registration=?""",(x,y,reg))
-                updated=db.execute("""UPDATE places SET lat=?,lon=?,address=?,
-                    location_quality='address_point',source='cyprus-official+osm-address'
-                    WHERE id=? AND category='pharmacy' AND
-                      location_quality IN ('approximate','unlocated')""",
-                    (x,y,addr,"cypharm/"+reg))
-                if updated.rowcount==0 and not db.execute(
-                    "SELECT 1 FROM places WHERE id=?",("cypharm/"+reg,)).fetchone():
+                    WHERE registration=? AND location_quality IN ('approximate','unlocated')""",(x,y,reg))
+                assert changed.rowcount==1
+                if poi is None:
                     db.execute("""INSERT INTO places
                         (id,category,name,lat,lon,phone,address,source,location_quality)
                         VALUES (?,?,?,?,?,?,?,?,?)""",
-                        ("cypharm/"+reg,"pharmacy",name,x,y,phone,addr,
+                        (poi_id,"pharmacy",name,x,y,phone,addr,
                          "cyprus-official+osm-address","address_point"))
                     stats["appended"]+=1
+                else:
+                    updated=db.execute("""UPDATE places SET lat=?,lon=?,address=?,
+                        location_quality='address_point',source='cyprus-official+osm-address'
+                        WHERE id=? AND category='pharmacy' AND
+                          location_quality IN ('approximate','unlocated')""",
+                        (x,y,addr,poi_id))
+                    assert updated.rowcount==1
                 stats["updated"]+=1
             if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok":
                 raise ValueError("integrity_check failed")
@@ -67,3 +83,4 @@ if __name__=="__main__":
     p.add_argument("--db",required=True);p.add_argument("--report",required=True)
     a=p.parse_args()
     print("GEOCODE_APPLY",json.dumps(apply(a.db,a.report),ensure_ascii=False))
+
