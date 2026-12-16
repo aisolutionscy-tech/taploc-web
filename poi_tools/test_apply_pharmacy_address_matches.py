@@ -79,5 +79,52 @@ class ApplyAddressMatchesTests(unittest.TestCase):
   self.assertEqual(apply(self.db,self.report)["appended"],1)
   self.assertEqual(apply(self.db,self.report)["updated"],0)
 
+ def reviewed_manifest(self):
+  return {"qa_only":True,"audit_run":"https://example.org/run","audit_artifact_id":1,
+    "matches":{"1":{"street":"road","number":"9","locality":"λαρνακα","lat":34.923,
+     "lon":33.634,"osm_id":"node/111","quality":"address_point","source":"osm-address","prior_quality":"approximate"}},
+    "reviewed_registry":{"1":{"name":"Pharmacy One","address":"Road 9, Λάρνακα",
+     "phone":None,"lat":34.9,"lon":33.6,"quality":"approximate",
+     "review_sources":["https://example.org/review"],"review_note":"Test evidence"}},
+    "deferred":{"2":{"reason":"Insufficient evidence"}}}
+ def write_review(self,payload):
+  self.report.write_text(json.dumps(payload))
+ def test_reviewed_manifest_rejected_by_default_application(self):
+  self.write_review(self.reviewed_manifest())
+  with self.assertRaises(ValueError):
+   apply(self.db,self.report)
+ def test_reviewed_qa_applies_only_approved_address(self):
+  self.write_review(self.reviewed_manifest())
+  stats=apply(self.db,self.report,reviewed_qa=True)
+  self.assertEqual(stats["updated"],1)
+  self.assertEqual(stats["original_pois"],stats["final_pois"])
+  with sqlite3.connect(self.db) as c:
+   self.assertEqual(c.execute("SELECT lat,location_quality FROM pharmacy_registry WHERE registration='1'").fetchone(),(34.923,"address_point"))
+   self.assertEqual(c.execute("SELECT lat,location_quality FROM pharmacy_registry WHERE registration='2'").fetchone(),(34.9,"exact"))
+ def test_reviewed_qa_rejects_stale_snapshot_and_poi(self):
+  for table,column in (("pharmacy_registry","phone"),("places","phone")):
+   with sqlite3.connect(self.db) as c:
+    c.execute(f"UPDATE {table} SET {column}='changed' WHERE name='Pharmacy One'")
+   self.write_review(self.reviewed_manifest())
+   with self.assertRaises(ValueError):
+    apply(self.db,self.report,reviewed_qa=True)
+   with sqlite3.connect(self.db) as c:
+    self.assertEqual(c.execute("SELECT lat,location_quality FROM pharmacy_registry WHERE registration='1'").fetchone(),(34.9,"approximate"))
+    c.execute(f"UPDATE {table} SET {column}=NULL WHERE name='Pharmacy One'")
+ def test_reviewed_qa_rejects_deferred_or_unverified_candidate(self):
+  for state in ("overlap","no_qa","way","no_evidence","mismatch"):
+   payload=self.reviewed_manifest()
+   if state=="overlap":payload["deferred"]["1"]={}
+   if state=="no_qa":payload["qa_only"]=False
+   if state=="way":payload["matches"]["1"]["osm_id"]="way/111"
+   if state=="no_evidence":payload["reviewed_registry"]["1"]["review_sources"]=[]
+   if state=="mismatch":payload["matches"]["1"]["street"]="different"
+   self.write_review(payload)
+   with self.assertRaises(ValueError):
+    apply(self.db,self.report,reviewed_qa=True)
+   with sqlite3.connect(self.db) as c:
+    self.assertEqual(c.execute("SELECT lat,location_quality FROM pharmacy_registry WHERE registration='1'").fetchone(),(34.9,"approximate"))
+
 if __name__=="__main__":unittest.main()
+
 

@@ -9,9 +9,26 @@ import argparse,json,sqlite3
 from pathlib import Path
 from geocode_pharmacy_addresses import split_address,coordinates_valid
 
-def apply(db_path,report_path):
+def apply(db_path,report_path,*,reviewed_qa=False):
     payload=json.loads(Path(report_path).read_text())
     matches=payload.get("matches",{})
+    if payload.get("qa_only") and not reviewed_qa:
+        raise ValueError("QA manifest requires explicit reviewed QA mode")
+    reviewed={}
+    if reviewed_qa:
+        reviewed=payload.get("reviewed_registry",{})
+        if (payload.get("qa_only") is not True or not payload.get("audit_run")
+                or not payload.get("audit_artifact_id") or not reviewed
+                or set(reviewed)!=set(matches)
+                or set(matches)&set(payload.get("deferred",{}))):
+            raise ValueError("Invalid reviewed QA manifest")
+        for reg,info in matches.items():
+            evidence=reviewed[reg]
+            if (info.get("quality")!="address_point" or info.get("source")!="osm-address"
+                    or not str(info.get("osm_id","")).startswith("node/")
+                    or not evidence.get("review_sources") or not evidence.get("review_note")
+                    or info.get("prior_quality")!=evidence.get("quality")):
+                raise ValueError(f"Unverified address node: {reg}")
     db=sqlite3.connect(db_path)
     stats={"candidates":len(matches),"updated":0,"skipped_existing_exact":0,
            "skipped_existing_located":0,"skipped_unverifiable":0,"appended":0}
@@ -27,6 +44,18 @@ def apply(db_path,report_path):
                 if not row:
                     stats["skipped_unverifiable"]+=1;continue
                 addr,lat,lon,quality,name,phone,source=row
+                if reviewed_qa:
+                    e=reviewed[reg]
+                    if (name,addr,phone,lat,lon,quality)!=tuple(e[k] for k in
+                            ("name","address","phone","lat","lon","quality")):
+                        raise ValueError(f"Registry changed since address review: {reg}")
+                    # Address review has been approved only for this exact
+                    # existing record in the isolated QA pack.
+                    expected_poi=("pharmacy",name,addr,phone,lat,lon,quality)
+                    actual_poi=db.execute("""SELECT category,name,address,phone,lat,lon,location_quality
+                        FROM places WHERE id=?""",("cypharm/"+reg,)).fetchone()
+                    if actual_poi!=expected_poi:
+                        raise ValueError(f"POI changed since address review: {reg}")
                 p=split_address(addr)
                 try:
                     x,y=info["lat"],info["lon"]
@@ -68,6 +97,8 @@ def apply(db_path,report_path):
                         (x,y,addr,poi_id))
                     assert updated.rowcount==1
                 stats["updated"]+=1
+            if reviewed_qa and (stats["updated"]!=len(matches) or stats["appended"]):
+                raise ValueError("Reviewed QA application incomplete; no changes committed")
             if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok":
                 raise ValueError("integrity_check failed")
             total=db.execute("SELECT COUNT(*) FROM places").fetchone()[0]
@@ -83,4 +114,5 @@ if __name__=="__main__":
     p.add_argument("--db",required=True);p.add_argument("--report",required=True)
     a=p.parse_args()
     print("GEOCODE_APPLY",json.dumps(apply(a.db,a.report),ensure_ascii=False))
+
 

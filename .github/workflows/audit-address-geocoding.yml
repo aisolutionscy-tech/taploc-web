@@ -7,6 +7,8 @@ on:
       - 'poi_tools/test_geocode_pharmacy_addresses.py'
       - 'poi_tools/apply_pharmacy_address_matches.py'
       - 'poi_tools/test_apply_pharmacy_address_matches.py'
+      - 'test-lab/stage-shared-pack.py'
+      - 'test-lab/pharmacy-reviewed-address.json'
       - '.github/workflows/audit-address-geocoding.yml'
   workflow_dispatch:
 permissions:
@@ -80,7 +82,9 @@ jobs:
         with:
           name: cyprus-pharmacy-address-geocode-audit
           path: |
+            qa-cyprus/report.json
             results/pharmacy-address-matches.json
             results/pharmacy-address-application-audit.json
           retention-days: 14
+
 

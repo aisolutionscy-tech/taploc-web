@@ -1,0 +1,41 @@
+{
+  "qa_only": true,
+  "review_date": "2026-12-16",
+  "audit_run": "https://github.com/aisolutionscy-tech/taploc-web/actions/runs/49885719219",
+  "audit_artifact_id": 17041176587,
+  "coordinate_source": "OSM address node from Geofabrik Cyprus extract. External business directories corroborate identity/address only; their map coordinates are not used in the pack.",
+  "matches": {
+    "1368": {
+      "lat": 35.1424485,
+      "lon": 33.3425445,
+      "quality": "address_point",
+      "source": "osm-address",
+      "osm_id": "node/12947057088",
+      "street": "τσεριου",
+      "number": "4",
+      "locality": "στροβολοσ",
+      "prior_quality": "approximate"
+    }
+  },
+  "reviewed_registry": {
+    "1368": {
+      "name": "Φαρμακείο Φιλίππα Ρουβήμ",
+      "address": "Τσερίου 4, Στρόβολος",
+      "phone": "+35722263646",
+      "lat": 35.1329,
+      "lon": 33.3455,
+      "quality": "approximate",
+      "review_sources": [
+        "https://pharmacyonline.cy/pharmacy/pharmacy-1368",
+        "https://farmakeia.com.cy/1368/farmakeio-philippa-rouvim"
+      ],
+      "review_note": "Both listings agree on identity and address; PharmacyOnline also agrees on phone, and its linked map pin is about 13 m from the exact house-number OSM node. The map pin source is unknown. Use OSM address quality, not exact entrance."
+    }
+  },
+  "deferred": {
+    "733": {
+      "source": "https://cyprus-pharmacies.com/pharmacy/733-loizidou-elena",
+      "reason": "Name, address and phone corroborated but OSM way is a building centroid, locality match only at city level, and the linked directory pin differs by about 25 m. Hold pending more specific location evidence."
+    }
+  }
+}
