@@ -1,5 +1,5 @@
 import unittest
-from reconcile_registry_locations import reconcile
+from reconcile_registry_locations import reconcile, review_name_candidates
 
 class RegistryReconciliationTest(unittest.TestCase):
     def setUp(self):
@@ -25,5 +25,30 @@ class RegistryReconciliationTest(unittest.TestCase):
         self.assertEqual(reconcile([r],[{**self.p,'address':None}])[0],[])
     def test_preserve_exact_existing(self):
         self.assertEqual(reconcile([{**self.r,'location_quality':'exact'}],[self.p])[0],[])
+
+    def test_review_legacy_map_point_without_phone(self):
+        p={**self.p,'phone':None,'location_quality':None}
+        result=review_name_candidates([self.r],[p])
+        self.assertEqual(result['candidate_count'],1)
+        self.assertFalse(result['coordinates_applied'])
+        self.assertEqual(result['candidates'][0]['status'],'requires_independent_review')
+        self.assertEqual(result['candidates'][0]['candidate_lat'],p['lat'])
+        self.assertEqual(self.r['location_quality'],'approximate')
+
+    def test_review_rejects_nonunique_names_in_either_source(self):
+        self.assertEqual(review_name_candidates([self.r,{**self.r,'registration':'8','location_quality':'exact'}],[self.p])['candidate_count'],0)
+        self.assertEqual(review_name_candidates([self.r],[self.p,{**self.p,'id':'way/2'}])['candidate_count'],0)
+
+    def test_review_rejects_conflicting_address_phone_and_area(self):
+        for p in ({**self.p,'address':'Main Street 15'},
+                  {**self.p,'phone':'24888888'},
+                  {**self.p,'lat':35.2},
+                  {**self.p,'location_quality':'approximate'}):
+            self.assertEqual(review_name_candidates([self.r],[p])['candidate_count'],0)
+
+    def test_review_unlocated_requires_matching_address(self):
+        r={**self.r,'lat':None,'lon':None,'location_quality':'unlocated'}
+        self.assertEqual(review_name_candidates([r],[self.p])['candidate_count'],1)
+        self.assertEqual(review_name_candidates([r],[{**self.p,'address':None}])['candidate_count'],0)
 
 if __name__=='__main__':unittest.main()
