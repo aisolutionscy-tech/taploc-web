@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {municipalCentres} from '../test-lab/municipal-centres.mjs';
 import {defensibleDistance} from '../test-lab/engine.mjs';
 
-test('municipal directory keeps the original 15 mapped offices and adds five address-only offices',()=>{
+test('municipal directory preserves the original 15 mapped offices and promotes Aglantzia without changing its identity',()=>{
  const mapped=municipalCentres.filter(p=>p.location_quality==='mapped');
  const rawCoordinates=[
  ['node/11880576221',34.91303,33.63754],['way/738548800',34.94878,33.58676],
@@ -15,7 +15,15 @@ test('municipal directory keeps the original 15 mapped offices and adds five add
  ['way/22790578',34.75933,32.45347],['way/35918784',34.70901,33.05005],
  ['way/1031012389',35.03828,33.84053]
  ];
- assert.deepEqual(mapped.map(p=>[p.id,p.lat,p.lon]),rawCoordinates.map(([id,lat,lon])=>['municipal/'+id,lat,lon]));
+ assert.equal(mapped.length,16);
+ const aglantzia=mapped.find(p=>p.id==='municipal/nicosia-service-aglantzia');
+ assert.deepEqual([aglantzia.lat,aglantzia.lon],[35.15601,33.39254]);
+ assert.equal(aglantzia.map_source_id,'node/10102618921');
+ assert.equal(aglantzia.source,'https://www.openstreetmap.org/node/10102618921');
+ assert.equal(aglantzia.contact_source,'https://www.nicosia.org.cy/el-GR/informations/contact/');
+ assert.equal(aglantzia.phone,'22797000');
+ assert.ok(Number.isFinite(defensibleDistance(aglantzia,{lat:35.17,lon:33.36})));
+ assert.deepEqual(mapped.filter(p=>p!==aglantzia).map(p=>[p.id,p.lat,p.lon]),rawCoordinates.map(([id,lat,lon])=>['municipal/'+id,lat,lon]));
  assert.equal(municipalCentres.length,20);
  assert.equal(new Set(municipalCentres.map(p=>p.id)).size,20);
  assert.ok(municipalCentres.every(p=>p.name.trim()&&p.address.trim()&&p.category==='townhall'));
@@ -39,8 +47,8 @@ test('reviewed public office phones use the confirmed local or central contact, 
 
 test('Nicosia official address-only records remain callable and have no distance, never city centroids',()=>{
  const unlocated=municipalCentres.filter(p=>p.location_quality==='unlocated');
- assert.equal(unlocated.length,5);
- assert.equal(new Set(unlocated.map(p=>p.address)).size,5);
+ assert.equal(unlocated.length,4);
+ assert.equal(new Set(unlocated.map(p=>p.address)).size,4);
  for(const p of unlocated){
   assert.equal(p.lat,null);assert.equal(p.lon,null);
   assert.equal(p.phone,'22797000');

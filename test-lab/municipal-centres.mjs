@@ -89,16 +89,27 @@ const mappedMunicipalCentres=[
 
 
 
-// Official Nicosia contact directory (checked 2026-12-16). Keep the five
-// distinct offices visible by address and shared central contact, but do not
-// fabricate map pins or assign distance until a mapped building is confirmed.
+// Official Nicosia contact directory (checked 2026-12-16). Keep stable IDs
+// and shared central contact. Only assign coordinates after cross-checking
+// the official street address against a mapped public office.
 const nicosiaSource='https://www.nicosia.org.cy/el-GR/informations/contact/';
-const addressOnlyMunicipalCentres=[
+// Official address: https://www.nicosia.org.cy/el-GR/news/announcements/2024/20144/
+// OSM government office node 10102618921 matches Aikaterinis Kornarou 8, 2108.
+const reviewedNicosiaPoints={
+ 'nicosia-service-aglantzia':{lat:35.15601,lon:33.39254,map_source_id:'node/10102618921'}
+};
+const nicosiaMunicipalCentres=[
  ['nicosia-townhall','Δημαρχείο Λευκωσίας','Επτανήσου 11, 1016 Λευκωσία'],
  ['nicosia-service-nicosia','Γραφείο εξυπηρέτησης Δήμου Λευκωσίας (Παλλουριώτισσα)','Αγίου Ανδρέου 7, 1040 Λευκωσία'],
  ['nicosia-service-aglantzia','Γραφείο εξυπηρέτησης Δήμου Λευκωσίας (Αγλαντζιά)','Αικατερίνης Κορνάρο 8, 2108 Λευκωσία'],
  ['nicosia-service-engomi','Γραφείο εξυπηρέτησης Δήμου Λευκωσίας (Έγκωμη)','Λεωφόρος Κυριάκου Μάτση 42, 2409 Λευκωσία'],
  ['nicosia-service-agios-dometios','Γραφείο εξυπηρέτησης Δήμου Λευκωσίας (Άγιος Δομέτιος)','Αγίου Γεωργίου 20, 2369 Λευκωσία']
-].map(([id,name,address])=>({id:'municipal/'+id,category:'townhall',name,address,lat:null,lon:null,phone:'22797000',website:nicosiaSource,source:nicosiaSource,location_quality:'unlocated'}));
+].map(([id,name,address])=>{
+ const point=reviewedNicosiaPoints[id];
+ return {id:'municipal/'+id,category:'townhall',name,address,lat:null,lon:null,
+  phone:'22797000',website:nicosiaSource,source:nicosiaSource,location_quality:'unlocated',
+  ...(point?{...point,source:'https://www.openstreetmap.org/'+point.map_source_id,
+    contact_source:nicosiaSource,location_quality:'mapped'}:{})};
+});
 
-export const municipalCentres=[...mappedMunicipalCentres,...addressOnlyMunicipalCentres];
+export const municipalCentres=[...mappedMunicipalCentres,...nicosiaMunicipalCentres];
