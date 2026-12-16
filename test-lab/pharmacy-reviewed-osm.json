@@ -84,6 +84,95 @@
       "review_source": "https://pharmacymap.cy/pharmacy/791",
       "secondary_review_source": "https://2gis.com.cy/cyprus/firm/70000001028127916",
       "review_note": "Name, street number, locality and public phone agree with the registry. PharmacyMap's directions link is 16.0 m from the existing OSM point; 2GIS independently lists a pharmacy at street number 111. External map provenance is not certified, so retain the existing OSM point as mapped in QA only, not surveyed/exact."
+    },
+    {
+      "registration": "804",
+      "map_source_id": "node/264546876",
+      "expected_name": "Φαρμακείο Κωνσταντίνος Ιακωβίδης",
+      "expected_address": "Κρήτης 6Γ, Λευκωσία",
+      "expected_phone": "22752877",
+      "osm_lat": 35.1675087,
+      "osm_lon": 33.365229,
+      "review_source": "https://pharmacymap.cy/pharmacy/804",
+      "secondary_review_source": "https://2gis.com.cy/cyprus/firm/14637227069953629",
+      "review_note": "PharmacyMap name, Kritis 6G and public business telephone agree with the registry; its directions point is 22.2 m from the existing OSM point. 2GIS independently corroborates the named business and street number. PharmacyOnline reproduces the same OSM node and is not independent map evidence. External map provenance is not certified; retain existing OSM point as mapped in QA only."
+    },
+    {
+      "registration": "1081",
+      "map_source_id": "node/14092197253",
+      "expected_name": "Φαρμακείο Κωνσταντίνος Μίος",
+      "expected_address": "Αρχ. Μακαρίου ΙΙΙ, 7, Λακατάμεια",
+      "expected_phone": "22323673",
+      "osm_lat": 35.1221238,
+      "osm_lon": 33.3202058,
+      "review_source": "https://cyprus-pharmacies.com/el/pharmacy/1081-mios-konstantinos",
+      "secondary_review_source": "https://farmakeia.com.cy/en/1081/farmakeio-konstantinos-mios",
+      "review_note": "Cyprus-pharmacies directory agrees on the business name, full street number and public phone; its directions link is 12.6 m from the existing OSM point. Farmakeia lists an independently published verified-profile listing with the same address and phone; 2GIS also lists the named pharmacy at number 7. External map provenance is not certified; retain existing OSM point as mapped in QA only."
+    },
+    {
+      "registration": "779",
+      "map_source_id": "node/558322180",
+      "expected_name": "Φαρμακείο Ιωάννα Τσικκίνη",
+      "expected_address": "Προμαχών Ελευθερίας 27 Ε, Άγιος Αθανάσιος",
+      "expected_phone": "25316537",
+      "osm_lat": 34.6904701,
+      "osm_lon": 33.0738781,
+      "review_source": "https://cyprus-pharmacies.com/el/pharmacy/779-tsikkini-ioanna",
+      "secondary_review_source": "https://www.cytayellowpages.com.cy/profile/27705/%CF%84%CF%83%CE%B9%CE%BA%CE%BA%CE%B9%CE%BD%CE%B7-%CE%B9%CF%89%CE%B1%CE%BD%CE%BD%CE%B1/limassol/el",
+      "review_note": "Cyprus-pharmacies directory agrees on business name, number 27E and public phone; its directions link is 8.9 m from the existing OSM point. CYTA Yellow Pages separately corroborates business and phone at building 27. External map provenance is not certified; retain existing OSM point as mapped in QA only."
     }
-  ]
+  ],
+  "deferred_reviews": {
+    "note": "Evidence reviewed but not sufficient to apply coordinates. Revisit with additional independently corroborated address/position or owner/field confirmation. These do not modify QA or production coordinates.",
+    "entries": [
+      {
+        "registration": "862",
+        "map_source_id": "node/1678457120",
+        "review_source": "https://pharmacyonline.cy/pharmacy/pharmacy-862",
+        "reason": "Registry contact agrees, but directions link reproduces the same OSM coordinate. No independent position confirmed."
+      },
+      {
+        "registration": "990",
+        "map_source_id": "node/4422047296",
+        "review_source": "https://pharmacyonline.cy/pharmacy/pharmacy-990",
+        "reason": "Registry contact agrees, but directions link reproduces the same OSM coordinate. No independent position confirmed."
+      },
+      {
+        "registration": "312",
+        "map_source_id": "node/264588442",
+        "review_source": "https://pharmacyonline.cy/pharmacy/pharmacy-312",
+        "reason": "Registry contact agrees and non-OSM-export map point is 37.5 m away; insufficient evidence of the same building."
+      },
+      {
+        "registration": "1092",
+        "map_source_id": "node/6045817590",
+        "review_source": "https://pharmacyonline.cy/el/pharmacy/pharmacy-1092",
+        "reason": "Registry contact agrees but directions point is 30.2 m away; seek additional building-level confirmation."
+      },
+      {
+        "registration": "962",
+        "map_source_id": "node/353174868",
+        "review_source": "https://pharmacyonline.cy/pharmacy/pharmacy-962",
+        "reason": "Registry contact agrees, but directions link reproduces the same OSM coordinate. No independent position confirmed."
+      },
+      {
+        "registration": "1064",
+        "map_source_id": "node/4434863589",
+        "review_source": "https://pharmacyonline.cy/pharmacy/pharmacy-1064",
+        "reason": "Registry contact agrees, but directions link reproduces the same OSM coordinate. No independent position confirmed."
+      },
+      {
+        "registration": "1312",
+        "map_source_id": "node/11449410733",
+        "review_source": "https://pharmacyonline.cy/pharmacy/pharmacy-1312",
+        "reason": "Registry contact agrees, but directions link reproduces the same OSM coordinate. No independent position confirmed."
+      },
+      {
+        "registration": "672",
+        "map_source_id": "node/4422075989",
+        "review_source": "https://pharmacyonline.cy/pharmacy-locations.json",
+        "reason": "Registry contact cross-checks with farmakeia.com.cy, but the ODbL export reproduces the same OSM coordinate. No independent position confirmed."
+      }
+    ]
+  }
 }
