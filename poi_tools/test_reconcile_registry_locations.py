@@ -1,5 +1,6 @@
 import unittest
-from reconcile_registry_locations import reconcile, review_name_candidates
+import sqlite3
+from reconcile_registry_locations import reconcile, review_name_candidates, apply_reviewed_qa
 
 class RegistryReconciliationTest(unittest.TestCase):
     def setUp(self):
@@ -50,5 +51,31 @@ class RegistryReconciliationTest(unittest.TestCase):
         r={**self.r,'lat':None,'lon':None,'location_quality':'unlocated'}
         self.assertEqual(review_name_candidates([r],[self.p])['candidate_count'],1)
         self.assertEqual(review_name_candidates([r],[{**self.p,'address':None}])['candidate_count'],0)
+
+    def test_reviewed_phone_guard_and_preservation(self):
+        db=sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.row_factory=sqlite3.Row
+        db.execute('CREATE TABLE pharmacy_registry(registration TEXT PRIMARY KEY,name TEXT,address TEXT,phone TEXT,lat REAL,lon REAL,location_quality TEXT,source TEXT)')
+        db.execute('CREATE TABLE places(id TEXT PRIMARY KEY,category TEXT,name TEXT,address TEXT,phone TEXT,lat REAL,lon REAL,location_quality TEXT,source TEXT)')
+        db.execute('INSERT INTO pharmacy_registry VALUES(?,?,?,?,?,?,?,?)',
+            (self.r['registration'],self.r['name'],self.r['address'],self.r['phone'],self.r['lat'],self.r['lon'],'approximate','registry'))
+        db.execute('INSERT INTO places VALUES(?,?,?,?,?,?,?,?,?)',
+            ('cypharm/7','pharmacy',self.r['name'],self.r['address'],self.r['phone'],self.r['lat'],self.r['lon'],'approximate','registry'))
+        db.execute('INSERT INTO places VALUES(?,?,?,?,?,?,?,?,?)',
+            (self.p['id'],'pharmacy',self.p['name'],self.p['address'],None,self.p['lat'],self.p['lon'],None,'osm'))
+        evidence={'qa_only':True,'entries':[dict(registration='7',map_source_id=self.p['id'],
+            expected_name=self.r['name'],expected_address=self.r['address'],expected_phone='24123456',
+            osm_lat=self.p['lat'],osm_lon=self.p['lon'],review_source='https://example.org/review',
+            review_note='Fixture',require_osm_phone_match=True)]}
+        with self.assertRaisesRegex(AssertionError,'telephone no longer matches'):
+            apply_reviewed_qa(db,evidence)
+        self.assertEqual(db.execute('SELECT location_quality FROM pharmacy_registry').fetchone()[0],'approximate')
+        db.execute('UPDATE places SET phone=? WHERE id=?',(self.p['phone'],self.p['id']))
+        self.assertEqual(apply_reviewed_qa(db,evidence)['applied'],1)
+        self.assertEqual(tuple(db.execute('SELECT lat,lon,location_quality FROM pharmacy_registry').fetchone()),
+            (self.p['lat'],self.p['lon'],'mapped'))
+        self.assertEqual(db.execute('SELECT COUNT(*) FROM pharmacy_registry').fetchone()[0],1)
+        self.assertEqual(db.execute('SELECT COUNT(*) FROM places').fetchone()[0],2)
 
 if __name__=='__main__':unittest.main()
