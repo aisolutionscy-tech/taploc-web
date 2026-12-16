@@ -45,7 +45,7 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
-      - name: Audit December 15 roster against supplied reference
+      - name: Audit December 15 roster against supplied reference when in the pack window
         run: python3 test-lab/audit-duty-reference.py
 
   duty-official:
@@ -53,6 +53,8 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
+      - name: Test the historical reference audit (including expiry and real mismatches)
+        run: python3 test-lab/test-duty-reference.py -v
       - name: Compare all shipped dates and districts with government CSVs
         run: python3 test-lab/audit-duty-official.py
 
