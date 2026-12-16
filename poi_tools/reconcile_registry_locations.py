@@ -47,6 +47,53 @@ def reconcile(registry, mapped):
         results.append({'registration':str(r['registration']),'map_source_id':p['id'],'lat':p['lat'],'lon':p['lon'],'prior_quality':r['location_quality'],'quality':'mapped'})
     return results,dict(reasons)
 
+def review_name_candidates(registry, mapped):
+    """Review queue only: a full-name/locality match is not verified GPS.
+    Include legacy OSM records with NULL quality, but never centroid records.
+    No coordinates or registry values are modified by this function.
+    """
+    reg_index=defaultdict(list)
+    map_index=defaultdict(list)
+    for r in registry:
+        key=business_name_key(r['name'])
+        if len(key)>=2:reg_index[key].append(r)
+    for p in mapped:
+        key=business_name_key(p['name'])
+        if (len(key)>=2 and p['id'].startswith(('node/','way/','relation/'))
+                and valid(p['lat'],p['lon'])
+                and p['location_quality'] in (None,'mapped','exact','address_point')):
+            map_index[key].append(p)
+    candidates=[]; reasons=Counter()
+    for r in registry:
+        if r['location_quality'] not in ('approximate','unlocated'):continue
+        key=business_name_key(r['name'])
+        if len(key)<2 or len(reg_index[key])!=1:
+            reasons['ambiguous_or_short_name']+=1;continue
+        matches=map_index[key]
+        if len(matches)!=1:
+            reasons['no_unique_mapped_name']+=1;continue
+        p=matches[0]
+        a,b=address(r['address']),address(p['address'])
+        rn,pn=phone(r['phone']),phone(p['phone'])
+        if (a and b and a!=b) or (rn and pn and rn!=pn):
+            reasons['conflicting_contact_or_address']+=1;continue
+        area_distance=None
+        if valid(r['lat'],r['lon']):
+            area_distance=haversine(r['lat'],r['lon'],p['lat'],p['lon'])
+            if area_distance>4000:
+                reasons['outside_locality_fence']+=1;continue
+        elif not (a and a==b):
+            reasons['no_locality_evidence']+=1;continue
+        candidates.append(dict(registration=str(r['registration']),
+            official_name=r['name'],official_address=r['address'],
+            mapped_name=p['name'],mapped_address=p['address'],
+            map_source_id=p['id'],candidate_lat=p['lat'],candidate_lon=p['lon'],
+            prior_quality=r['location_quality'],area_pin_separation_m=round(area_distance) if area_distance is not None else None,
+            same_phone=bool(rn and rn==pn),same_address=bool(a and a==b),
+            status='requires_independent_review'))
+    return {'candidate_count':len(candidates),'reasons':dict(reasons),
+            'candidates':candidates,'coordinates_applied':False}
+
 def apply_qa(db):
     registry=[dict(r) for r in db.execute('SELECT * FROM pharmacy_registry')]
     mapped=[dict(r) for r in db.execute("""SELECT id,name,address,phone,lat,lon,location_quality FROM places
