@@ -1,7 +1,7 @@
 {
   "qa_only": true,
   "review_date": "2026-12-16",
-  "coordinate_source": "Existing OpenStreetMap points in Cyprus pack; external directory used solely for QA corroboration. No third-party map coordinates copied into pack.",
+  "coordinate_source": "Existing OpenStreetMap points in Cyprus pack; external directories used solely for QA corroboration of identity/location. No third-party map coordinates copied into pack.",
   "entries": [
     {
       "registration": "647",
@@ -48,6 +48,42 @@
       "secondary_review_source": "https://drogopharma.com/selling-points/",
       "review_note": "Unique full bilingual name and identical pharmacy telephone in OSM and registry. Both business directories corroborate the street address and pharmacy telephone; YgeiaWatch also lists registration 986. No independent measurement of coordinates; mapped OSM point only.",
       "require_osm_phone_match": true
+    },
+    {
+      "registration": "793",
+      "map_source_id": "node/244393818",
+      "expected_name": "Φαρμακείο Γαλάτεια Χριστοφίδου",
+      "expected_address": "Αρχ. Μακαρίου 63, Γεροσκήπου",
+      "expected_phone": "26962226",
+      "osm_lat": 34.7602901,
+      "osm_lon": 32.4529404,
+      "review_source": "https://paphosinfo.com/paphos-shops/yalateia-pharmacy-geroskipou/",
+      "secondary_review_source": "https://cyprusatlas.com/company/christofidou-galatia---cyprus-9240",
+      "review_note": "Street number, locality and public telephone agree in both listings. Existing OSM point is 22.7 m from the Paphos Info directions link. Retain the existing OSM point as mapped (not surveyed/exact); no external coordinates imported."
+    },
+    {
+      "registration": "641",
+      "map_source_id": "node/3842650929",
+      "expected_name": "Φαρμακείο Πανίκος Γιάλλουρος",
+      "expected_address": "1ης Απριλίου 184, Παραλίμνι",
+      "expected_phone": "23825979",
+      "osm_lat": 35.0316001,
+      "osm_lon": 33.9805355,
+      "review_source": "https://pharmacyonline.cy/pharmacy/pharmacy-641",
+      "secondary_review_source": "https://mapcarta.com/N3842650929",
+      "review_note": "Registered name, street number and public phone agree with the PharmacyOnline directory. Its cross-checked directions link is 17.7 m from the existing OSM point; registration 641 is absent from the source's OSM-only export, whose methodology separates business-published points. Mapcarta confirms the original OSM node. No external coordinates imported."
+    },
+    {
+      "registration": "791",
+      "map_source_id": "node/4404285389",
+      "expected_name": "Φαρμακείο Ρούλα Κεφάλα",
+      "expected_address": "1ης Απριλίου 111, Παραλίμνι",
+      "expected_phone": "23730116",
+      "osm_lat": 35.0360444,
+      "osm_lon": 33.9783784,
+      "review_source": "https://pharmacymap.cy/pharmacy/791",
+      "secondary_review_source": "https://2gis.com.cy/cyprus/firm/70000001028127916",
+      "review_note": "Name, street number, locality and public phone agree with the registry. PharmacyMap's directions link is 16.0 m from the existing OSM point; 2GIS independently lists a pharmacy at street number 111. External map provenance is not certified, so retain the existing OSM point as mapped in QA only, not surveyed/exact."
     }
   ]
 }
