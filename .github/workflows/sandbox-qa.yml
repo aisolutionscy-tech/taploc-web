@@ -115,3 +115,16 @@ jobs:
         with:
           name: gesy-source-audit
           path: gesy-source-audit.json
+
+  gesy-secondary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Review FCDO hospital identities against Cyprus SQLite (no import)
+        run: python3 test-lab/audit-gesy-secondary.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gesy-secondary-review
+          path: gesy-secondary-review.json
