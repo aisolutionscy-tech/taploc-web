@@ -19,6 +19,20 @@ class CivicCoordinateTests(unittest.TestCase):
             self.assertEqual(civic.candidate_reasons({"addr:street": street, "addr:housenumber": number}, 35.15601, 33.39254), [])
         self.assertEqual(civic.candidate_reasons({"addr:street": "Eptanisou", "addr:housenumber": "11"}, 34.68, 33.04), [])
 
+    def test_same_street_wrong_postcode_and_private_house(self):
+        # Actual false candidate found by the initial Cyprus extract audit:
+        # Agiou Georgiou 20 in Strovolos, not the public office in Agios Dometios.
+        base = {"addr:street": "Αγίου Γεωργίου", "addr:housenumber": "20"}
+        self.assertEqual(civic.candidate_reasons({**base, "addr:postcode": "2058", "addr:city": "Στρόβολος",
+                                                "building": "house"}, 35.1474511, 33.3401438), [])
+        self.assertEqual(civic.candidate_reasons({**base, "addr:postcode": "2058"}, 35.1474511, 33.3401438), [])
+        self.assertEqual(civic.candidate_reasons({**base, "building": "house", "addr:postcode": "2369"}, 35.17, 33.35), [])
+        self.assertEqual(civic.candidate_reasons({**base, "office": "government", "addr:postcode": "2369"}, 35.17, 33.35),
+                         ["exact_official_address:nicosia-service-agios-dometios"])
+        self.assertEqual(civic.candidate_reasons({"addr:street": "Agiou Andreou", "addr:housenumber": "7",
+                                                "addr:postcode": "1048"}, 35.17, 33.36),
+                         ["exact_official_address:nicosia-service-nicosia"])
+
     def test_exclude_conflicting_geometry_or_category(self):
         for extra in ({"highway": "bus_stop"}, {"amenity": "parking"}, {"public_transport": "platform"}):
             self.assertEqual(civic.candidate_reasons({"addr:street": "Eptanisou", "addr:housenumber": "11", **extra}, 35.17, 33.36), [])

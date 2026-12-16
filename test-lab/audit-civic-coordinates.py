@@ -16,11 +16,13 @@ from pathlib import Path
 CONTACT_SOURCE = "https://www.nicosia.org.cy/el-GR/informations/contact/"
 # Explicit street aliases, never fuzzy matching or street/city centroids.
 TARGETS = {
-    "nicosia-townhall": ("11", ["Επτανήσου", "Eptanisou", "Eptanissou"]),
-    "nicosia-service-nicosia": ("7", ["Αγίου Ανδρέου", "Agiou Andreou", "Agios Andreas"]),
-    "nicosia-service-aglantzia": ("8", ["Αικατερίνης Κορνάρο", "Aikaterinis Kornarou", "Aikaterinis Kornaro"]),
-    "nicosia-service-engomi": ("42", ["Κυριάκου Μάτση", "Kyriakou Matsi", "Kiriakou Matsi"]),
-    "nicosia-service-agios-dometios": ("20", ["Αγίου Γεωργίου", "Agiou Georgiou", "Ayiou Georgiou"]),
+    "nicosia-townhall": ("11", {"1016"}, ["Επτανήσου", "Eptanisou", "Eptanissou"]),
+    # The current municipal contacts say 1040; the 2024 announcement says 1048.
+    # Both are candidates for manual review, never automatic acceptance.
+    "nicosia-service-nicosia": ("7", {"1040", "1048"}, ["Αγίου Ανδρέου", "Agiou Andreou", "Agios Andreas"]),
+    "nicosia-service-aglantzia": ("8", {"2108"}, ["Αικατερίνης Κορνάρο", "Aikaterinis Kornarou", "Aikaterinis Kornaro"]),
+    "nicosia-service-engomi": ("42", {"2409"}, ["Κυριάκου Μάτση", "Kyriakou Matsi", "Kiriakou Matsi"]),
+    "nicosia-service-agios-dometios": ("20", {"2369"}, ["Αγίου Γεωργίου", "Agiou Georgiou", "Ayiou Georgiou"]),
 }
 TAG_KEYS = ("name", "name:el", "name:en", "official_name", "addr:street",
             "addr:housenumber", "addr:city", "addr:suburb", "addr:postcode",
@@ -50,10 +52,18 @@ def candidate_reasons(tags, lat, lon):
     if amenity and amenity not in {"townhall", "courthouse", "public_building"}:
         return []
     reasons = []
+    # Public address audit must not report a private home on a same-named
+    # street. A residential building requires explicit civic tagging.
+    civic_tag = amenity in {"townhall", "courthouse", "public_building"} or tags.get("office") == "government"
+    if tags.get("building") in {"house", "detached", "apartments", "residential", "semidetached_house", "terrace"} and not civic_tag:
+        return []
     if 35.10 <= lat <= 35.22 and 33.25 <= lon <= 33.45:
         street = street_key(tags.get("addr:street", ""))
         number = tags.get("addr:housenumber", "").strip()
-        for identity, (expected_number, aliases) in TARGETS.items():
+        postcode = tags.get("addr:postcode", "").strip()
+        for identity, (expected_number, postcodes, aliases) in TARGETS.items():
+            if postcode and postcode not in postcodes:
+                continue
             if number == expected_number and street in {street_key(a) for a in aliases}:
                 reasons.append("exact_official_address:" + identity)
     if amenity == "courthouse" or tags.get("building") == "courthouse":
@@ -96,7 +106,7 @@ def scan(pbf):
 
     class Handler(osmium.SimpleHandler):
         def node(self, node):
-            if node.location.valid():
+            if len(node.tags) and node.location.valid():
                 self.add("node/" + str(node.id), dict(node.tags), node.location.lat,
                          node.location.lon, "osm_node")
 
