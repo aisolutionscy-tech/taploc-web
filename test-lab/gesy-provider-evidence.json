@@ -1,0 +1,40 @@
+{
+  "purpose": "Independent provider-site evidence for QA review only. Not a current HIO contract register. Never used to enable production GeSY inclusion.",
+  "entries": [
+    {
+      "name": "Mediterranean Hospital of Cyprus",
+      "source": "https://www.medihospital.com.cy/en/about-us/profile/",
+      "evidence": "provider_describes_inpatient_participation",
+      "checked_at": "2026-12-16",
+      "hio_contract_verified": false
+    },
+    {
+      "name": "Lito Private Hospital",
+      "source": "https://litohospital.org.cy/about-us/",
+      "evidence": "provider_describes_gesy_participation_scope_unspecified",
+      "checked_at": "2026-12-16",
+      "hio_contract_verified": false
+    },
+    {
+      "name": "Evangelismos Private Hospital",
+      "source": "https://www.evangelismos.com.cy/portfolio-view/general-healthcare-system-gesy/",
+      "evidence": "provider_lists_gesy_doctors_only",
+      "checked_at": "2026-12-16",
+      "hio_contract_verified": false
+    },
+    {
+      "name": "Aretaeio Private Hospital",
+      "source": "https://www.aretaeio.com/en/doctor-category/gesy/",
+      "evidence": "provider_lists_gesy_doctors_only",
+      "checked_at": "2026-12-16",
+      "hio_contract_verified": false
+    },
+    {
+      "name": "Iasis Private Hospital",
+      "source": "https://iasishospital.com/doctor/dr-sylke-becker-yioukka/",
+      "evidence": "provider_lists_gesy_doctor_only",
+      "checked_at": "2026-12-16",
+      "hio_contract_verified": false
+    }
+  ]
+}
