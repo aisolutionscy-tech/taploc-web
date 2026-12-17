@@ -299,7 +299,15 @@
         "review_source": "https://cyprus-pharmacies.com/pharmacy/782-leventi-evfrosyni",
         "reason": "Existing OSM point remains 29.2 m from the available directions target. Address identity is corroborated, but the building point is not; keep deferred.",
         "secondary_review_source": "https://pharmacyapp.io/pharmacies/nicosia/efrosini-leventi/H5kUpPxE8W755sDPDNzT",
-        "evidence_review": "Independent directories agree on Efrosini Leventi, Larnakos Avenue 69 and phone 22338941. No new independent building-level coordinate was found."
+        "evidence_review": "Independent directories agree on Efrosini Leventi, Larnakos Avenue 69 and phone 22338941. No new independent building-level coordinate was found. PharmacyMap independently displays the same business address and public phone; its directions link is 28.9 m from the existing OSM point, consistent with the earlier discrepancy. Coordinate provenance is not established, so this is not building-level verification.",
+        "additional_directions_candidate": {
+          "source": "https://pharmacymap.cy/pharmacy/782",
+          "latitude": 35.1579707805151,
+          "longitude": 33.3930576409702,
+          "separation_from_osm_m": 28.9,
+          "applied": false,
+          "review_date": "2026-12-17"
+        }
       },
       {
         "registration": "909",
@@ -329,7 +337,7 @@
         "registration": "797",
         "map_source_id": "node/4436087989",
         "review_source": "https://cyprus-pharmacies.com/el/pharmacy/797-papadouri-annita",
-        "reason": "The current directions target is about 3 km from the existing OSM node, strongly suggesting a stale/moved or misidentified point. Only one coordinate provider was found, so neither relocation nor reuse of the old OSM point is safe; require independent building-level confirmation.",
+        "reason": "Two published directions targets are about 3 km from the existing OSM node and 23.6 m apart. This supports a stale or misidentified old point but does not independently establish a current building coordinate or reusable coordinate provenance. Suppress the disputed map point in sandbox discovery; retain the registration and both review-only candidates.",
         "secondary_review_source": "https://www.ygeiawatch.com.cy/listing/annita-papadoyrh",
         "tertiary_review_source": "https://www.instagram.com/annita.pharmacy/",
         "directions_candidate": {
@@ -338,7 +346,16 @@
           "source": "https://cyprus-pharmacies.com/pharmacy/797-papadouri-annita",
           "applied": false
         },
-        "evidence_review": "Registration 797, 25is Martiou 20B, Engomi and phone 22590400 agree across the official-register-backed directory, YgeiaWatch and the pharmacy's public social profile. A current directions target is 35.165322,33.330793."
+        "evidence_review": "Registration 797, 25is Martiou 20B, Engomi and phone 22590400 agree across the official-register-backed directory, YgeiaWatch and the pharmacy's public social profile. A current directions target is 35.165322,33.330793. PharmacyMap also lists the registered address and phone and links to a second directions target approximately 2,967 m from the old OSM point; relationship between the coordinate providers is not established.",
+        "additional_directions_candidate": {
+          "source": "https://pharmacymap.cy/pharmacy/797",
+          "latitude": 35.1651117155304,
+          "longitude": 33.330754116299,
+          "separation_from_osm_m": 2967.1,
+          "separation_from_previous_target_m": 23.6,
+          "applied": false,
+          "review_date": "2026-12-17"
+        }
       }
     ],
     "review_date": "2026-12-17"

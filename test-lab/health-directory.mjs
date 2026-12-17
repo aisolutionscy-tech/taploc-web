@@ -18,7 +18,7 @@ export function matchPublicHospitals(rows){
  const report=[];
  for(const [id,name,address,phone,aliases] of publicHospitals){
   const keys=new Set(aliases.map(norm));
-  const matches=rows.filter(p=>p.category==='hospital'&&keys.has(norm(p.name))&&valid(p)&&!['approximate','unlocated'].includes(p.location_quality));
+  const matches=rows.filter(p=>p.category==='hospital'&&keys.has(norm(p.name))&&valid(p)&&!['approximate','unlocated'].includes(String(p.location_quality??'').trim().toLowerCase()));
   const unique=new Map(matches.map(p=>[p.id,p]));
   const candidates=[...unique.values()];
   // Ambiguous names must be independently reviewed, not guessed.

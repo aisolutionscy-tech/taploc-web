@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cyprusPhone,deduplicateNearby,defensibleDistance} from '../test-lab/engine.mjs';
+import {cyprusPhone,deduplicateNearby,defensibleDistance,directoryEligible,isDisplayable} from '../test-lab/engine.mjs';
 const a={id:'node/1',name:'MAS',category:'supermarket',lat:34.92,lon:33.62,phone:'+357 24 123456',address:'Main street 10',location_quality:'mapped'};
 test('Cyprus phone formats reconcile',()=>{
  assert.equal(cyprusPhone('00357 24 123456'),'24123456');
@@ -49,4 +49,39 @@ test('pharmacy centroid does not produce a misleading nearest distance',()=>{
  assert.equal(defensibleDistance({...point,lat:null,location_quality:'unlocated'},fix),null);
  assert.equal(defensibleDistance({...point,location_quality:'exact'},fix),0);
  assert.ok(defensibleDistance({...point,lat:34.921,location_quality:'address_point'},fix)>0);
+});
+
+test('nationwide civic and health centroids are not valid ranked locations',()=>{
+ const fix={lat:34.92,lon:33.62};
+ for(const category of ['hospital','clinic','police','post_office','fire_station','townhall','courthouse','citizen_service']){
+  const p={...fix,category,id:'node/1',location_quality:' APPROXIMATE '};
+  assert.equal(defensibleDistance(p,fix),null,category);
+  assert.equal(directoryEligible(p),false,category);
+  assert.equal(defensibleDistance({...p,location_quality:' Unlocated '},fix),null,category);
+  assert.equal(directoryEligible({...p,location_quality:'mapped'}),true,category);
+ }
+});
+
+test('directory retains explicitly unlocated official municipal and court addresses only',()=>{
+ const p={id:'municipal/office',category:'townhall',location_quality:'unlocated',lat:null,lon:null,address:'Street 10'};
+ assert.equal(directoryEligible(p),true);
+ assert.equal(directoryEligible({...p,id:'gov/court',category:'courthouse'}),true);
+ assert.equal(directoryEligible({...p,id:'node/office'}),false);
+ assert.equal(directoryEligible({...p,category:'hospital'}),false);
+ assert.equal(directoryEligible({...p,lat:35,lon:33}),false);
+ assert.equal(directoryEligible({...p,address:' '}),false);
+});
+
+test('case/space quality cannot disguise a centroid during identity reconciliation',()=>{
+ assert.equal(deduplicateNearby([a,{...a,id:'node/2',location_quality:' APPROXIMATE '}]).length,2);
+});
+
+test('quarantine only exact disputed OSM feature, not the official registration or nearby businesses',()=>{
+ const old={id:'node/4436087989',name:'Papadouri Annita',category:'pharmacy',lat:35.1586291,lon:33.3624163,location_quality:'mapped'};
+ const registry={...old,id:'cypharm/797',location_quality:'approximate',address:'25is Martiou 20B'};
+ const verifiedOther={...old,id:'node/other',name:'Different pharmacy'};
+ assert.equal(isDisplayable(old),false);
+ assert.equal(isDisplayable(registry),true);
+ assert.equal(defensibleDistance(old,{lat:35.1586,lon:33.3624}),null);
+ assert.deepEqual(deduplicateNearby([old,registry,verifiedOther]).map(p=>p.id),['cypharm/797','node/other']);
 });

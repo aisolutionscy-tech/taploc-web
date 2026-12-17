@@ -6,6 +6,32 @@ export function ranked(places,fix,category="all",premium=false){const capped=new
 export function fixture(){return ["food","pharmacy","duty","atm","fuel","health","police","fire","post"].flatMap((category,c)=>Array.from({length:8},(_,i)=>({id:category+i,name:category.toUpperCase()+" demo "+(i+1),category,lat:34.92+(i+1)*.001,lon:33.62+c*.001}))).concat([{id:"duty-unknown",name:"Duty demo without coordinates",category:"duty"}]);}
 export function simulate(mode){let anchor=null,queries=0,reuses=0,stale=0;for(let i=0;i<120;i++){let t=i*1000;let fix=mode==="loss"&&i>10?null:{lat:34.92+Math.sin(i)*.00008+i*(mode==="drive"?.00018:mode==="walk"?.000012:0),lon:33.62,accuracy:15,time:t};let d=decide(anchor,fix,t);if(d==="query"){anchor=fix;queries++;}else if(d==="reuse")reuses++;else stale++;}return {queries,reuses,stale};}
 
+// Keep discovery consistent with reviewed native exclusions without deleting source rows.
+// Registration 797 is retained in the official registry. Its old OSM point is
+// about 3 km from two published directions targets; do not rank that disputed point.
+const disputedPharmacyIds=new Set(['node/5188886337','node/4436087989']);
+const disputedFoodIds=new Set(['way/535377967']);
+const foodCategories=new Set(['supermarket','grocery','convenience']);
+const directoryCategories=new Set(['hospital','clinic','police','post_office','fire_station','townhall','courthouse','citizen_service']);
+const quality=p=>String(p?.location_quality??'').trim().toLowerCase();
+const validPoint=p=>Number.isFinite(p?.lat)&&Number.isFinite(p?.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180;
+export function isDisplayable(p){
+ return !(p.category==='pharmacy'&&disputedPharmacyIds.has(p.id))&&
+        !(foodCategories.has(p.category)&&disputedFoodIds.has(p.id));
+}
+function addressOnlyCivic(p){
+ return quality(p)==='unlocated'&&p.lat==null&&p.lon==null&&
+  (p.category==='courthouse'&&String(p.id??'').startsWith('gov/')||
+   p.category==='townhall'&&String(p.id??'').startsWith('municipal/'))&&
+  typeof p.address==='string'&&!!p.address.trim();
+}
+/** A nationwide directory can contain explicit official address-only records,
+ * but not rank centroids or silently include inconsistent/unlocated map rows. */
+export function directoryEligible(p){
+ return directoryCategories.has(p.category)&&
+  (validPoint(p)&&!['approximate','unlocated'].includes(quality(p))||addressOnlyCivic(p));
+}
+
 /** Conservative display-only identity reconciliation; no database rows are removed. */
 export function cyprusPhone(value){
  let n=String(value??'').replace(/[^0-9]/g,'');
@@ -17,10 +43,11 @@ export function deduplicateNearby(rows){
  const norm=s=>String(s??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
  const group=p=>['supermarket','grocery','convenience'].includes(p.category)?'food':p.category;
  const registry=p=>String(p.id).startsWith('cypharm/');
- const located=p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180&&!['approximate','unlocated'].includes(p.location_quality);
- const score=p=>(p.location_quality==='exact'?8:0)+(registry(p)?4:0)+(p.address?2:0)+(p.phone?1:0);
+ const located=p=>validPoint(p)&&!['approximate','unlocated'].includes(quality(p));
+ const score=p=>(quality(p)==='exact'?8:0)+(registry(p)?4:0)+(p.address?2:0)+(p.phone?1:0);
  const byIdentity=new Map(),output=[],seenIds=new Set();
  for(const p of rows){
+  if(!isDisplayable(p))continue;
   const id=String(p.id??'');
   if(id&&seenIds.has(id))continue;
   if(id)seenIds.add(id);
@@ -54,21 +81,28 @@ export function deduplicateNearby(rows){
  return output;
 }
 
-/** A municipal centroid is not the location of a particular pharmacy. */
+/** Reject uncertain pharmacy/duty and nationwide directory coordinates,
+ * including inconsistent case/whitespace, before ranking. */
 export function defensibleDistance(p,fix){
- if(!Number.isFinite(p.lat)||!Number.isFinite(p.lon)||Math.abs(p.lat)>90||Math.abs(p.lon)>180)return null;
- if(!Number.isFinite(fix?.lat)||!Number.isFinite(fix?.lon)||Math.abs(fix.lat)>90||Math.abs(fix.lon)>180)return null;
- const quality=String(p.location_quality??'').trim().toLowerCase();
- if(quality==='unlocated'||(['pharmacy','duty'].includes(p.category)&&quality==='approximate'))return null;
+ if(!validPoint(p)||!validPoint(fix)||!isDisplayable(p))return null;
+ const q=quality(p);
+ if(q==='unlocated'||q==='approximate'&&
+    (['pharmacy','duty'].includes(p.category)||directoryCategories.has(p.category)))return null;
  return meters(fix,p);
 }
 
-/** Maps exact points by coordinate; address-only records remain useful without inventing distance. */
+/** Match native ordinary POI/duty navigation semantics. Do not coerce null or
+ * numeric text into coordinates: Number(null) would route to (0,0). */
 export function directionsDestination(p){
- const lat=Number(p?.lat),lon=Number(p?.lon);
- if(Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180&&p?.location_quality==='exact')return lat+','+lon;
- const address=String(p?.address??'').trim();
- if(!address)return null;
- const name=String(p?.name??'').trim();
- return name?name+', '+address:address;
+ if(!p||!isDisplayable(p))return null;
+ const q=quality(p);
+ const address=typeof p.address==='string'?p.address.trim():'';
+ const name=typeof p.name==='string'?p.name.trim():'';
+ const byAddress=address?(name?name+', '+address:address):null;
+ if(p.category==='duty'){
+  return q==='exact'&&validPoint(p)?p.lat+','+p.lon:byAddress;
+ }
+ if(q==='approximate'||q==='address_point')return byAddress;
+ if(q==='unlocated')return addressOnlyCivic(p)?byAddress:null;
+ return validPoint(p)?p.lat+','+p.lon:null;
 }

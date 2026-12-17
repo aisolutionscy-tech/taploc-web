@@ -16,6 +16,23 @@ try {
  await page.waitForFunction(()=>document.querySelector('#results article'),{},{timeout:30000});
  const count=()=>page.locator('#results article').count();
  const select=async name=>page.locator('#categories button').filter({hasText:name}).click();
+ // Capture outbound directions without contacting an external maps provider.
+ const destination=async(card)=>{
+  await page.evaluate(()=>{
+   window.__qaDirections={confirm:window.confirm,open:window.open,url:null};
+   window.confirm=()=>true;
+   window.open=(url)=>{window.__qaDirections.url=String(url);return null;};
+  });
+  await card.getByRole('button',{name:'Directions',exact:true}).click();
+  const url=await page.evaluate(()=>{
+   const captured=window.__qaDirections.url;
+   window.confirm=window.__qaDirections.confirm;window.open=window.__qaDirections.open;
+   delete window.__qaDirections;
+   return captured;
+  });
+  assert.ok(url,'Expected a navigation target');
+  return new URL(url).searchParams.get('destination');
+ };
  await select('Markets');assert.ok(await count()>0&&await count()<=5);
  await select('Pharmacies');assert.ok(await count()>0&&await count()<=5);
  await page.locator('#settings').click();await page.locator('#premium').check();await page.locator('#close').click();assert.ok(await count()>5);
@@ -54,6 +71,7 @@ try {
  assert.match(await nicosiaHall.innerText(),/Επτανήσου 11/);
  assert.doesNotMatch(await nicosiaHall.innerText(),/Distance unavailable/);
  assert.equal(await nicosiaHall.getByRole('button',{name:'Directions',exact:true}).count(),1);
+ assert.equal(await destination(nicosiaHall),'35.1735194,33.3656306','Mapped civic navigation matches native coordinate policy');
  const aglantzia=page.locator('#results article').filter({hasText:'Αγλαντζιά'});
  assert.equal(await aglantzia.count(),1);
  assert.doesNotMatch(await aglantzia.innerText(),/Distance unavailable/);
@@ -67,7 +85,7 @@ try {
  const callClick=nicosiaHall.getByRole('button',{name:'Call',exact:true}).click();
  const callDialog=await municipalCall;assert.match(callDialog.message(),/no call placed.*22797000/);
  await callDialog.accept();await callClick;
- console.log('Municipal directory: 20 free offices, 19 call actions, 3 explicitly unlocated offices');
+ console.log('Municipal directory: 20 free offices, 19 call actions, 2 explicitly unlocated offices');
  await page.getByRole('button',{name:'Fire & Rescue',exact:true}).click();
  await page.waitForFunction(()=>document.querySelectorAll('#results article').length===15);
  assert.equal(await count(),15,'All official fire stations must be visible');
@@ -79,6 +97,7 @@ try {
  assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),13);
  assert.equal(await page.locator('#results').getByRole('button',{name:'Directions',exact:true}).count(),25);
  const paphosCourt=page.locator('#results article').filter({hasText:'Paphos District Court'});assert.match(await paphosCourt.innerText(),/Distance unavailable/);assert.equal(await paphosCourt.getByRole('button',{name:'Directions',exact:true}).count(),1);
+ assert.match(await destination(paphosCourt),/Paphos District Court,.*Paphos/i,'Address-only court links use the real address, not null coordinates');
  await select('Hospitals & Clinics');const healthCount=await count();assert.equal(healthCount,8,'All eight official public hospitals must contain mapped locations');assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),0);assert.match(await page.locator('#results').innerText(),/Official public hospitals/);console.log('Official public hospitals mapped: '+healthCount+'/8');
  await select('Markets');await page.locator('#settings').click();await page.locator('#lat').fill('34.92001');await page.locator('#lon').fill('33.62001');await page.locator('#virtual').click();
  await page.locator('#settings').click();await page.locator('summary').click();let metrics=JSON.parse(await page.locator('#metrics').innerText());assert.ok(metrics.cacheHits>=1);console.log('Sandbox metrics',metrics);await page.locator('#close').click();
