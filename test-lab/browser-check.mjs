@@ -15,7 +15,15 @@ try {
  await page.goto('http://127.0.0.1:8765/test-lab/index.html');
  await page.waitForFunction(()=>document.querySelector('#results article'),{},{timeout:30000});
  const count=()=>page.locator('#results article').count();
- const select=async name=>page.locator('#categories button').filter({hasText:name}).click();
+ const select=async name=>{
+  if(!(await page.locator('#categories').isVisible()))await page.locator('#categoryToggle').click();
+  await page.locator('#categories button').filter({hasText:name}).click();
+ };
+ const service=async name=>{
+  if(await page.locator('#backServices').isVisible())await page.locator('#backServices').click();
+  assert.equal(await count(),0,'Service chooser must not show mixed results');
+  await page.locator('#subcategories').getByRole('button',{name,exact:true}).click();
+ };
  // Capture outbound directions without contacting an external maps provider.
  const destination=async(card)=>{
   await page.evaluate(()=>{
@@ -43,10 +51,10 @@ try {
  await page.locator('#settings').click();await page.locator('#date').fill(meta.min_date);await page.locator('#applyDate').click();await page.locator('#close').click();
  await page.waitForFunction(()=>/on-duty pharmacies/.test(document.querySelector('#status').textContent)&&document.querySelector('#results article'));
  assert.ok(await count()>0);console.log('Duty cards on '+meta.min_date+': '+await count());
- await select('Public Services');assert.ok(await count()>0,'Public Services overview must display locations');await page.getByRole('button',{name:'Emergency & SOS'}).click();assert.equal(await count(),5);for(const n of ['112','199','1401','1441','1460'])assert.ok(await page.locator('#results article').filter({hasText:n}).count());
- await page.getByRole('button',{name:'Citizen Service Centres (KEP)'}).click();assert.equal(await count(),9);
+ await select('Public Services');assert.equal(await count(),0,'Public Services opens chooser only');assert.equal(await page.locator('#subcategories button').count(),7);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'Mobile submenu must fit viewport');await service('Emergency & SOS');assert.equal(await count(),5);for(const n of ['112','199','1401','1441','1460'])assert.ok(await page.locator('#results article').filter({hasText:n}).count());
+ await service('Citizen Service Centres (KEP)');assert.equal(await count(),9);
  assert.match(await page.locator('#results article').first().innerText(),/ΚΕΠ Λάρνακας/);
- await page.getByRole('button',{name:'Police',exact:true}).click();
+ await service('Police');
  assert.ok(await count()>5,'Public services must not have the Free Edition five-result cap');
  const policeBefore=await count();
  assert.equal(await page.getByRole('button',{name:'Show more',exact:true}).count(),0,'Free must not expose pagination controls');
@@ -58,10 +66,10 @@ try {
  assert.equal(await count(),policeBefore,'Returning to Free preserves the complete public directory');
  assert.equal(await page.getByRole('button',{name:'Show more',exact:true}).count(),0);
  await page.locator('#placeSearch').fill('zz_no_such_service_zz');assert.equal(await count(),0);
- await page.getByRole('button',{name:'Postal Services',exact:true}).click();
+ await service('Postal Services');
  assert.equal(await page.locator('#placeSearch').inputValue(),'');
  assert.ok(await count()>0,'Postal services must show real locations after changing filter');
- await page.getByRole('button',{name:'Municipal Services',exact:true}).click();
+ await service('Municipal Services');
  assert.equal(await count(),20);assert.match(await page.locator('#results article').first().innerText(),/Λάρνακας/);
  assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),2);
  assert.equal(await page.locator('#results').getByRole('button',{name:'Call',exact:true}).count(),19);
@@ -86,11 +94,11 @@ try {
  const callDialog=await municipalCall;assert.match(callDialog.message(),/no call placed.*22797000/);
  await callDialog.accept();await callClick;
  console.log('Municipal directory: 20 free offices, 19 call actions, 2 explicitly unlocated offices');
- await page.getByRole('button',{name:'Fire & Rescue',exact:true}).click();
+ await service('Fire & Rescue');
  await page.waitForFunction(()=>document.querySelectorAll('#results article').length===15);
  assert.equal(await count(),15,'All official fire stations must be visible');
  assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),0);
- await page.getByRole('button',{name:'Courts & Legal Services',exact:true}).click();
+ await service('Courts & Legal Services');
  assert.equal(await count(),25);
  assert.equal(await page.getByRole('button',{name:'Show more',exact:true}).count(),0);
  await page.locator('#placeSearch').fill('Larnaca');assert.ok(await count()>0&&await count()<25);assert.match(await page.locator('#results article').first().innerText(),/Larnaca/i);await page.locator('#clearSearch').click();assert.equal(await count(),25);
@@ -104,7 +112,7 @@ try {
  // Category switching must work without connectivity after the country pack is loaded.
  await context.setOffline(true);
  await select('All');
- for(const key of ['food','pharmacy','atm','fuel','health','police','post_office','townhall','fire_station','courthouse','citizen_service','sos']){
+ for(const key of ['food','pharmacy','atm','fuel','health','services','sos']){
   assert.equal(await page.locator('#results [data-group="'+key+'"]').count(),1,'All must contain '+key);
  }
  for(const key of ['food','pharmacy','atm','fuel']){
@@ -112,19 +120,15 @@ try {
   assert.ok(await section.locator('article').count()>0&&await section.locator('article').count()<=5);
   assert.equal(await section.getByRole('button',{name:/Show all/}).count(),0);
  }
- const municipality=page.locator('#results [data-group="townhall"]');
- assert.equal(await municipality.locator('article').count(),20);
+ for(const key of ['police','post_office','townhall','fire_station','courthouse','citizen_service']){
+  assert.equal(await page.locator('#results [data-group="'+key+'"]').count(),0,'All must not mix civic listings');
+ }
  assert.equal(await page.locator('#results').getByRole('button',{name:/^Show (all|more|less)/}).count(),0);
- await page.locator('#settings').click();await page.locator('#premium').check();await page.locator('#close').click();
- assert.equal(await municipality.locator('article').count(),5);
- await municipality.getByRole('button',{name:'Show all 20',exact:true}).click();
- assert.equal(await municipality.locator('article').count(),20);
- await municipality.getByRole('button',{name:'Show less',exact:true}).click();
- assert.equal(await municipality.locator('article').count(),5);
- await page.locator('#settings').click();await page.locator('#premium').uncheck();await page.locator('#close').click();
- assert.equal(await municipality.locator('article').count(),20);
+ await page.getByRole('button',{name:'Browse public services',exact:true}).click();
+ await service('Municipal Services');assert.equal(await count(),20,'Uncapped municipal directory remains accessible offline');
+ await service('Citizen Service Centres (KEP)');assert.equal(await count(),9);
  assert.equal(await page.locator('#results').getByRole('button',{name:/^Show (all|more|less)/}).count(),0);
- console.log('Grouped All validated offline, including nationwide services and Free caps');
+ console.log('Offline grouped All, two-level civic menu and Free caps verified');
  await select('Markets');assert.ok(await count()>0&&await count()<=5);
  await select('Pharmacies');assert.ok(await count()>0&&await count()<=5);
  await page.locator('#duty').click();assert.ok(await count()>0);
@@ -167,10 +171,10 @@ try {
  await page.locator('#duty').click();
  await page.waitForFunction(()=>/on-duty pharmacies/.test(document.querySelector('#status').textContent)&&document.querySelector('#results article'));
  assert.ok(await count()>0);
- await select('Public Services');await page.getByRole('button',{name:'Citizen Service Centres (KEP)'}).click();assert.equal(await count(),9);
- await page.getByRole('button',{name:'Municipal Services',exact:true}).click();assert.equal(await count(),20);assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),2);
- await page.getByRole('button',{name:'Fire & Rescue',exact:true}).click();assert.equal(await count(),15);
- await page.getByRole('button',{name:'Courts & Legal Services',exact:true}).click();assert.equal(await count(),25);
+ await select('Public Services');await service('Citizen Service Centres (KEP)');assert.equal(await count(),9);
+ await service('Municipal Services');assert.equal(await count(),20);assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),2);
+ await service('Fire & Rescue');assert.equal(await count(),15);
+ await service('Courts & Legal Services');assert.equal(await count(),25);
  await select('Hospitals & Clinics');assert.equal(await count(),healthCount);console.log('Offline reload: markets, pharmacies, duty, KEP, fire stations, courts and official hospitals rendered without network');
  assert.deepEqual(errors,[]);
  const noPack=await browser.newContext({serviceWorkers:'block'});
@@ -191,4 +195,5 @@ try {
  await noPack.close();
  console.log('Browser checks passed; offline restart, offline category switching, significant movement and SOS without SQLite verified');
 }finally{await browser.close()}
+
 
