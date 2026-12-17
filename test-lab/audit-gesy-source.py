@@ -27,6 +27,34 @@ OFFICIAL_DOCUMENTS = [{
     "landing_page": SOURCES[1],
     "label": "Κατάλογος Νοσηλευτηρίων ΓεΣΥ",
 }]
+LIVE_DIRECTORY_CHECKPOINT = {
+    "source": "https://www.gesy.org.cy/provider-search",
+    "checked_at": "2026-12-17",
+    "filter": "ΠΑΡΟΧΕΙΣ ΥΠΗΡΕΣΙΩΝ ΦΡΟΝΤΙΔΑΣ ΥΓΕΙΑΣ / Ενδονοσοκομειακή Περίθαλψη",
+    "result_count": 75,
+    "sampled_rows": [
+        {"code": "C1050", "name": "MEDITERRANEAN HOSPITAL OF CYPRUS (MHOC) LIMITED"},
+        {"code": "C2222", "name": "LITO PRIVATE HOSPITAL"},
+        {"code": "C2225", "name": "ΑΠΟΛΛΩΝΕΙΟ ΙΔΙΩΤΙΚΟ ΝΟΣΟΚΟΜΕΙΟ ΛΤΔ"},
+        {"code": "C2226", "name": "ΑΡΕΤΑΙΕΙΟΝ ΙΔΙΩΤΙΚΟ ΝΟΣΟΚΟΜΕΙΟ"},
+        {"code": "C1070", "name": "ΙΔΙΩΤΙΚΟ ΝΟΣΟΚΟΜΕΙΟ ΕΥΑΓΓΕΛΙΣΜΟΣ"},
+        {"code": "C3061", "name": "ΠΟΛΥΚΛΙΝΙΚΗ ΥΓΕΙΑ ΙΔΙΩΤΙΚΟ ΝΟΣΟΚΟΜΕΙΟ ΛΙΜΙΤΕΔ"},
+        {"code": "C2231", "name": "ΤΙΜΙΟΣ ΣΤΑΥΡΟΣ ΙΔΙΩΤΙΚΟ ΝΟΣΟΚΟΜΕΙΟ"},
+        {"code": "C2356", "name": "SAINT GEORGE & BLUE CROSS PRIVATE HOSPITAL LTD (ΑΓΙΟΣ ΓΕΩΡΓΙΟΣ)"},
+        {"code": "C1513", "name": "SAINT GEORGE & BLUE CROSS PRIVATE HOSPITAL LTD (ΚΥΑΝΟΣ ΣΤΑΥΡΟΣ)"},
+        {"code": "C2224", "name": "SAINT RAPHAEL PRIVATE HOSPITAL LIMITED"},
+        {"code": "C2819", "name": "THE HIPPOCRATEON PRIVATE HOSPITAL LIMITED"},
+        {"code": "C1282", "name": "P.P. IASIS HOSPITAL"},
+        {"code": "C2094", "name": "ROYAL ARTEMIS CLINIC PUBLIC COMPANY LIMITED"},
+        {"code": "C2219", "name": "NAPA OLYMPIC PRIVATE HOSPITAL"},
+        {"code": "C1006", "name": "SANTA MARINA POLYCLINIC LIMITED"}
+    ],
+    "sample_only": True,
+    "provider_identity_verified_in_live_registry": True,
+    "coordinates_verified": False,
+    "production_imported": False
+}
+
 OUT = pathlib.Path("gesy-source-audit.json")
 
 class Links(HTMLParser):
@@ -127,7 +155,7 @@ def discover(base, html):
 
 def main():
     report = {"checked_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "sources": [], "official_documents": [], "production_modified": False, "contracts_verified": 0}
+        "sources": [], "official_documents": [], "live_directory_checkpoint": LIVE_DIRECTORY_CHECKPOINT, "production_modified": False, "contracts_verified": 0}
     for document in OFFICIAL_DOCUMENTS:
         record = dict(document)
         record["document_audit"] = inspect_document(document["url"])

@@ -29,5 +29,17 @@ class GesySourceAuditTest(unittest.TestCase):
         self.assertIn("landing_page", document)
         self.assertIn("12.6.24", document["url"])
 
+    def test_live_registry_checkpoint_is_identity_only(self):
+        checkpoint = MODULE.LIVE_DIRECTORY_CHECKPOINT
+        self.assertEqual(checkpoint["result_count"], 75)
+        self.assertTrue(checkpoint["sample_only"])
+        self.assertTrue(checkpoint["provider_identity_verified_in_live_registry"])
+        self.assertFalse(checkpoint["coordinates_verified"])
+        self.assertFalse(checkpoint["production_imported"])
+        codes = [row["code"] for row in checkpoint["sampled_rows"]]
+        self.assertEqual(len(codes), len(set(codes)))
+        self.assertIn("C1050", codes)
+        self.assertIn("C2225", codes)
+
 if __name__ == "__main__":
     unittest.main()
