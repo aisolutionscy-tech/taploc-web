@@ -72,7 +72,8 @@ try {
  assert.equal(await page.getByRole('button',{name:'Show more',exact:true}).count(),0);
  await page.locator('#placeSearch').fill('Larnaca');assert.ok(await count()>0&&await count()<25);assert.match(await page.locator('#results article').first().innerText(),/Larnaca/i);await page.locator('#clearSearch').click();assert.equal(await count(),25);
  assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),13);
- assert.equal(await page.locator('#results').getByRole('button',{name:'Directions',exact:true}).count(),12);
+ assert.equal(await page.locator('#results').getByRole('button',{name:'Directions',exact:true}).count(),25);
+ const paphosCourt=page.locator('#results article').filter({hasText:'Paphos District Court'});assert.match(await paphosCourt.innerText(),/Distance unavailable/);assert.equal(await paphosCourt.getByRole('button',{name:'Directions',exact:true}).count(),1);
  await select('Hospitals & Clinics');const healthCount=await count();assert.equal(healthCount,8,'All eight official public hospitals must contain mapped locations');assert.equal(await page.locator('#results article').filter({hasText:'Distance unavailable'}).count(),0);assert.match(await page.locator('#results').innerText(),/Official public hospitals/);console.log('Official public hospitals mapped: '+healthCount+'/8');
  await select('Markets');await page.locator('#settings').click();await page.locator('#lat').fill('34.92001');await page.locator('#lon').fill('33.62001');await page.locator('#virtual').click();
  await page.locator('#settings').click();await page.locator('summary').click();let metrics=JSON.parse(await page.locator('#metrics').innerText());assert.ok(metrics.cacheHits>=1);console.log('Sandbox metrics',metrics);await page.locator('#close').click();

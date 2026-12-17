@@ -62,3 +62,13 @@ export function defensibleDistance(p,fix){
  if(quality==='unlocated'||(['pharmacy','duty'].includes(p.category)&&quality==='approximate'))return null;
  return meters(fix,p);
 }
+
+/** Maps exact points by coordinate; address-only records remain useful without inventing distance. */
+export function directionsDestination(p){
+ const lat=Number(p?.lat),lon=Number(p?.lon);
+ if(Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180&&p?.location_quality==='exact')return lat+','+lon;
+ const address=String(p?.address??'').trim();
+ if(!address)return null;
+ const name=String(p?.name??'').trim();
+ return name?name+', '+address:address;
+}
