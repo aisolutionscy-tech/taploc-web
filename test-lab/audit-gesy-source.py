@@ -9,6 +9,7 @@ import hashlib
 import json
 import pathlib
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
 from html.parser import HTMLParser
@@ -43,6 +44,56 @@ def approved(url):
         p.hostname in {"gesy.org.cy", "www.gesy.org.cy", "gov.cy", "www.gov.cy"}
     ) and not p.username and not p.password
 
+def read_public(url, limit, timeouts=(12, 25)):
+    """Bounded retry for transient network failures; HTTP denials are not retried."""
+    last = None
+    for attempt, timeout in enumerate(timeouts):
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": "TapLoc public directory QA/1.0"})
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                final = response.geturl()
+                if not approved(final):
+                    raise ValueError("unexpected redirect host")
+                raw = response.read(limit + 1)
+                if len(raw) > limit:
+                    raise ValueError("response exceeds audit size limit")
+                return {
+                    "status": response.status,
+                    "final_url": final,
+                    "content_type": response.headers.get_content_type(),
+                    "charset": response.headers.get_content_charset(),
+                    "last_modified": response.headers.get("Last-Modified"),
+                    "raw": raw,
+                    "attempts": attempt + 1,
+                }
+        except urllib.error.HTTPError:
+            raise
+        except (TimeoutError, urllib.error.URLError) as exc:
+            last = exc
+            if attempt + 1 == len(timeouts):
+                raise
+    raise last or RuntimeError("public fetch failed")
+
+def inspect_document(url):
+    """Fingerprint an official PDF without treating it as current-contract proof."""
+    try:
+        fetched = read_public(url, 5_000_000)
+        raw = fetched.pop("raw")
+        kind = fetched["content_type"]
+        if kind != "application/pdf" and not raw.startswith(b"%PDF-"):
+            raise ValueError("linked document is not a PDF")
+        date = re.search(r"(?<!\d)(\d{1,2})[.-](\d{1,2})[.-](\d{2,4})(?!\d)", urllib.parse.unquote(url))
+        fetched.update(
+            content_sha256=hashlib.sha256(raw).hexdigest(),
+            size_bytes=len(raw),
+            filename_date="-".join(date.groups()) if date else None,
+            contracts_verified=0,
+            status_label="requires_provider_and_effective_date_review",
+        )
+        return fetched
+    except Exception as exc:
+        return {"error": str(exc), "contracts_verified": 0}
+
 def discover(base, html):
     parser = Links()
     parser.feed(html)
@@ -72,20 +123,17 @@ def main():
     for url in SOURCES:
         record = {"url": url}
         try:
-            request = urllib.request.Request(url, headers={"User-Agent": "TapLoc public directory QA/1.0"})
-            with urllib.request.urlopen(request, timeout=20) as response:
-                final = response.geturl()
-                if not approved(final):
-                    raise ValueError("unexpected redirect host")
-                raw = response.read(2_000_001)
-                if len(raw) > 2_000_000:
-                    raise ValueError("response exceeds audit size limit")
-                kind = response.headers.get_content_type()
-                if kind not in ("text/html", "application/xhtml+xml"):
-                    raise ValueError("not a public HTML directory")
-                record.update(status=response.status, final_url=final,
-                    content_sha256=hashlib.sha256(raw).hexdigest(),
-                    links=discover(final, raw.decode(response.headers.get_content_charset() or "utf-8", errors="replace")))
+            fetched = read_public(url, 2_000_000)
+            raw = fetched.pop("raw")
+            kind = fetched["content_type"]
+            if kind not in ("text/html", "application/xhtml+xml"):
+                raise ValueError("not a public HTML directory")
+            links = discover(fetched["final_url"],
+                raw.decode(fetched["charset"] or "utf-8", errors="replace"))
+            for link in links:
+                if link["document_link"] and urllib.parse.urlsplit(link["url"]).path.casefold().endswith(".pdf"):
+                    link["document_audit"] = inspect_document(link["url"])
+            record.update(fetched, content_sha256=hashlib.sha256(raw).hexdigest(), links=links)
         except Exception as exc:
             record["error"] = str(exc)
         report["sources"].append(record)
