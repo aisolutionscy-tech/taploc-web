@@ -63,8 +63,13 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
-      - name: Measure public services coverage
+      - name: Guard public services coverage
         run: python3 test-lab/audit-public-services.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-services-report
+          path: public-services-report.json
 
   government-services-source:
     runs-on: ubuntu-24.04
