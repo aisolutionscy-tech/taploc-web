@@ -45,6 +45,20 @@ class CivicCoordinateTests(unittest.TestCase):
         self.assertEqual(civic.candidate_reasons({"office": "government", "name": "Δημοτικό γραφείο"}, 35.17, 33.36), ["named_civic_office"])
         self.assertEqual(civic.candidate_reasons({"name": "Nicosia"}, 35.17, 33.36), [])
 
+    def test_evidence_bands_never_claim_coordinate_readiness(self):
+        official = civic.make_candidate("node/1",
+            {"addr:street": "Eptanisou", "addr:housenumber": "11", "name": "Office"},
+            35.17, 33.36, "osm_node")
+        self.assertEqual(official["evidence_band"], "official_address_match")
+        self.assertFalse(official["coordinates_ready"])
+        named = civic.make_candidate("node/2", {"amenity": "courthouse", "name": "District Court"},
+                                     34.68, 33.04, "osm_node")
+        self.assertEqual(named["evidence_band"], "named_osm_point")
+        weak = civic.make_candidate("way/3", {"amenity": "courthouse", "building": "yes"},
+                                    34.68, 33.04, "approximate_closed_way_vertex_mean")
+        self.assertEqual(weak["evidence_band"], "low_evidence_candidate")
+        self.assertTrue(all(row["review_required"] for row in (official, named, weak)))
+
     def test_closed_way_approximation_never_open_or_invalid(self):
         points = [(35.1, 33.3), (35.2, 33.3), (35.2, 33.4), (35.1, 33.3)]
         self.assertIsNone(civic.way_position(points, False))

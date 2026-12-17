@@ -78,14 +78,26 @@ def candidate_reasons(tags, lat, lon):
     return reasons
 
 
+def evidence_band(reasons, tags, geometry):
+    """Rank review evidence without converting a candidate into a verified POI."""
+    if any(reason.startswith("exact_official_address:") for reason in reasons):
+        return "official_address_match"
+    names = [str(tags.get(k, "")).strip() for k in
+             ("name", "name:el", "name:en", "official_name")]
+    if geometry == "osm_node" and any(names):
+        return "named_osm_point"
+    return "low_evidence_candidate"
+
+
 def make_candidate(identity, tags, lat, lon, geometry):
     reasons = candidate_reasons(tags, lat, lon)
     if not reasons:
         return None
     return {"osm_id": identity, "source": "https://www.openstreetmap.org/" + identity,
             "lat": round(lat, 7), "lon": round(lon, 7), "geometry": geometry,
-            "reasons": reasons, "tags": {k: tags[k] for k in TAG_KEYS if k in tags},
-            "review_required": True}
+            "reasons": reasons, "evidence_band": evidence_band(reasons, tags, geometry),
+            "tags": {k: tags[k] for k in TAG_KEYS if k in tags},
+            "review_required": True, "coordinates_ready": False}
 
 
 def way_position(points, closed):
@@ -141,10 +153,12 @@ def main():
     rows = scan(args.pbf)
     matches = {identity: [r["osm_id"] for r in rows if "exact_official_address:" + identity in r["reasons"]]
                for identity in TARGETS}
+    bands = {band: sum(row["evidence_band"] == band for row in rows) for band in
+             ("official_address_match", "named_osm_point", "low_evidence_candidate")}
     report = {"qa_only": True, "coordinates_applied": False, "production_published": False,
               "pbf_sha256": digest, "osm_attribution": "© OpenStreetMap contributors (ODbL 1.0)",
               "official_contact_source": CONTACT_SOURCE, "exact_address_candidate_ids": matches,
-              "candidate_count": len(rows), "candidates": rows}
+              "candidate_count": len(rows), "evidence_band_counts": bands, "candidates": rows}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     print("CIVIC_AUDIT", json.dumps({k: v for k, v in report.items() if k != "candidates"}, ensure_ascii=False))
