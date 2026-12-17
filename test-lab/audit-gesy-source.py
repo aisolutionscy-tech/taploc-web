@@ -19,6 +19,14 @@ SOURCES = [
     "https://www.gesy.org.cy/sites/Sites?d=Desktop&locale=el_GR&lookuphost=%2Fel-gr%2F&lookuppage=hioprovidersofinpatienthealthcareeligibility",
     "https://www.gov.cy/moh/parochoi-ygeionomikon-ypiresion/",
 ]
+# Exact document currently linked from the official HIO inpatient eligibility page.
+# It is fingerprinted as evidence only; its dated filename is deliberately exposed
+# so a reviewer cannot mistake it for proof of a current provider contract.
+OFFICIAL_DOCUMENTS = [{
+    "url": "https://www.gesy.org.cy/el-gr/announcementdef/ghs-contracted-inpatient-companies--v-12.6.24.pdf",
+    "landing_page": SOURCES[1],
+    "label": "Κατάλογος Νοσηλευτηρίων ΓεΣΥ",
+}]
 OUT = pathlib.Path("gesy-source-audit.json")
 
 class Links(HTMLParser):
@@ -119,7 +127,11 @@ def discover(base, html):
 
 def main():
     report = {"checked_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "sources": [], "production_modified": False, "contracts_verified": 0}
+        "sources": [], "official_documents": [], "production_modified": False, "contracts_verified": 0}
+    for document in OFFICIAL_DOCUMENTS:
+        record = dict(document)
+        record["document_audit"] = inspect_document(document["url"])
+        report["official_documents"].append(record)
     for url in SOURCES:
         record = {"url": url}
         try:

@@ -118,6 +118,8 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
+      - name: Test HIO source discovery safety rules
+        run: python3 -m unittest test-lab/test-audit-gesy-source.py -v
       - name: Discover official HIO public directory links (read-only)
         run: python3 test-lab/audit-gesy-source.py
       - uses: actions/upload-artifact@v4
