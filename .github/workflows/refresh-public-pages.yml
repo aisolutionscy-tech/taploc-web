@@ -54,8 +54,21 @@ jobs:
             exit 1
           fi
           echo "Requesting explicit Pages rebuild (GITHUB_TOKEN commits do not trigger one)."
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
-          echo "Pages build requested."
+          # The Pages build endpoint can return a successful empty response.
+          # Newer gh versions attempt to decode it as JSON and fail after the
+          # request has already succeeded. Validate the HTTP status directly.
+          status=$(curl --silent --show-error --output /tmp/pages-build-response \
+            --write-out '%{http_code}' --request POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/pages/builds")
+          if [ "$status" != "201" ]; then
+            echo "::error::Pages rebuild request returned HTTP $status"
+            cat /tmp/pages-build-response
+            exit 1
+          fi
+          echo "Pages build requested (HTTP $status)."
       - name: Verify the public catalog catches up with the repository
         env:
           GH_TOKEN: ${{ github.token }}
