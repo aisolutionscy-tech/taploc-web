@@ -99,7 +99,12 @@ const reviewedNicosiaPoints={
  // Official address matches the building-level Wikidata/Wikimedia record Q124408034 (CC0).
  'nicosia-townhall':{lat:35.1735194,lon:33.3656306,map_source_id:'wikidata/Q124408034',
   map_source:'https://www.wikidata.org/wiki/Q124408034'},
- 'nicosia-service-aglantzia':{lat:35.15601,lon:33.39254,map_source_id:'node/10102618921'}
+ 'nicosia-service-aglantzia':{lat:35.15601,lon:33.39254,map_source_id:'node/10102618921'},
+ // Official address is independently matched by the former Engomi Municipality listing;
+ // its published Directions target resolves to this building-level destination.
+ 'nicosia-service-engomi':{lat:35.1685,lon:33.3264,map_source_id:'directory/engomi-municipality',
+  map_source:'https://www.google.com/maps/dir/?api=1&destination=35.1685,33.3264',
+  map_evidence:'https://www.ngos1.com/CY/Agios-Dometios/144806199188079/%CE%94%CE%AE%CE%BC%CE%BF%CF%82-%CE%88%CE%B3%CE%BA%CF%89%CE%BC%CE%B7%CF%82'}
 };
 const nicosiaMunicipalCentres=[
  ['nicosia-townhall','Δημαρχείο Λευκωσίας','Επτανήσου 11, 1016 Λευκωσία'],

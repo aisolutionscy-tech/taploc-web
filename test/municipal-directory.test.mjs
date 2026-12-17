@@ -15,7 +15,7 @@ test('municipal directory preserves the original 15 mapped offices and promotes 
  ['way/22790578',34.75933,32.45347],['way/35918784',34.70901,33.05005],
  ['way/1031012389',35.03828,33.84053]
  ];
- assert.equal(mapped.length,17);
+ assert.equal(mapped.length,18);
  const cityHall=mapped.find(p=>p.id==='municipal/nicosia-townhall');
  assert.deepEqual([cityHall.lat,cityHall.lon],[35.1735194,33.3656306]);
  assert.equal(cityHall.map_source_id,'wikidata/Q124408034');
@@ -29,7 +29,15 @@ test('municipal directory preserves the original 15 mapped offices and promotes 
  assert.equal(aglantzia.contact_source,'https://www.nicosia.org.cy/el-GR/informations/contact/');
  assert.equal(aglantzia.phone,'22797000');
  assert.ok(Number.isFinite(defensibleDistance(aglantzia,{lat:35.17,lon:33.36})));
- assert.deepEqual(mapped.filter(p=>p!==aglantzia&&p!==cityHall).map(p=>[p.id,p.lat,p.lon]),rawCoordinates.map(([id,lat,lon])=>['municipal/'+id,lat,lon]));
+ const engomi=mapped.find(p=>p.id==='municipal/nicosia-service-engomi');
+ assert.deepEqual([engomi.lat,engomi.lon],[35.1685,33.3264]);
+ assert.equal(engomi.map_source_id,'directory/engomi-municipality');
+ assert.equal(engomi.source,'https://www.google.com/maps/dir/?api=1&destination=35.1685,33.3264');
+ assert.match(engomi.map_evidence,/ngos1\.com\/CY\/Agios-Dometios\/144806199188079/);
+ assert.equal(engomi.contact_source,'https://www.nicosia.org.cy/el-GR/informations/contact/');
+ assert.equal(engomi.phone,'22797000');
+ assert.ok(Number.isFinite(defensibleDistance(engomi,{lat:35.17,lon:33.36})));
+ assert.deepEqual(mapped.filter(p=>p!==aglantzia&&p!==cityHall&&p!==engomi).map(p=>[p.id,p.lat,p.lon]),rawCoordinates.map(([id,lat,lon])=>['municipal/'+id,lat,lon]));
  assert.equal(municipalCentres.length,20);
  assert.equal(new Set(municipalCentres.map(p=>p.id)).size,20);
  assert.ok(municipalCentres.every(p=>p.name.trim()&&p.address.trim()&&p.category==='townhall'));
@@ -53,8 +61,8 @@ test('reviewed public office phones use the confirmed local or central contact, 
 
 test('Nicosia official address-only records remain callable and have no distance, never city centroids',()=>{
  const unlocated=municipalCentres.filter(p=>p.location_quality==='unlocated');
- assert.equal(unlocated.length,3);
- assert.equal(new Set(unlocated.map(p=>p.address)).size,3);
+ assert.equal(unlocated.length,2);
+ assert.equal(new Set(unlocated.map(p=>p.address)).size,2);
  for(const p of unlocated){
   assert.equal(p.lat,null);assert.equal(p.lon,null);
   assert.equal(p.phone,'22797000');
