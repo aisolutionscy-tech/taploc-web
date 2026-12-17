@@ -14,6 +14,10 @@ class RegistryReconciliationTest(unittest.TestCase):
         self.assertEqual(reconcile([self.r,{**self.r,'registration':'8'}],[self.p])[0],[])
     def test_multiple_map_candidates_are_not_guessed(self):
         self.assertEqual(reconcile([self.r],[self.p,{**self.p,'id':'way/2'}])[0],[])
+    def test_manually_deferred_registration_is_not_auto_upgraded(self):
+        matches,reasons=reconcile([self.r],[self.p],blocked_registrations={'7'})
+        self.assertEqual(matches,[])
+        self.assertEqual(reasons,{'manually_deferred':1})
     def test_conflicting_address(self):
         self.assertEqual(reconcile([self.r],[{**self.p,'address':'Main Street 15'}])[0],[])
     def test_distant_coordinate(self):

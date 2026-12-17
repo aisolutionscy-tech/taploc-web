@@ -19,16 +19,18 @@ def address(value):
 def valid(lat,lon):
     return isinstance(lat,(int,float)) and isinstance(lon,(int,float)) and math.isfinite(lat) and math.isfinite(lon) and 34<=lat<=36 and 31<=lon<=35
 
-def reconcile(registry, mapped):
+def reconcile(registry, mapped, blocked_registrations=()):
     numbers=Counter(phone(r['phone']) for r in registry)
     index=defaultdict(list)
     for p in mapped:
         number=phone(p['phone'])
         if number and valid(p['lat'],p['lon']) and p['location_quality'] in ('mapped','exact','address_point'):
             index[number].append(p)
-    results=[]; reasons=Counter()
+    results=[]; reasons=Counter(); blocked={str(value) for value in blocked_registrations}
     for r in registry:
         if r['location_quality'] not in ('approximate','unlocated'):continue
+        if str(r['registration']) in blocked:
+            reasons['manually_deferred']+=1;continue
         number=phone(r['phone']); key=business_name_key(r['name'])
         if not number or numbers[number]!=1 or not key:
             reasons['ambiguous_or_missing_identity']+=1;continue
@@ -94,11 +96,11 @@ def review_name_candidates(registry, mapped):
     return {'candidate_count':len(candidates),'reasons':dict(reasons),
             'candidates':candidates,'coordinates_applied':False}
 
-def apply_qa(db):
+def apply_qa(db, blocked_registrations=()):
     registry=[dict(r) for r in db.execute('SELECT * FROM pharmacy_registry')]
     mapped=[dict(r) for r in db.execute("""SELECT id,name,address,phone,lat,lon,location_quality FROM places
         WHERE category='pharmacy' AND (id LIKE 'node/%' OR id LIKE 'way/%' OR id LIKE 'relation/%')""")]
-    matches,reasons=reconcile(registry,mapped)
+    matches,reasons=reconcile(registry,mapped,blocked_registrations)
     for m in matches:
         source='qa-registry+osm:'+m['map_source_id']
         reg=m['registration']

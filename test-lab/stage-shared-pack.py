@@ -64,8 +64,10 @@ console.log(JSON.stringify([...citizenCentres,...municipalCentres,...reconcileCo
             db.execute("""INSERT INTO places(id,category,name,lat,lon,phone,website,address,source,location_quality)
                        VALUES(?,?,?,?,?,?,?,?,?,?)""",(identity,category,name,lat,lon,row.get('phone'),row.get('website'),row.get('address'),provenance,row['location_quality']))
             counts[category]+=1
-        pharmacy_reconciliation=apply_qa(db)
         review_manifest=json.loads((ROOT/'test-lab/pharmacy-reviewed-osm.json').read_text())
+        deferred_registrations={str(e['registration']) for e in
+            review_manifest.get('deferred_reviews',{}).get('entries',[])}
+        pharmacy_reconciliation=apply_qa(db,deferred_registrations)
         reviewed_qa=apply_reviewed_qa(db,review_manifest)
         print('PHARMACY_REVIEW_APPLIED '+json.dumps(reviewed_qa,ensure_ascii=False))
         review_registry=[dict(r) for r in db.execute('SELECT * FROM pharmacy_registry')]
