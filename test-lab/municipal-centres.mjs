@@ -96,6 +96,9 @@ const nicosiaSource='https://www.nicosia.org.cy/el-GR/informations/contact/';
 // Official address: https://www.nicosia.org.cy/el-GR/news/announcements/2024/20144/
 // OSM government office node 10102618921 matches Aikaterinis Kornarou 8, 2108.
 const reviewedNicosiaPoints={
+ // Official address matches the building-level Wikidata/Wikimedia record Q124408034 (CC0).
+ 'nicosia-townhall':{lat:35.1735194,lon:33.3656306,map_source_id:'wikidata/Q124408034',
+  map_source:'https://www.wikidata.org/wiki/Q124408034'},
  'nicosia-service-aglantzia':{lat:35.15601,lon:33.39254,map_source_id:'node/10102618921'}
 };
 const nicosiaMunicipalCentres=[
@@ -108,7 +111,7 @@ const nicosiaMunicipalCentres=[
  const point=reviewedNicosiaPoints[id];
  return {id:'municipal/'+id,category:'townhall',name,address,lat:null,lon:null,
   phone:'22797000',website:nicosiaSource,source:nicosiaSource,location_quality:'unlocated',
-  ...(point?{...point,source:'https://www.openstreetmap.org/'+point.map_source_id,
+  ...(point?{...point,source:point.map_source||'https://www.openstreetmap.org/'+point.map_source_id,
     contact_source:nicosiaSource,location_quality:'mapped'}:{})};
 });
 
