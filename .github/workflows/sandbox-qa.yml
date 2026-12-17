@@ -63,8 +63,8 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
-      - name: Guard public services coverage
-        run: python3 test-lab/audit-public-services.py
+      - name: Inventory the published pack
+        run: python3 test-lab/audit-public-services.py --allow-missing
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -105,7 +105,10 @@ jobs:
         run: python3 test-lab/test-pharmacy-reconciliation.py
       - name: Stage and validate native-compatible QA SQLite pack
         run: python3 test-lab/stage-shared-pack.py
+      - name: Guard staged public services coverage
+        run: python3 test-lab/audit-public-services.py --sqlite qa-cyprus/cyprus.sqlite --report qa-cyprus/public-services-report.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: cyprus-shared-qa-pack
           path: qa-cyprus/
