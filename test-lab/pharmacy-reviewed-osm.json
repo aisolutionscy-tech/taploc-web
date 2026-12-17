@@ -291,38 +291,56 @@
     }
   ],
   "deferred_reviews": {
-    "note": "Evidence reviewed but not sufficient to apply coordinates. Revisit with building-level source or owner/field confirmation. The latest batch used a conservative <=25 m directions-target comparison, not a proof of location. These entries do not modify QA or production coordinates.",
+    "note": "Fresh identity/address evidence was reviewed, but no coordinate was applied. A registration stays deferred unless building-level position evidence is independently corroborated; directory addresses or a single directions target are insufficient. These entries do not modify QA or production coordinates.",
     "entries": [
       {
         "registration": "782",
         "map_source_id": "node/5879664387",
         "review_source": "https://cyprus-pharmacies.com/pharmacy/782-leventi-evfrosyni",
-        "reason": "Registry contact agrees, but directions target is 29.2 m away; seek building-level corroboration."
+        "reason": "Existing OSM point remains 29.2 m from the available directions target. Address identity is corroborated, but the building point is not; keep deferred.",
+        "secondary_review_source": "https://pharmacyapp.io/pharmacies/nicosia/efrosini-leventi/H5kUpPxE8W755sDPDNzT",
+        "evidence_review": "Independent directories agree on Efrosini Leventi, Larnakos Avenue 69 and phone 22338941. No new independent building-level coordinate was found."
       },
       {
         "registration": "909",
         "map_source_id": "node/5974177786",
         "review_source": "https://cyprus-pharmacies.com/pharmacy/909-tsangaridis-panagiotis",
-        "reason": "Registry contact agrees, but directions target is 26.3 m away; seek building-level corroboration."
+        "reason": "Existing OSM point remains 26.3 m from the available directions target. A matching business listing alone does not independently establish the entrance/building coordinate; keep deferred.",
+        "secondary_review_source": "https://www.google.com/maps/place/?q=place_id:ChIJHUZpHcUc3hQRAJSELSZg1ao",
+        "evidence_review": "The current Google business identity agrees on Panagiotis Tsangarides, Arch. Makariou 4, Pano Deftera and phone 22465400."
       },
       {
         "registration": "312",
         "map_source_id": "node/264588442",
         "review_source": "https://cyprus-pharmacies.com/pharmacy/312-georgiou-soula",
-        "reason": "Two directions targets differ from the OSM point by 37.5 and 39.1 m; same building not established."
+        "reason": "Two directions targets remain 37.5 m and 39.1 m from the OSM point, and the street-label discrepancy prevents a confident same-building match; keep deferred.",
+        "secondary_review_source": "https://onduty.cy/en/pharmacies/nicosia/soula-georgiou-312/",
+        "evidence_review": "The official-register-backed directory agrees on registration 312, Vasileos Pavlou A' 12A and phone 22672502. OSM-derived map sources describe a different street label near the old GSP area."
       },
       {
         "registration": "1092",
         "map_source_id": "node/6045817590",
         "review_source": "https://cyprus-pharmacies.com/pharmacy/1092-menoikos-kyriakos",
-        "reason": "Two directions targets differ from the OSM point by 30.2 and 27.8 m; same building not established."
+        "reason": "Available targets remain 30.2 m and 27.8 m from the OSM point. Identity/address agreement does not independently prove the exact building point; keep deferred.",
+        "secondary_review_source": "https://www.google.com/maps/place/?q=place_id:ChIJO3KrbCoY3hQRa_JMw4PvlRI",
+        "evidence_review": "The current Google business identity agrees on Kyriakos Menikos, Kyrenias 53, Aglantzia and phone 22005704; the official-register-backed address is also unchanged."
       },
       {
         "registration": "797",
         "map_source_id": "node/4436087989",
         "review_source": "https://cyprus-pharmacies.com/el/pharmacy/797-papadouri-annita",
-        "reason": "Registered contact and address agree with YgeiaWatch, but the directions target is 2969.5 m from the existing OSM point. Could be incorrect geocoding or a stale/moved pin; no relocation established. Require authoritative building-level evidence before applying."
+        "reason": "The current directions target is about 3 km from the existing OSM node, strongly suggesting a stale/moved or misidentified point. Only one coordinate provider was found, so neither relocation nor reuse of the old OSM point is safe; require independent building-level confirmation.",
+        "secondary_review_source": "https://www.ygeiawatch.com.cy/listing/annita-papadoyrh",
+        "tertiary_review_source": "https://www.instagram.com/annita.pharmacy/",
+        "directions_candidate": {
+          "latitude": 35.165322,
+          "longitude": 33.330793,
+          "source": "https://cyprus-pharmacies.com/pharmacy/797-papadouri-annita",
+          "applied": false
+        },
+        "evidence_review": "Registration 797, 25is Martiou 20B, Engomi and phone 22590400 agree across the official-register-backed directory, YgeiaWatch and the pharmacy's public social profile. A current directions target is 35.165322,33.330793."
       }
-    ]
+    ],
+    "review_date": "2026-12-17"
   }
 }
