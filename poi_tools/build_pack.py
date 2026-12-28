@@ -70,17 +70,19 @@ def build(pbf,out,region):
         def save(self,identity,tags,lat,lon):
             cat=category(tags)
             if not cat or not (-90<=lat<=90 and -180<=lon<=180): return
-            address=', '.join(p for p in (
-                ' '.join(x for x in (tags.get('addr:street'),tags.get('addr:housenumber')) if x),
-                tags.get('addr:city') or tags.get('addr:suburb') or tags.get('addr:village'),
+            def english(key):
+                return (tags.get(key + ':en') or '').strip() or (tags.get(key) or '').strip() or None
+            address=(tags.get('addr:full:en') or '').strip() or ', '.join(p for p in (
+                ' '.join(x for x in (english('addr:street'),tags.get('addr:housenumber')) if x),
+                english('addr:city') or english('addr:suburb') or english('addr:village'),
             ) if p) or None
             db.execute('INSERT OR REPLACE INTO places VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
-               (identity,cat,tags.get('name') or tags.get('name:en') or tags.get('name:el'),lat,lon,
+               (identity,cat,(tags.get('name:en') or '').strip() or (tags.get('official_name:en') or '').strip() or tags.get('name') or tags.get('name:el'),lat,lon,
                 tags.get('opening_hours'),tags.get('contact:phone') or tags.get('phone'),
                 tags.get('contact:website') or tags.get('website'),
-                tags.get('brand') or tags.get('brand:en'),
-                tags.get('operator') or tags.get('operator:en'),
-                tags.get('network'),address))
+                english('brand'),
+                english('operator'),
+                english('network'),address))
         def node(self,n):
             if n.location.valid() and category(n.tags):
                 self.save('node/'+str(n.id),n.tags,n.location.lat,n.location.lon)

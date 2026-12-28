@@ -95,14 +95,14 @@ def enrich(db_path,rows):
         claimed_osm=set()
         for row in rows:
             reg=(row.get("reg") or "").strip()
-            name=(row.get("name_el") or row.get("name_en") or "").strip()
+            name=((row.get('name_en') or '').strip() or (row.get('name_el') or '').strip())
             if not re.fullmatch(r"[0-9]{1,8}",reg) or reg in seen or not name:
                 stats["skipped_bad_identity"]+=1
                 continue
             seen.add(reg)
             phone=(row.get("phone") or "").strip() or None
-            address=(row.get("address_el") or row.get("address_en") or "").strip() or None
-            label="Φαρμακείο "+name
+            address=((row.get('address_en') or '').strip() or (row.get('address_el') or '').strip()) or None
+            label="Pharmacy "+name
             try:
                 lat=float(row["lat"]);lon=float(row["lng"])
                 coords_valid=(34.0<=lat<=36.0 and 31.0<=lon<=35.0)
@@ -130,7 +130,11 @@ def enrich(db_path,rows):
             position_source="cyprus-official"
             if quality!="exact" and previous is not None:
                 old_name,old_address,old_phone,old_lat,old_lon,old_quality,old_source=previous
-                same_identity=(old_name==label and old_address==address and
+                # A change of display language alone must not discard a verified point.
+                legacy_name=(row.get("name_el") or row.get("name_en") or "").strip()
+                legacy_address=(row.get("address_el") or row.get("address_en") or "").strip() or None
+                same_identity=((old_name,old_address) in (
+                               (label,address), ("Φαρμακείο "+legacy_name,legacy_address)) and
                                phone_digits(old_phone)==phone_digits(phone))
                 if (same_identity and old_quality=="address_point" and
                         old_lat is not None and old_lon is not None and

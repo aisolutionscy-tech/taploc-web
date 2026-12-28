@@ -41,7 +41,7 @@ def build(csv_path,output_dir):
                 district=r["district_code"].strip().lower()
                 if district not in DISTRICTS:raise ValueError("Unexpected district")
                 reg=r["reg"].strip()
-                name=(r.get("name_el") or r.get("name_en") or "").strip()
+                name=((r.get('name_en') or '').strip() or (r.get('name_el') or '').strip())
                 if not reg or not name:raise ValueError("Missing registration/name")
                 lat=float(r["lat"]) if r["lat"].strip() else None
                 lon=float(r["lng"]) if r["lng"].strip() else None
@@ -52,7 +52,7 @@ def build(csv_path,output_dir):
                     quality="unknown"
                 db.execute("INSERT OR REPLACE INTO duties VALUES(?,?,?,?,?,?,?,?,?)",(
                     date,district,reg,name,
-                    r.get("address_el") or r.get("address_en"),
+                    (r.get('address_en') or '').strip() or r.get('address_el'),
                     r.get("phone"),lat,lon,quality))
             if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok":
                 raise ValueError("Duty SQLite integrity failed")

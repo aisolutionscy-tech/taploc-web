@@ -36,7 +36,7 @@ CATEGORIES = {
     'butcher': (('shop','butcher'),),
     'ev_charging': (('amenity','charging_station'),)
 }
-NAME_KEYS = ('name','official_name','name:el','name:en','name:local',
+NAME_KEYS = ('name:en','official_name:en','name','official_name','name:el','name:local',
              'short_name','loc_name','alt_name')
 
 def meaningful(value):
